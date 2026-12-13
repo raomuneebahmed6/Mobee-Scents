@@ -3,9 +3,9 @@ import { Stars } from './components.jsx'
 
 // Customer reviews for one perfume. New ones are held until the owner approves them (api/review-admin.php).
 export default function Reviews({ p }) {
-  const [list, setList] = useState([]), [open, setOpen] = useState(false), [rating, setRating] = useState(0), [msg, setMsg] = useState(''), [sent, setSent] = useState(false), [busy, setBusy] = useState(false)
+  const [list, setList] = useState([]), [rating, setRating] = useState(0), [msg, setMsg] = useState(''), [sent, setSent] = useState(false), [busy, setBusy] = useState(false)
   useEffect(() => {
-    let live = true; setList([]); setOpen(false); setSent(false); setMsg(''); setRating(0)
+    let live = true; setList([]); setSent(false); setMsg(''); setRating(0)
     fetch('/api/review.php?id=' + p.id).then(r => r.json()).then(d => live && Array.isArray(d) && setList(d)).catch(() => {})
     return () => { live = false }
   }, [p.id])
@@ -21,10 +21,11 @@ export default function Reviews({ p }) {
     } catch { setMsg('Could not send your review, please check your internet and try again') }
     setBusy(false)
   }
-  return (<section className="wrap previews" id="reviews">
-    <div className="revhead"><div><h2>Customer reviews</h2>{list.length ? <Stars r={avg} n={list.length}/> : <p>No reviews yet. Worn {p.name}? Be the first to tell others.</p>}</div>
-      {!open && <button className="btn" onClick={() => setOpen(true)}>Write a review</button>}</div>
-    {open && (sent ? <p className="revdone" role="status">Thank you. Your review will show here once we have checked it.</p> :
+  return (<div className="previews" id="reviews">
+    <h2>What people say about {p.name}</h2>
+    {list.length ? <Stars r={avg} n={list.length}/> : <p className="revnone">No reviews yet. Worn it? Be the first to tell others.</p>}
+    <ul>{list.map((r, i) => <li key={i}><Stars r={r.rating} n={1}/><p>{r.text}</p><b>{r.name}{r.city && ', ' + r.city}</b><small>{r.date}</small></li>)}</ul>
+    {sent ? <p className="revdone" role="status">Thank you. Your review will show here once we have checked it.</p> :
       <form className="revform" onSubmit={send}>
         <fieldset><legend>Your rating</legend>{[1, 2, 3, 4, 5].map(n => <button type="button" key={n} className={n <= rating ? 'on' : ''} aria-label={n + ' stars'} aria-pressed={rating === n} onClick={() => setRating(n)}>★</button>)}</fieldset>
         <label>Name<input name="name" required minLength="2" maxLength="40" autoComplete="name"/></label>
@@ -33,7 +34,6 @@ export default function Reviews({ p }) {
         <input className="hp" name="website" tabIndex="-1" autoComplete="off" aria-hidden="true"/>
         {msg && <p className="full err" role="alert">{msg}</p>}
         <button className="btn" disabled={busy}>{busy ? 'Sending…' : 'Send review'}</button>
-      </form>)}
-    <ul>{list.map((r, i) => <li key={i}><Stars r={r.rating} n={1}/><p>{r.text}</p><b>{r.name}{r.city && ', ' + r.city}</b><small>{r.date}</small></li>)}</ul>
-  </section>)
+      </form>}
+  </div>)
 }

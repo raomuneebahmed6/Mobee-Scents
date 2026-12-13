@@ -4,9 +4,7 @@ import { getProducts, inr, listPrice } from '../api.js'
 import { useCart } from '../cart.jsx'
 import { useSEO, useReveal } from '../seo.js'
 import { RESERVE } from '../reserve.js'
-import PHOTOS from '../notePhotos.json'
-
-const photo = n => { const hit = PHOTOS.find(([k]) => new RegExp(k, 'i').test(n)); return `/img/notes/${hit ? hit[1] : 'musk'}.webp` }
+import NoteRows from '../NoteRows.jsx'
 
 export default function Reserve() {
   const [all, setAll] = useState([]), { add, px } = useCart()
@@ -28,7 +26,7 @@ export default function Reserve() {
           <p className="rline">{line}</p>
           <p className="rmeta">{p.family} impression for {p.gender === 'Unisex' ? 'everyone' : p.gender.toLowerCase()}</p>
           <p>{p.story}</p>
-          <dl>{[['Top', p.top], ['Heart', p.heart], ['Base', p.base]].map(([t, notes]) => <div key={t}><dt>{t}</dt><dd>{notes.slice(0, 4).map(n => <span key={n}><img src={photo(n)} alt="" loading="lazy"/>{n}</span>)}</dd></div>)}</dl>
+          <NoteRows p={p} max={4}/>
           <div className="rbuy">{[50, 30].map(s => <button key={s} onClick={() => add(p, s, listPrice(p, s))}><b>{inr(px(listPrice(p, s)))}</b><span>Add {s} ml</span></button>)}<Link to={'/product/' + p.id}>Full details</Link></div>
         </div>
       </section>))}

@@ -353,3 +353,18 @@ footer{background:#000;color:#fff;display:grid;grid-template-columns:2fr 1fr 1.3
 .price b,.price.big b,.sizes2 b,.buybar b+small,.buybar small,.dp b,.sub b,.rbuy b,.flow h3,.flow li:before{font-family:var(--text);font-variant-numeric:lining-nums}
 .price b,.price.big b,.sizes2 b,.sizes2 span,.buybar small,.dp b,.sub b,.rbuy b,.flow h3,.flow li:before{font-weight:600}
 .price.big b{font-size:34px}.flow h3{font-size:18px;letter-spacing:0}
+/* ingredient rows */
+.nrows{margin:14px 0}.nrows>div{display:grid;grid-template-columns:62px 1fr;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.nrows dt{font:600 18px var(--display)}.nrows dd{margin:0;display:flex;flex-wrap:wrap;gap:10px 12px}
+.nrows dd span{display:flex;flex-direction:column;align-items:center;gap:5px;width:70px;text-align:center;font-size:12px;line-height:1.25}
+.nrows dd img{width:58px;height:58px;border-radius:50%;object-fit:cover;background:#fff;box-shadow:0 8px 16px -10px #0007;transition:transform .3s}.nrows dd span:hover img{transform:scale(1.12)}
+.smells h2{margin-top:22px}
+.reserve .nrows>div{border-color:#cfae6e33}.reserve .nrows dt{color:var(--gold)}
+/* about the perfume beside its reviews */
+.pduo{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:start;border-top:1px solid #000;padding-top:40px}
+.pduo h2{font-size:28px;margin-bottom:14px}
+.pabout article{padding:12px 0;border-bottom:1px solid var(--line)}.pabout h3{font:600 17px/1.3 var(--display);margin:0 0 3px}.pabout p{margin:0;font-size:14px;line-height:1.55;color:#444}
+.pduo .previews{border:0;padding:0;margin:0}.pduo .revform{margin-top:16px;gap:12px;background:var(--soft);border-radius:18px;padding:20px;max-width:none}
+.pduo .revform fieldset button{font-size:28px}.pduo .previews ul{grid-template-columns:1fr;margin:16px 0 0;gap:10px;max-height:340px;overflow:auto}.pduo .previews ul:empty{display:none}
+.revnone{color:var(--mut);margin:0}
+@media(max-width:900px){.pduo{grid-template-columns:1fr;gap:34px}}

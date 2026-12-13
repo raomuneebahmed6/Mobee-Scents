@@ -8,6 +8,7 @@ import { useSEO } from '../seo.js'
 import { productSEO, productFaq } from '../productSeo.js'
 import Sprayer from '../Sprayer.jsx'
 import Reviews from '../Reviews.jsx'
+import NoteRows from '../NoteRows.jsx'
 const Bar = ({ l, v }) => <div className="meter"><span>{l}</span><i><u style={{ width: v * 10 + '%' }}/></i><b>{v}/10</b></div>
 export default function Product() {
   const { id } = useParams(), nav = useNavigate(), { add, px, sale } = useCart(), [all, setAll] = useState([]), [size, setSize] = useState(50), [bar, setBar] = useState(false), [shot, setShot] = useState(null), buy = useRef(null)
@@ -46,11 +47,13 @@ export default function Product() {
         <div className="buy" ref={buy}><button className="btn" onClick={() => add(p, size, list)}>Add to bag</button><button className="btn alt" onClick={() => { add(p, size, list); nav('/cart') }}>Buy now</button></div>
         <a className="wal" href={waLink(`Hi Mobee Scents, I want to order ${p.name} (${size} ml).`)} target="_blank" rel="noreferrer">Or order on WhatsApp</a>
         <ul className="assure"><li>Cash on delivery</li><li>Dispatched in 24–48 hours</li><li>Free shipping above Rs. 3,500</li><li>7 day returns, unopened</li></ul>
-        {notes.length > 0 && <div className="pyramid"><h2>How it smells</h2>{notes.map(([k, v], i) => <div key={k} className={'tier t' + (3 - notes.length + i)}><b>{k}</b><span>{v.join(', ')}</span></div>)}</div>}
+        {notes.length > 0 && <div className="smells"><h2>How it smells</h2><NoteRows p={p}/></div>}
         {p.longevity && <div className="perf"><Bar l="Longevity" v={p.longevity}/><Bar l="Projection" v={p.sillage}/></div>}
         <p className="disc">{DISCLAIMER}</p></div></section>
-    <section className="wrap pfacts"><h2>About {p.name}</h2><div>{sections.map(([t, c]) => <article key={t}><h3>{t}</h3>{c}</article>)}</div></section>
-    <Reviews p={p}/>
+    <section className="wrap pduo">
+      <div className="pabout"><h2>About {p.name}</h2>{sections.map(([t, c]) => <article key={t}><h3>{t}</h3>{c}</article>)}</div>
+      <Reviews p={p}/>
+    </section>
     <section className="wrap"><div className="head"><h2>You may also like</h2></div><div className="grid">{all.filter(x => x.id !== p.id && x.family === p.family).concat(all.filter(x => x.family !== p.family && x.gender === p.gender)).slice(0, 4).map((x, i) => <Card key={x.id} p={x} i={i + 4}/>)}</div></section>
     <div className={'buybar' + (bar ? ' on' : '')} aria-hidden={!bar}><div><b>{p.name}</b><small>{kind}, {inr(px(list))}</small></div><button className="btn" tabIndex={bar ? 0 : -1} onClick={() => add(p, size, list)}>Add to bag</button></div>
   </div>)
