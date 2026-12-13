@@ -22,6 +22,7 @@ BANNERS = {
  'blog':   ('amber', pair('amber'), ['red-tobacco', 'romantic-coffee']),
 }
 for name, (bg, spots, ids) in BANNERS.items():
+    if name in ('men', 'women'): continue   # made by make_scenes.py
     base = Image.open(f'brand/ai/mobee-bg-{bg}.jpg').convert('RGBA').resize((1536, 1024))
     for (x, y, h), pid in zip(spots, ids):
         b = Image.open(f'frontend/public/img/{pid}-cut.webp').convert('RGBA')
