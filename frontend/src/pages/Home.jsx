@@ -10,6 +10,7 @@ import { COLLECTIONS } from '../collections.js'
 import { useSEO, useReveal, FAQ } from '../seo.js'
 import { ABOUT, MAKING, STEPS, REVIEWS, SAMPLE_REVIEWS } from '../content.js'
 import { useCart } from '../cart.jsx'
+import HeroSlider from '../HeroSlider.jsx'
 import { homeLd } from '../productSeo.js'
 
 const PICKS = [['creed-aventus', 'For the office and daytime'], ['tuscan-leather', 'For evenings and winter'], ['gucci-rush', 'For her, any celebration']]
@@ -24,10 +25,11 @@ export default function Home() {
   const samples = !REVIEWS.length && window.location.hostname === 'localhost', reviews = samples ? SAMPLE_REVIEWS : REVIEWS
   const picks = PICKS.map(([id, why]) => [ps.find(p => p.id === id), why]).filter(([p]) => p)
   return (<>
+    <HeroSlider/>
     <section className="hero">
       <h1>Wear it like <em>your own</em></h1>
       <p className="lead">Impression perfumes from Lahore, inspired by the scents you already love.</p>
-      <Showcase products={ps}/></section>
+    <Showcase products={ps}/></section>
 
     <section className="wrap about">
       <div><h2>{ABOUT.title}</h2>{ABOUT.text.map(t => <p key={t}>{t}</p>)}<Link className="more" to="/shop">See what we make</Link></div>
