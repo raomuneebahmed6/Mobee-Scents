@@ -1,20 +1,26 @@
 import { Routes, Route, Link, NavLink, useLocation } from 'react-router-dom'
 import { useEffect } from 'react'
 import { useCart } from './cart.jsx'
+import { waLink } from './api.js'
 import Home from './pages/Home.jsx'
 import Shop from './pages/Shop.jsx'
 import Product from './pages/Product.jsx'
 import Cart from './pages/Cart.jsx'
-export const Wordmark = () => <Link to="/" className="mark">mobee<i>scents</i></Link>
+export const Logo = () => <Link to="/" className="logo" aria-label="Mobee Scents home"><b>MOBEE</b><span>SCENTS</span></Link>
+const TICK = ['Cash on delivery nationwide', 'Free shipping above Rs. 3,500', 'Lahore · Karachi · Islamabad in 1–3 days', 'Long-lasting EDP', 'Gift-ready packaging']
 export default function App() {
-  const { count } = useCart(), { pathname } = useLocation()
+  const { count, toast } = useCart(), { pathname } = useLocation()
   useEffect(() => { window.scrollTo(0, 0) }, [pathname])
   return (<>
-    <header className="nav"><nav><NavLink to="/shop">Shop</NavLink><a href="#about" onClick={e => { e.preventDefault(); document.getElementById('about')?.scrollIntoView({ behavior: 'smooth' }) }}>Story</a></nav>
-      <Wordmark/><nav className="r"><NavLink to="/cart" className="bag">Bag <span>{count}</span></NavLink></nav></header>
+    <div className="tick"><div>{[0, 1, 2, 3].map(k => TICK.map(t => <span key={k + t}>{t}</span>))}</div></div>
+    <header className="nav"><nav aria-label="Main"><NavLink to="/shop">Shop</NavLink><Link to="/shop?f=Woody">Woody</Link><Link to="/shop?f=Fresh">Fresh</Link></nav>
+      <Logo/><nav className="r"><a className="wa" href={waLink('Hi Mobee Scents, I need help choosing a perfume.')} target="_blank" rel="noreferrer">WhatsApp</a>
+        <NavLink to="/cart" className="bag">Bag <span key={count} className="pop">{count}</span></NavLink></nav></header>
     <main><Routes><Route path="/" element={<Home/>}/><Route path="/shop" element={<Shop/>}/><Route path="/product/:id" element={<Product/>}/><Route path="/cart" element={<Cart/>}/></Routes></main>
-    <footer><div><Wordmark/><p>Fine fragrances, delivered across Pakistan.<br/>Cash on delivery nationwide.</p></div>
-      <div><b>Shop</b><Link to="/shop?f=Fresh">Fresh</Link><Link to="/shop?f=Woody">Woody</Link><Link to="/shop?f=Oriental">Oriental</Link><Link to="/shop?f=Musk">Musk</Link></div>
-      <div><b>Help</b><span>Cash on delivery</span><span>50 ml &amp; 30 ml sizes</span><span>Demo store</span></div></footer>
+    <footer><div className="fbig"><Logo/><p>Premium long-lasting perfumes, made easy to choose and beautiful to wear. Delivered across Pakistan.</p></div>
+      <div><h4>Shop</h4><Link to="/shop">All fragrances</Link><Link to="/shop?f=Fresh">Fresh</Link><Link to="/shop?f=Woody">Woody</Link><Link to="/shop?f=Oriental">Oriental</Link><Link to="/shop?f=Musk">Musk</Link></div>
+      <div><h4>Contact</h4><span>Gulberg III, Lahore, Pakistan</span><a href="tel:+923006622266">+92 300 6622266</a><a href="tel:+923331322717">+92 333 1322717</a><a href="mailto:support@mobeescents.com">support@mobeescents.com</a></div>
+      <div className="fine">© 2026 Mobee Scents · Demo build</div></footer>
+    <div className={'toast' + (toast ? ' on' : '')} role="status">{toast}</div>
   </>)
 }

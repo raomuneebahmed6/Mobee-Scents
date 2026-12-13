@@ -1,0 +1,26 @@
+import { useEffect } from 'react'
+export function useSEO(title, desc, ld) {
+  useEffect(() => {
+    document.title = title
+    let m = document.querySelector('meta[name="description"]'); if (!m) { m = document.createElement('meta'); m.name = 'description'; document.head.appendChild(m) }
+    m.content = desc
+    let s = document.getElementById('ld-page'); if (s) s.remove()
+    if (ld) { s = document.createElement('script'); s.type = 'application/ld+json'; s.id = 'ld-page'; s.text = JSON.stringify(ld); document.head.appendChild(s) }
+  }, [title, desc, JSON.stringify(ld)])
+}
+export function useReveal(dep) {
+  useEffect(() => {
+    const els = document.querySelectorAll('.rv:not(.in)')
+    if (!('IntersectionObserver' in window)) { els.forEach(e => e.classList.add('in')); return }
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target) } }), { threshold: .1 })
+    els.forEach(e => io.observe(e)); return () => io.disconnect()
+  }, [dep])
+}
+export const FAQ = [
+  ['How long does delivery take?', 'Orders are dispatched within 24–48 hours. Lahore, Karachi, Islamabad and Rawalpindi take 1–3 business days; other cities across Pakistan take 3–5 business days.'],
+  ['Do you offer cash on delivery?', 'Yes. Cash on delivery is available nationwide, so you pay only when your perfume reaches your door.'],
+  ['Is shipping free?', 'A flat shipping fee applies at checkout. Orders above Rs. 3,500 get free shipping.'],
+  ['What is the difference between 30 ml and 50 ml?', 'Both bottles hold the same Eau de Parfum. The 30 ml is a low-commitment way to try a new signature or to carry; the 50 ml is the better value for daily wear.'],
+  ['How long does the fragrance last?', 'Mobee Scents fragrances are high-concentration EDP, made for long wear. Exact performance varies with skin, weather and where you spray; each product page shows longevity and projection ratings.'],
+  ['What is your return policy?', 'Unopened, unused bottles in original packaging can be returned within 7 days of delivery for a refund or exchange. If your order arrives damaged or incorrect, contact us within 48 hours with photos and we will replace or refund it.'],
+]
