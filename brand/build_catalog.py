@@ -35,6 +35,38 @@ gucci-flora|Gucci Flora|Musk|Women|Pear Blossom|White Gardenia, Jasmine|Brown Su
 jadore|J'adore|Fresh|Women|Ylang-Ylang|Damask Rose, Jasmine|Tuberose|A radiant floral bouquet of ylang-ylang, rose and jasmine.
 miss-dior|Miss Dior|Musk|Women|||Vanilla|A soft, sensual floral with a touch of vanilla."""
 WEAR = {'Fresh':'Daytime, office and warm weather.','Woody':'Evenings and cooler months.','Oriental':'Dinners, weddings and winter nights.','Musk':'Every day, whenever you want something soft.'}
+import ast
+from PIL import ImageDraw, ImageFilter, ImageFont
+TINT = ast.literal_eval(open('brand/testers/make_testers.py', encoding='utf-8').read().split('P = ')[1].split('# size')[0])
+def relabel(im):
+    # replace the "EDP | 50ML" line on the label with 30ML
+    x0, y0, x1, y1 = 400, 850, 722, 958
+    px = im.crop((x0, y0, x1, y1)).convert('L'); W, H = px.size
+    rows = [y for y in range(H) if 3 <= sum(px.getpixel((x, y)) < 150 for x in range(W)) < W*.6]
+    groups = []
+    for y in rows:
+        if groups and y - groups[-1][-1] <= 1: groups[-1].append(y)
+        else: groups.append([y])
+    line = [g for g in groups if 5 <= len(g) <= 26][-1]
+    xs = [x for x in range(W) for y in line if px.getpixel((x, y)) < 170]
+    bx = (x0+min(xs), y0+line[0], x0+max(xs)+1, y0+line[-1]+1)
+    d = ImageDraw.Draw(im); paper = im.getpixel((bx[0]-8, (bx[1]+bx[3])//2))
+    d.rectangle([bx[0]-4, bx[1]-3, bx[2]+4, bx[3]+3], fill=paper)
+    cap = bx[3]-bx[1]; font = ImageFont.truetype('C:/Windows/Fonts/GARA.TTF', round(cap*1.5))
+    text, gap = 'EDP  |  30ML', (bx[2]-bx[0])
+    widths = [d.textlength(c, font=font) for c in text]; track = max(0, (gap-sum(widths))/(len(text)-1))
+    x = (bx[0]+bx[2])/2 - (sum(widths)+track*(len(text)-1))/2
+    for c, cw in zip(text, widths):
+        d.text((x, bx[3]), c, font=font, fill=(35,32,30), anchor='ls'); x += cw+track
+    return im
+def small(src, dst):
+    # 30 ml = the same bottle, drawn smaller, standing on the same baseline
+    im = relabel(Image.open(src).convert('RGB')); w, h = im.size; k = .8; base = int(h*.86)
+    bg = Image.new('RGB', (w, h), im.getpixel((8, 8)))
+    sm = im.resize((int(w*k), int(h*k)), Image.LANCZOS)
+    m = Image.new('L', sm.size, 0); ImageDraw.Draw(m).rectangle([40, 30, sm.width-40, sm.height-30], fill=255)
+    bg.paste(sm, ((w-sm.width)//2, int(base - base*k)), m.filter(ImageFilter.GaussianBlur(18)))
+    bg.resize((800,1000), Image.LANCZOS).save(dst, 'WEBP', quality=84)
 def web(src, dst):
     Image.open(src).convert('RGB').resize((800,1000), Image.LANCZOS).save(dst, 'WEBP', quality=84)
 out = []
@@ -45,8 +77,9 @@ for row in R.split('\n'):
         p = {'id':pid,'name':name,'family':fam,'gender':gen,'story':story,'wear':WEAR[fam],'top':S(top),'heart':S(heart),'base':S(base),
              'tagline':' · '.join((S(top)[:1]+S(heart)[:1]+S(base)[:1])) or 'Coffee · Warm · Sweet'}
     p.update(price=3500, price30=2000, t10=650, t5=350,
-             img=f'img/{pid}.webp', img5=f'img/{pid}-5ml.webp', img10=f'img/{pid}-10ml.webp')
+             img=f'img/{pid}.webp', img30=f'img/{pid}-30ml.webp', color=TINT[pid][1], img5=f'img/{pid}-5ml.webp', img10=f'img/{pid}-10ml.webp')
     web(f'brand/shots/shot-{pid}.png', 'frontend/public/'+p['img'])
+    small(f'brand/shots/shot-{pid}.png', 'frontend/public/'+p['img30'])
     for ml in (5,10): web(f'brand/testers/{pid}-{ml}ml.png', f'frontend/public/img/{pid}-{ml}ml.webp')
     out.append(p)
 json.dump(out, open(path,'w',encoding='utf-8'), indent=1, ensure_ascii=False)

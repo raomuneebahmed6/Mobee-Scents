@@ -6,7 +6,7 @@ import { useSEO, useReveal } from '../seo.js'
 export default function Testers() {
   const [ps, setPs] = useState([]), { boxes, addBox, add } = useCart()
   useEffect(() => { getProducts().then(setPs) }, []); useReveal(ps.length + boxes.length)
-  useSEO('Perfume Testers & Discovery Boxes in Pakistan | Mobee Scents', 'Try before you buy: 5 ml and 10 ml perfume testers and four-fragrance discovery boxes. Cash on delivery across Pakistan.')
+  useSEO('Perfume Testers and Discovery Boxes in Pakistan | Mobee Scents', 'Try before you buy: 5 ml and 10 ml perfume testers and four-fragrance discovery boxes. Cash on delivery across Pakistan.')
   const img = id => ps.find(p => p.id === id)?.img
   return (<><section className="wrap"><div className="head"><h1>Testers &amp;<br/>discovery boxes</h1></div>
     <p className="cintro">Live with a scent for a few weeks before you commit to a full bottle. Every fragrance comes as a 5 ml or 10 ml tester, and our boxes bundle four fragrances at a lower price per ml.</p>

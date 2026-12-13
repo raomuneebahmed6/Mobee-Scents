@@ -9,15 +9,15 @@ export const Price = ({ list, cls = '' }) => {
 export const Card = ({ p, i = 0 }) => {
   const { add, sale } = useCart()
   return (
-    <article className="card rv" style={{ '--d': (i % 4) * 80 + 'ms' }}>
+    <article className="card" style={{ '--c': p.color }}>
       <div className="ph">
-        <Link to={`/product/${p.id}`} aria-label={p.name}><img src={p.img} alt={`${p.name} impression perfume bottle`} loading="lazy"/></Link>
-        <span className="chip">{p.family}</span>{sale.active && <span className="sale">{sale.label} −{sale.percent}%</span>}
-        <div className="qa"><button onClick={() => add(p, 30, p.price30)}>+ 30 ml<Price list={p.price30}/></button><button onClick={() => add(p, 50, p.price)}>+ 50 ml<Price list={p.price}/></button></div>
+        <Link to={`/product/${p.id}`} aria-label={p.name}><img src={p.img} alt={`${p.name} impression perfume, 50 ml bottle`} width="800" height="1000" loading={i < 4 ? 'eager' : 'lazy'}/></Link>
+        {sale.active && <span className="sale">{sale.label} −{sale.percent}%</span>}
+        <div className="qa"><button onClick={() => add(p, 30, p.price30)}>Add 30 ml</button><button onClick={() => add(p, 50, p.price)}>Add 50 ml</button></div>
       </div>
       <Link to={`/product/${p.id}`} className="info">
-        <div><h3>{p.name}</h3><small>{p.tagline}</small></div>
-        <div className="pr"><Price list={p.price30}/><span>30 ml · 50 ml {inr(p.price)}</span></div>
+        <h3>{p.name}</h3><small>{p.family} · {p.gender}</small>
+        <div className="pr"><Price list={p.price30}/><span>30 ml, or 50 ml for {inr(p.price)}</span></div>
       </Link>
     </article>)
 }

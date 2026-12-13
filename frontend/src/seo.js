@@ -1,6 +1,11 @@
 import { useEffect } from 'react'
-export function useSEO(title, desc, ld) {
+const tag = (sel, make, attr, val) => { let e = document.querySelector(sel); if (!e) { e = make(); document.head.appendChild(e) } e[attr] = val }
+export function useSEO(title, desc, ld, path, image) {
   useEffect(() => {
+    const here = 'https://mobeescents.com' + (path || window.location.pathname)
+    tag('link[rel="canonical"]', () => Object.assign(document.createElement('link'), { rel: 'canonical' }), 'href', here)
+    for (const [prop, val] of [['og:title', title], ['og:description', desc], ['og:url', here], ['og:image', image && 'https://mobeescents.com' + image]])
+      if (val) tag(`meta[property="${prop}"]`, () => { const m = document.createElement('meta'); m.setAttribute('property', prop); return m }, 'content', val)
     document.title = title
     let m = document.querySelector('meta[name="description"]'); if (!m) { m = document.createElement('meta'); m.name = 'description'; document.head.appendChild(m) }
     m.content = desc

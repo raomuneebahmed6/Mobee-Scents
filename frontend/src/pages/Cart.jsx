@@ -1,10 +1,11 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { useSEO } from '../seo.js'
 import { Link } from 'react-router-dom'
 import { useCart } from '../cart.jsx'
 import { inr, placeOrder, waLink } from '../api.js'
 export default function Cart() {
   useSEO('Your Bag | Mobee Scents','Review your bag and check out with cash on delivery.')
+  useEffect(() => { const m = document.createElement('meta'); m.name = 'robots'; m.content = 'noindex'; document.head.appendChild(m); return () => m.remove() }, [])
   const { items, setQty, total, clear, saved } = useCart(), [f, setF] = useState({ name: '', phone: '', address: '', city: '', pincode: '' }), [err, setErr] = useState(''), [ok, setOk] = useState(null), [busy, setBusy] = useState(false)
   const submit = async e => { e.preventDefault(); setErr(''); setBusy(true)
     try { const r = await placeOrder({ ...f, items: items.map(i => ({ id: i.id, size: i.size, qty: i.qty })) }); clear(); setOk(r) } catch (x) { setErr(x.message) } setBusy(false) }

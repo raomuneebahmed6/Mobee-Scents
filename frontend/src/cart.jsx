@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
-import { getConfig } from './api.js'
+import { getConfig, imgFor } from './api.js'
 const Ctx = createContext()
 export const useCart = () => useContext(Ctx)
 export function CartProvider({ children }) {
@@ -10,7 +10,7 @@ export function CartProvider({ children }) {
   const sale = cfg.sale || { active: false }
   const px = n => sale.active ? Math.round(n * (100 - sale.percent) / 100) : n   // same rounding as order.php
   const put = (key, row) => { setItems(c => c.some(i => i.key === key) ? c.map(i => i.key === key ? { ...i, qty: i.qty + 1 } : i) : [...c, { key, ...row, qty: 1 }]); setOpen(true) }
-  const add = (p, size = 30, list) => put(p.id + '-' + size, { id: p.id, size, name: p.name, label: size <= 10 ? `${size} ml tester` : `${size} ml`, price: px(list), was: sale.active ? list : 0, img: (size === 5 && p.img5) || (size === 10 && p.img10) || p.img })
+  const add = (p, size = 30, list) => put(p.id + '-' + size, { id: p.id, size, name: p.name, label: size <= 10 ? `${size} ml tester` : `${size} ml`, price: px(list), was: sale.active ? list : 0, img: imgFor(p, size) })
   const addBox = (b, img) => put(b.id, { id: b.id, size: 0, name: b.name, label: 'Discovery box', price: px(b.price), was: sale.active ? b.price : 0, img })
   const setQty = (key, q) => setItems(c => q < 1 ? c.filter(i => i.key !== key) : c.map(i => i.key === key ? { ...i, qty: q } : i))
   const clear = () => setItems([])

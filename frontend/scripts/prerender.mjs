@@ -1,0 +1,37 @@
+// After `vite build`: write a real HTML file per page with its own title, description, canonical,
+// social tags, structured data and readable text, so search engines and WhatsApp previews see them without JavaScript.
+import fs from 'fs'
+import { COLLECTIONS } from '../src/collections.js'
+import { productSEO, productFaq, SITE } from '../src/productSeo.js'
+
+const dist = new URL('../dist/', import.meta.url)
+const shell = fs.readFileSync(new URL('index.html', dist), 'utf8')
+const P = JSON.parse(fs.readFileSync(new URL('../../backend/data/products.json', import.meta.url), 'utf8'))
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
+const link = p => `<li><a href="/product/${p.id}">${esc(p.name)} impression perfume</a></li>`
+const nav = `<nav><a href="/">Home</a> <a href="/shop">Shop</a> <a href="/testers">Testers</a> ${COLLECTIONS.map(c => `<a href="/collection/${c.slug}">${esc(c.name)}</a>`).join(' ')}</nav>`
+
+function page(path, { title, desc, ld, img = `${SITE}/img/tuscan-leather.webp`, body }) {
+  const url = SITE + (path === 'index' ? '/' : '/' + path)
+  const head = `<title>${esc(title)}</title><meta name="description" content="${esc(desc)}"/><link rel="canonical" href="${url}"/>
+<meta property="og:title" content="${esc(title)}"/><meta property="og:description" content="${esc(desc)}"/><meta property="og:url" content="${url}"/><meta property="og:image" content="${img}"/><meta name="twitter:card" content="summary_large_image"/>${ld ? `\n<script type="application/ld+json" id="ld-page">${JSON.stringify(ld).replace(/</g, '\\u003c')}</script>` : ''}`
+  const html = shell
+    .replace(/<title>[\s\S]*?<\/title>/, '')
+    .replace(/<meta name="description"[^>]*>/, '')
+    .replace(/<meta property="og:(title|description)"[^>]*>/g, '')
+    .replace('</head>', () => head + '</head>')
+    .replace('<div id="root"></div>', () => `<div id="root">${body}${nav}</div>`)
+  const file = new URL(path + '.html', dist)
+  fs.mkdirSync(new URL('./', file), { recursive: true })
+  fs.writeFileSync(file, html)
+}
+
+const home = { title: 'Mobee Scents: Impression Perfumes in Pakistan from Rs. 350', desc: 'Long-lasting impression perfumes for men and women, made in Lahore. 5 ml to 50 ml, cash on delivery all over Pakistan.' }
+page('index', { ...home, body: `<h1>Impression perfumes in Pakistan</h1><p>${home.desc}</p><ul>${P.map(link).join('')}</ul>` })
+page('shop', { title: 'Buy Perfumes Online in Pakistan | Mobee Scents', desc: `Shop ${P.length} impression perfumes for men and women. 30 ml and 50 ml Eau de Parfum, testers from Rs. 350, cash on delivery.`, body: `<h1>All perfumes</h1><ul>${P.map(link).join('')}</ul>` })
+page('testers', { title: 'Perfume Testers and Discovery Boxes in Pakistan | Mobee Scents', desc: '5 ml and 10 ml perfume testers from Rs. 350 and four-fragrance discovery boxes. Cash on delivery across Pakistan.', body: '<h1>Testers and discovery boxes</h1><p>Try a perfume before you buy the full bottle.</p>' })
+for (const c of COLLECTIONS) page('collection/' + c.slug, { title: `${c.h1} | Mobee Scents`, desc: c.desc, body: `<h1>${esc(c.h1)}</h1><p>${esc(c.intro)}</p><ul>${P.filter(c.test).map(link).join('')}</ul>`,
+  ld: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) } })
+for (const p of P) { const s = productSEO(p); page('product/' + p.id, { title: s.title, desc: s.desc, ld: s.ld, img: s.img,
+  body: `<h1>${esc(p.name)}</h1><img src="/img/${p.id}.webp" alt="${esc(p.name)} impression perfume" width="800" height="1000"/><p>${esc(p.story || p.tagline)}</p>${productFaq(p).map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join('')}` }) }
+console.log('prerendered', P.length + COLLECTIONS.length + 3, 'pages')
