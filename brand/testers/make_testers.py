@@ -8,7 +8,7 @@ P = {'silk-musk':('Silk Musk','#f6d5da'),'one-million':('One Million','#e9a93a')
 'janan-gold':('Janan Gold','#e8a53c'),'tuscan-leather':('Tuscan Leather','#c57a35'),'reef-33':('Reef 33','#eea044'),
 'arabian-tonka':('Arabian Tonka','#c98a4c'),'santal-33':('Santal 33','#e3c39a'),'black-oud':('Black Oud','#6b4a36'),
 'white-oud':('White Oud','#f3e6c4'),'pacific-chill':('Pacific Chill','#c3eadb'),'david-beckham':('David Beckham','#e4ecb4'),
-'black-ice':('Black Ice','#8fa0b5'),'cartier-pasha':('Cartier Pasha','#bfe6cc'),'ombre-leather':('Ombre Leather','#a3602f'),
+'black-ice':('Black Ice','#8fa0b5'),'cartier-pasha':('Cartier Pasha','#ece4c6'),'ombre-leather':('Ombre Leather','#a3602f'),
 'thomas-kosmala-4':('Thomas Kosmala No. 4','#f6c27a'),'acqua-profondo':('Acqua Profondo','#4f86bd'),
 'romantic-coffee':('Romantic Coffee','#8a5a39'),'red-tobacco':('Red Tobacco','#c23b33'),'gucci-rush':('Gucci Rush','#e9786a'),
 'gucci-flora':('Gucci Flora','#f4c3cf'),'jadore':("J'adore",'#f2d488'),'miss-dior':('Miss Dior','#f5bcc4')}

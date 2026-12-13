@@ -18,8 +18,8 @@ export default function Collection() {
     { '@type': 'FAQPage', mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] })
   if (!c) return <p className="wrap">Collection not found. <Link to="/shop">Back to shop</Link></p>
   const low = list.length ? Math.min(...list.map(p => p.price30)) : 0
-  return (<><section className="wrap"><nav className="crumb"><Link to="/">Home</Link> / <Link to="/shop">Shop</Link> / {c.name}</nav>
-    <Banner name={COLLECTION_BANNER[slug]} title={c.h1}/>
+  return (<><section className="wrap"><Banner name={COLLECTION_BANNER[slug]} title={c.h1}/>
+    <nav className="crumb"><Link to="/">Home</Link> / <Link to="/shop">Shop</Link> / {c.name}</nav>
     <div className="head"><span className="mono">{list.length} fragrances{low ? ` · from ${inr(px(low))}` : ''}</span></div>
     <p className="cintro">{c.intro}</p>
     <div className="grid">{list.map((p, i) => <Card key={p.id} p={p} i={i}/>)}</div></section>

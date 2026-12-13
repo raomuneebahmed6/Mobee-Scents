@@ -33,7 +33,7 @@ export default function App() {
   useEffect(() => { window.scrollTo(0, 0); setOpen(false); setMenu(false) }, [pathname])
   // while the phone menu is open, only the menu scrolls
   useEffect(() => { document.body.style.overflow = menu ? 'hidden' : ''; return () => { document.body.style.overflow = '' } }, [menu])
-  const TICK = [sale.active && `${sale.label}: ${sale.percent}% off`, 'Cash on delivery all over Pakistan', 'Free shipping above Rs. 3,500', 'Testers from Rs. 350', 'Lahore, Karachi and Islamabad in 1–3 days'].filter(Boolean)
+  const TICK = [sale.active && `${sale.label}: ${sale.percent}% off`, 'Pay in advance, confirmed on WhatsApp', 'Free shipping above Rs. 3,500', 'Testers from Rs. 350', 'Lahore, Karachi and Islamabad in 1–3 days'].filter(Boolean)
   return (<>
     <div className="tick"><div>{[0, 1, 2, 3].map(k => TICK.map(t => <span key={k + t}>{t}</span>))}</div></div>
     <header className="nav"><nav aria-label="Main"><button className="burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><span/><span/><span/></button><NavLink to="/" end>Home</NavLink><NavLink to="/shop">Shop</NavLink>
@@ -41,14 +41,14 @@ export default function App() {
         <div className="ddm">{COLLECTIONS.map(c => <Link key={c.slug} className={'m-' + c.slug} to={'/collection/' + c.slug}><MenuIcon slug={c.slug}/>{c.name}</Link>)}</div></div>
       <NavLink className="rlink" to="/reserve">Reserve</NavLink><NavLink to="/testers">Testers</NavLink><NavLink to="/finder">Find your scent</NavLink></nav>
       <Logo/><nav className="r"><NavLink className="rl" to="/custom">Customize</NavLink><NavLink className="rl" to="/blog">Blog</NavLink><NavLink className="rl" to="/about">About</NavLink><NavLink className="rl" to="/contact">Contact</NavLink><a className="wa" href={waLink('Hi Mobee Scents, I need help choosing a perfume.')} target="_blank" rel="noreferrer">WhatsApp</a>
-        <button className="bag" onClick={() => setOpen(true)} aria-label="Open bag">Bag <span key={count} className="pop">{count}</span></button></nav>
+        <button className="bag" onClick={() => setOpen(true)} aria-label="Open cart"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 4h2l2.2 11h11l2-8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg> Cart <span key={count} className="pop">{count}</span></button></nav>
       {menu && <div className="mnav" role="navigation" aria-label="Menu">
         <div className="mlinks">{LINKS.map(([to, label]) => <NavLink key={to} to={to} end>{label}</NavLink>)}</div>
         <h4>Collections</h4>
         <div className="mcols">{COLLECTIONS.map(c => <Link key={c.slug} className={'m-' + c.slug} to={'/collection/' + c.slug}><MenuIcon slug={c.slug}/>{c.name}</Link>)}</div>
         <a className="btn mwa" href={waLink('Hi Mobee Scents, I need help choosing a perfume.')} target="_blank" rel="noreferrer">WhatsApp us</a></div>}</header>
     <main><Routes><Route path="/" element={<Home/>}/><Route path="/shop" element={<Shop/>}/><Route path="/reserve" element={<Reserve/>}/><Route path="/custom" element={<Custom/>}/><Route path="/finder" element={<Finder/>}/><Route path="/about" element={<About/>}/><Route path="/contact" element={<Contact/>}/><Route path="/product/:id" element={<Product/>}/><Route path="/collection/:slug" element={<Collection/>}/><Route path="/testers" element={<Testers/>}/><Route path="/blog" element={<Blog/>}/><Route path="/blog/:slug" element={<Blog/>}/><Route path="/cart" element={<Cart/>}/></Routes></main>
-    <footer><div className="fbig"><Logo white/><p>Mobee Scents is a perfume brand from Lahore. We make impression Eau de Parfum inspired by the scents you already love, in 5 ml, 10 ml, 30 ml and 50 ml, with cash on delivery all over Pakistan.</p></div>
+    <footer><div className="fbig"><Logo white/><p>Mobee Scents is a perfume brand from Lahore. We make impression Eau de Parfum inspired by the scents you already love, in 5 ml, 10 ml, 30 ml and 50 ml, delivered all over Pakistan.</p></div>
       <div className="fquick"><h4>Quick links</h4><div>{LINKS.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}</div></div>
       <div><h4>Collections</h4>{COLLECTIONS.map(c => <Link key={c.slug} to={'/collection/' + c.slug}>{c.name}</Link>)}</div>
       <div><h4>Contact us</h4><span>Gulberg III, Lahore, Pakistan</span><a href="tel:+923006622266">+92 300 6622266</a><a href="tel:+923331322717">+92 333 1322717</a><a href="mailto:support@mobeescents.com">support@mobeescents.com</a><Social/></div>

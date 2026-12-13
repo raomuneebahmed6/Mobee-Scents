@@ -33,7 +33,7 @@ foreach (($in['items'] ?? []) as $it) {
   $lines[] = ['id'=>$id,'name'=>$name,'size'=>$size,'qty'=>$q,'listPrice'=>$list,'price'=>$price];
 }
 if (!$lines) fail('Cart empty');
-$order = ['id'=>'MS'.date('ymd').strtoupper(substr(bin2hex(random_bytes(3)),0,5)),'created'=>date('c'),'status'=>'placed','payment'=>'COD','currency'=>'PKR','customer'=>[],'items'=>$lines,'total'=>$total,'sale'=>$pct];
+$order = ['id'=>'MS'.date('ymd').strtoupper(substr(bin2hex(random_bytes(3)),0,5)),'created'=>date('c'),'status'=>'placed','payment'=>'ADVANCE','currency'=>'PKR','customer'=>[],'items'=>$lines,'total'=>$total,'sale'=>$pct];
 foreach ($need as $k) $order['customer'][$k] = strip_tags(trim($in[$k]));
 $file = $d.'orders.json';
 $all = is_file($file) ? (json_decode(file_get_contents($file), true) ?: []) : [];

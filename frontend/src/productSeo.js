@@ -8,7 +8,7 @@ export function productFaq(p) {
   return [
     [`What does ${p.name} smell like?`, `${p.story || p.tagline}${notes.length ? ` It has ${notes.join(', ')}.` : ''}`],
     ['When should I wear it?', p.wear],
-    [`What is the price of ${p.name} in Pakistan?`, `${rs(p.price)} for 50 ml and ${rs(p.price30)} for 30 ml. Testers are ${rs(p.t10)} for 10 ml and ${rs(p.t5)} for 5 ml. Cash on delivery is available.`],
+    [`What is the price of ${p.name} in Pakistan?`, `${rs(p.price)} for 50 ml and ${rs(p.price30)} for 30 ml. Testers are ${rs(p.t10)} for 10 ml and ${rs(p.t5)} for 5 ml. Orders are paid in advance, and a 50 ml bottle holds 25 ml of perfume oil.`],
     ['Is this the original brand perfume?', 'No. It is a Mobee Scents impression: our own fragrance inspired by the style of a popular scent. We are not affiliated with the original brand.'],
   ]
 }
@@ -16,7 +16,7 @@ export function productFaq(p) {
 export function productSEO(p) {
   const url = `${SITE}/product/${p.id}`, img = `${SITE}/img/${p.id}.webp`
   const title = `${p.name} Impression Perfume, ${rs(p.price30)} in Pakistan | Mobee Scents`
-  const desc = `${p.name} impression Eau de Parfum for ${who(p)}. ${p.top.length ? `Notes of ${p.top.slice(0, 3).join(', ')}. ` : ''}30 ml ${rs(p.price30)}, 50 ml ${rs(p.price)}, testers from ${rs(p.t5)}. Cash on delivery.`
+  const desc = `${p.name} impression Eau de Parfum for ${who(p)}. ${p.top.length ? `Notes of ${p.top.slice(0, 3).join(', ')}. ` : ''}30 ml ${rs(p.price30)}, 50 ml ${rs(p.price)}, testers from ${rs(p.t5)}. Delivery all over Pakistan.`
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'Product', name: `${p.name} Impression Eau de Parfum`, sku: p.id, category: `${p.family} perfume`, image: [img, `${SITE}/img/${p.id}-30ml.webp`], description: p.story || desc, brand: { '@type': 'Brand', name: 'Mobee Scents' },
       offers: [[5, p.t5], [10, p.t10], [30, p.price30], [50, p.price]].map(([ml, price]) => ({ '@type': 'Offer', name: `${ml} ml`, sku: `${p.id}-${ml}`, url, priceCurrency: 'PKR', price, availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition' })) },

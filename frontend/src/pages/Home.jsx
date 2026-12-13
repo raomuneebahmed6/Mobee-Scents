@@ -1,3 +1,4 @@
+import Trust from '../Trust.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getProducts, inr, waLink } from '../api.js'
@@ -23,7 +24,7 @@ export default function Home() {
   const [live, setLive] = useState([]); useEffect(() => { fetch('/api/review.php').then(r => r.json()).then(d => Array.isArray(d) && setLive(d)).catch(() => {}) }, [])
   useReveal(ps.length)
   useSEO('Mobee Scents: Impression Perfumes in Pakistan from Rs. 350',
-    'Long-lasting impression perfumes for men and women, made in Lahore. 5 ml to 50 ml, cash on delivery all over Pakistan.', homeLd(FAQ))
+    'Long-lasting impression perfumes for men and women, made in Lahore. 5 ml to 50 ml, delivery all over Pakistan.', homeLd(FAQ))
   const samples = !REVIEWS.length && !live.length && window.location.hostname === 'localhost', reviews = samples && !live.length ? SAMPLE_REVIEWS : [...live, ...REVIEWS]
   const picks = PICKS.map(([id, why]) => [ps.find(p => p.id === id), why]).filter(([p]) => p)
   return (<>
@@ -37,7 +38,7 @@ export default function Home() {
       <p className="lead">Impression perfumes from Lahore, inspired by the scents you already love.</p>
     <Showcase products={ps} onColor={setHc}/></section>
 
-    <section className="wrap fpromo"><Link className="cpromo" to="/finder"><span><b>Not sure which one is you?</b><em>Answer four questions and get your three perfumes.</em></span><i>Find your scent</i></Link></section>
+    <section className="wrap fpromo"><Link className="cpromo" to="/finder"><span><b>Not sure which one is you?</b><em>Answer five questions and get your three perfumes.</em></span><i>Find your scent</i></Link></section>
 
     <section className="wrap" id="products"><div className="head"><h2>Our perfumes</h2>
       <div className="pills">{TABS.map(([g, l]) => <button key={g} className={tab === g ? 'on' : ''} onClick={() => setTab(g)}>{l}</button>)}</div></div>
@@ -55,6 +56,8 @@ export default function Home() {
         <Link to={'/product/' + p.id} className="pimg2"><img src={`/img/card/${p.id}.webp`} alt={`${p.name} impression perfume`} loading="lazy"/></Link>
         <h3>{p.name}</h3><p className="why1">{why}</p><p>{p.story}</p>
         <button className="btn" onClick={() => add(p, 50, p.price)}>Add 50 ml, {inr(px(p.price))}</button></article>)}</div></div></section>
+
+    <Trust/>
 
     <section className="wrap"><div className="head"><h2>How your perfume is made</h2></div>
       <ol className="flow four">{MAKING.map(([t, d], i) => <li key={t}><span className="ico"><Icon name={['notes', 'blend', 'fill', 'check'][i]}/></span><h3>{t}</h3><p>{d}</p></li>)}</ol></section>

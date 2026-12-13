@@ -15,13 +15,13 @@ function Pack({ b, ps }) {
     <div className="pkbody"><h2>{b.name}</h2><Price list={b.price}/>
       <p className="pkcount" aria-live="polite">{full ? 'Your pack is full.' : `Choose ${b.count - picks.length} more.`}</p>
       <div className="pkpick">{ps.map(p => <button key={p.id} className={picks.includes(p.id) ? 'on' : ''} aria-pressed={picks.includes(p.id)} disabled={full && !picks.includes(p.id)} style={{ '--c': p.color }} onClick={() => toggle(p.id)}>{p.name}</button>)}</div>
-      <button className="btn" disabled={!full} onClick={() => { addBox(b, '/' + b.img, picks, names.join(', ')); setPicks([]) }}>Add pack to bag</button></div>
+      <button className="btn" disabled={!full} onClick={() => { addBox(b, '/' + b.img, picks, names.join(', ')); setPicks([]) }}>Add pack to cart</button></div>
   </article>)
 }
 export default function Testers() {
   const [ps, setPs] = useState([]), { boxes, add } = useCart()
   useEffect(() => { getProducts().then(setPs) }, []); useReveal(ps.length + boxes.length)
-  useSEO('Perfume Testers and Tester Packs in Pakistan | Mobee Scents', 'Try before you buy: 5 ml and 10 ml perfume testers and tester packs you fill yourself. Cash on delivery across Pakistan.')
+  useSEO('Perfume Testers and Tester Packs in Pakistan | Mobee Scents', 'Try before you buy: 5 ml and 10 ml perfume testers and tester packs you fill yourself. Delivery all over Pakistan.')
   const img = id => ps.find(p => p.id === id)?.img
   return (<><section className="wrap"><Banner name="testers" title="Testers and tester packs" text="Try it on your own skin before you buy the full bottle."/>
     <p className="cintro">Live with a scent for a few days before you commit to a full bottle. Fill a pack with six 5 ml testers or five 10 ml testers, and choose every perfume yourself.</p>

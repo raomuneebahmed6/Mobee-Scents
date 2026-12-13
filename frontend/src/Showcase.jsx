@@ -38,7 +38,7 @@ export default function Showcase({ products, onColor }) {
           <h2><Link to={'/product/' + cur.id}>{cur.name}</Link></h2>
           <p>{cur.tagline}</p>
           <b>{inr(px(cur.price))} <small>50 ml</small></b>
-          <div className="nowb"><button className="btn" onClick={() => add(cur, 50, cur.price)}>Add to bag</button><Link className="btn alt" to={'/product/' + cur.id}>View details</Link></div>
+          <div className="nowb"><button className="btn" onClick={() => add(cur, 50, cur.price)}>Add to cart</button><Link className="btn alt" to={'/product/' + cur.id}>View details</Link></div>
         </div>
         <button className="arw" onClick={() => setAt(at + 1)} aria-label="Next perfume">›</button>
       </div>}

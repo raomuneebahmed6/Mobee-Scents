@@ -1,7 +1,7 @@
 // The About page text, shared by the page and the prerendered HTML.
 export const ABOUT_SEO = {
   title: 'About Mobee Scents | Long Lasting Impression Perfumes in Pakistan',
-  desc: 'The story of Mobee Scents: impression perfumes for men and women in Pakistan, started by a bhanja and his mamo. Testers from Rs. 350, cash on delivery.',
+  desc: 'The story of Mobee Scents: impression perfumes for men and women in Pakistan, started by a bhanja and his mamo. Testers from Rs. 350, delivery all over Pakistan.',
 }
 export const STORY_TITLE = 'Why I started Mobee Scents'
 export const STORY = [
@@ -14,7 +14,7 @@ export const ABOUT_PARTS = [
   ['Impression perfumes', 'Inspired by the scents you already love, at a fraction of designer prices. We are not affiliated with the original brands.'],
   ['For him and for her', 'Men’s, women’s and unisex perfumes: fresh, woody, oriental and musk, in 30 ml and 50 ml bottles.'],
   ['Try before you buy', '5 ml and 10 ml testers let you wear a scent for a few days before you choose your bottle.'],
-  ['Delivery and returns', 'Cash on delivery across Pakistan, dispatch in 24 to 48 hours and 7 day returns on unopened bottles.'],
+  ['Delivery and returns', 'Delivery across Pakistan, dispatch in 24 to 48 hours after your advance payment, and 7 day returns on unopened bottles.'],
 ]
 export const CONTACT_SEO = {
   title: 'Contact Mobee Scents: WhatsApp and Phone, Lahore',
