@@ -11,9 +11,10 @@ export const MAKING = [
   ['Checking and packing', 'Cap, spray and label are checked before the order is packed for delivery.'],
 ]
 export const STEPS = [
-  ['Pick your scent', 'Browse by him, her or unisex. Not sure? Start with a 5 ml tester for Rs. 350.'],
-  ['Order in a minute', 'Add it to your bag, enter your name, phone and address. No account needed.'],
-  ['Pay in advance, with trust', 'We prefer advance payment: it confirms your order, so order it on WhatsApp. Cash on delivery is also there. Lahore, Karachi, Islamabad 1–3 days, other cities 3–5.'],
+  ['Pick your scent', 'Browse for him, her or unisex. Not sure? Try a 5 ml tester for Rs. 350.'],
+  ['Order in a minute', 'Add it to your bag, then give your name, phone and address.'],
+  ['Pay in advance, with trust', 'We prefer advance payment on WhatsApp. Cash on delivery is there too.'],
+  ['Get it at your door', 'Lahore, Karachi and Islamabad in 1–3 days, other cities in 3–5.'],
 ]
 // Only real customer reviews go here: { name, city, perfume, text }
 export const REVIEWS = []

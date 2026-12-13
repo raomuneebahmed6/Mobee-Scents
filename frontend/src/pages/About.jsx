@@ -10,7 +10,7 @@ export default function About() {
   return (<div className="about-page">
     <section className="wrap"><Banner name="ourstory" title="About Mobee Scents" text="A perfume brand from Lahore, started in April 2026."/></section>
     <section className="wrap astory">
-      <article className="anote rv"><h2>{STORY_TITLE}</h2>{STORY.map(t => <p key={t}>{t}</p>)}<b>Mamo and Bhanja, Mobee Scents</b></article>
+      <article className="anote rv"><h2>{STORY_TITLE}</h2>{STORY.map(t => <p key={t}>{t}</p>)}<b>Mamo, Mobee Scents</b></article>
       <img className="rv" src="/img/banners/about.webp?v=2" alt="Twelve Mobee Scents perfumes displayed on a walnut and gold rack" width="1200" height="900"/>
     </section>
     <section className="wrap aparts">{ABOUT_PARTS.map(([h, t]) => <article className="rv" key={h}><h2>{h}</h2><p>{t}</p></article>)}</section>

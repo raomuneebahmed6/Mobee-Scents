@@ -59,8 +59,8 @@ export default function Home() {
     <section className="wrap"><div className="head"><h2>How your perfume is made</h2></div>
       <ol className="flow four">{MAKING.map(([t, d], i) => <li key={t}><span className="ico"><Icon name={['notes', 'blend', 'fill', 'check'][i]}/></span><h3>{t}</h3><p>{d}</p></li>)}</ol></section>
 
-    <section className="band"><div className="wrap"><div className="head"><h2>Buy in three steps</h2></div>
-      <ol className="flow">{STEPS.map(([t, d], i) => <li key={t}><span className="ico"><Icon name={['pick', 'order', 'cod'][i]}/></span><h3>{t}</h3><p>{d}</p></li>)}</ol></div></section>
+    <section className="band"><div className="wrap"><div className="head"><h2>Buy in four steps</h2></div>
+      <ol className="flow four">{STEPS.map(([t, d], i) => <li key={t}><span className="ico"><Icon name={['pick', 'order', 'cod', 'check'][i]}/></span><h3>{t}</h3><p>{d}</p></li>)}</ol></div></section>
 
     <section className="wrap reviews"><div className="head"><h2>Customer reviews</h2></div>
       <div className="rev2"><div className="norev"><p>Worn a Mobee perfume? Tell us how it lasted and how it smells, and we will share it here.</p>
