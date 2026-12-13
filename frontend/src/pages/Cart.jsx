@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { useSEO } from '../seo.js'
 import { Link } from 'react-router-dom'
 import { useCart } from '../cart.jsx'
-import { inr, placeOrder } from '../api.js'
+import { inr, placeOrder, waLink } from '../api.js'
 export default function Cart() {
   useSEO('Your Bag | Mobee Scents','Review your bag and check out with cash on delivery.')
   const { items, setQty, total, clear, saved } = useCart(), [f, setF] = useState({ name: '', phone: '', address: '', city: '', pincode: '' }), [err, setErr] = useState(''), [ok, setOk] = useState(null), [busy, setBusy] = useState(false)
   const submit = async e => { e.preventDefault(); setErr(''); setBusy(true)
     try { const r = await placeOrder({ ...f, items: items.map(i => ({ id: i.id, size: i.size, qty: i.qty })) }); clear(); setOk(r) } catch (x) { setErr(x.message) } setBusy(false) }
-  if (ok) return <section className="wrap center"><h1>Thank you! 🎉</h1><p>Order <b>{ok.orderId}</b> placed — pay {inr(ok.total)} on delivery.</p><Link className="btn" to="/shop">Continue shopping</Link></section>
+  if (ok) return <section className="wrap center"><h1>Thank you! 🎉</h1><p>Order <b>{ok.orderId}</b> placed — pay {inr(ok.total)} on delivery.</p><p>Please send us your order number on WhatsApp so we can confirm it.</p><a className="btn alt" href={waLink(`Hi Mobee Scents, I placed order ${ok.orderId} for ${inr(ok.total)}. Please confirm.`)} target="_blank" rel="noreferrer">Confirm on WhatsApp</a> <Link className="btn" to="/shop">Continue shopping</Link></section>
   if (!items.length) return <section className="wrap center"><h2>Your cart is empty</h2><Link className="btn" to="/shop">Browse perfumes</Link></section>
   return (<section className="wrap cartgrid"><div><h2>Your cart</h2>
     {items.map(i => <div className="line" key={i.key}><img src={i.img} alt=""/><div><b>{i.name} · {i.label || i.size + ' ml'}</b><span>{inr(i.price)}{i.was > i.price && <s> {inr(i.was)}</s>}</span></div>

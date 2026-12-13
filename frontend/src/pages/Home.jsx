@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getProducts, inr, waLink } from '../api.js'
 import { Card } from '../components.jsx'
@@ -12,7 +12,6 @@ export default function Home() {
     'Impression perfumes inspired by designer and niche scents. Fresh, woody, oriental and musk fragrances in 5 ml, 10 ml, 30 ml and 50 ml, shipped from Lahore with cash on delivery nationwide.',
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })
   const hero = ps.find(p => p.id === 'tuscan-leather') || ps[0]
-  const avg = useMemo(() => { const r = ps.filter(p => p.rating); return r.length ? (r.reduce((a, p) => a + p.rating, 0) / r.length).toFixed(1) : '4.7' }, [ps])
   const [open, setOpen] = useState(0)
   const low30 = ps.length ? Math.min(...ps.map(p => p.price30)) : 2000, low50 = ps.length ? Math.min(...ps.map(p => p.price)) : 3500
   return (<>
@@ -23,7 +22,7 @@ export default function Home() {
       <div className="cta"><Link className="btn" to="/shop">Shop perfumes</Link><Link className="btn alt" to="/shop?f=Woody">Best woody scents</Link></div></div>
       {hero && <Link to={'/product/' + hero.id} className="hv"><img src={hero.img} alt={`${hero.name} perfume`} fetchpriority="high"/>
         <div className="tag"><small>{hero.name}</small><b>{inr(hero.price30)}</b><span>30 ml · {inr(hero.price)} for 50 ml</span></div></Link>}</section>
-    <section className="stats">{[[ps.length || 8, 'Signature fragrances'], [avg + '★', 'Average customer rating'], ['1–3 days', 'Lahore, Karachi, Islamabad'], ['COD', 'Cash on delivery nationwide']].map(([a, b]) => <div key={b} className="rv"><b>{a}</b><span>{b}</span></div>)}</section>
+    <section className="stats">{[[ps.length || 8, 'Signature fragrances'], ['Rs. 350', '5 ml testers from'], ['1–3 days', 'Lahore, Karachi, Islamabad'], ['COD', 'Cash on delivery nationwide']].map(([a, b]) => <div key={b} className="rv"><b>{a}</b><span>{b}</span></div>)}</section>
     <section className="wrap"><div className="head rv"><h2>Best-selling<br/>perfumes</h2><Link to="/shop" className="more">See all →</Link></div>
       <div className="grid">{ps.slice(0, 4).map((p, i) => <Card key={p.id} p={p} i={i}/>)}</div></section>
     <section className="wrap needs"><p className="mono rv">Shop by need</p><div className="needg">{COLLECTIONS.map((c, i) => <Link key={c.slug} to={'/collection/' + c.slug} className="rv" style={{ '--d': i * 50 + 'ms' }}>{c.name}<i>→</i></Link>)}<Link to="/testers" className="rv">Testers &amp; boxes<i>→</i></Link></div></section>
