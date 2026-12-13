@@ -1,7 +1,7 @@
 // Home page copy. Shared by the React page and the prerender script so search engines read the same words.
 export const ABOUT = {
   title: 'About Mobee Scents',
-  text: ['Mobee Scents is a perfume brand from Lahore. We make impression perfumes: Eau de Parfum inspired by the style of well-loved designer and niche scents, at prices that let you own more than one.',
+  text: ['Mobee Scents makes long lasting impression perfumes: Eau de Parfum inspired by the style of well-loved designer and niche scents, at prices that let you own more than one.',
     'Every fragrance comes in four sizes, from a 5 ml tester to a 50 ml bottle, so you can wear it for a few days before you decide. We deliver all over Pakistan and you can pay in advance or in cash when the parcel arrives.'],
 }
 export const MAKING = [
