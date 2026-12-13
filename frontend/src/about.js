@@ -5,9 +5,11 @@ export const ABOUT_SEO = {
 }
 export const STORY_TITLE = 'A mamo, a bhanja and one idea'
 export const STORY = [
-  'Mobee Scents began in April 2026 with a simple thought. The bhanja wanted to sell perfume: good perfume, at a price an ordinary person could pay without thinking twice.',
-  'He took the idea to his mamo. Mamo did not just say “good luck”. He saw a brand in it, gave it a shape and started working on it with him.',
-  'From there it became real, one job at a time. Mamo brought in the first orders, worked on the marketing and the selling, and stood behind his bhanja at every step. That is how Mobee Scents was made: a family idea, built by two people who trusted each other.',
+  'Some brands begin in a boardroom. Ours began inside a family, in Lahore, in April 2026, with a young man, an idea and someone willing to listen to it.',
+  'The bhanja wanted to sell perfume. He did not mean the kind that waits on a shelf for a wedding or for Eid. He meant good perfume, at a price an ordinary person could pay without thinking twice, so that smelling your best could be part of an ordinary day.',
+  'He took the idea to his mamo. It is easy to smile at a young person’s plan, say “good luck” and move on. Mamo did not. He heard what the idea could become, gave it a shape and a direction, and sat down to build it with him.',
+  'Nothing about it arrived ready. It was made one job at a time. Mamo brought in the first orders, worked on the marketing and the selling, and stood behind his bhanja at every step. What one of them dreamed, the other helped him stand up.',
+  'That is what you hold when you hold a Mobee bottle. Not only a fragrance, but a family’s belief that a good idea deserves a real chance. We hope it stays with you long after you leave the room, on the days you want to feel confident and on the evenings you want to be remembered.',
 ]
 export const ABOUT_PARTS = [
   ['What we make', 'Mobee Scents makes impression perfumes in Pakistan: Eau de Parfum inspired by the style of well-loved designer and niche fragrances. There are choices for men, for women and for both, from fresh daytime scents to oud and leather for the evening. We are not affiliated with the original brands.'],

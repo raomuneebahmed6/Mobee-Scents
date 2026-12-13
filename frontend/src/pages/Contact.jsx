@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { useSEO, useReveal } from '../seo.js'
 import { waLink } from '../api.js'
+import Banner from '../Banner.jsx'
 import { CONTACT_SEO } from '../about.js'
 
 const WAYS = [
@@ -18,7 +19,7 @@ export default function Contact() {
   // no mail server needed: the message opens in the customer's WhatsApp, ready to send
   const send = e => { e.preventDefault(); window.open(waLink(`Hi Mobee Scents, my name is ${f.name}${f.city && ' from ' + f.city}.\n${f.text}`), '_blank', 'noopener') }
   return (<>
-    <section className="wrap chead"><h1>Contact us</h1><p>Questions about a scent, an order or a return? Write to us and a person will answer.</p></section>
+    <section className="wrap"><Banner name="contact" title="Contact us" text="Questions about a scent, an order or a return? Write to us and a person will answer."/></section>
     <section className="wrap cgrid">
       <div className="cways">{WAYS.map(([t, v, href, note]) => <a key={t} className={'cway rv c-' + t.split(' ')[0].toLowerCase()} href={href} target={href.startsWith('tel') ? undefined : '_blank'} rel="noreferrer"><small>{t}</small><b>{v}</b><span>{note}</span></a>)}
         <div className="cway rv c-visit"><small>Where we are</small><b>Gulberg III, Lahore</b><span>Cash on delivery all over Pakistan</span></div></div>

@@ -549,3 +549,6 @@ img.aimg{aspect-ratio:4/3}.astory{align-items:center}.astory img{height:auto;asp
 .advnote{font-size:14px;line-height:1.6;background:#fbf3f6;border:1px solid #7c2d52;border-radius:12px;padding:12px 14px;margin:6px 0}.advnote a{color:#7c2d52;font-weight:600;text-decoration:underline}
 .wrap h3.ctotal,.ctotal{font-family:var(--text);font-weight:600}.line img{object-fit:contain}
 .wrap h3.tot,h3.tot{font-family:var(--text);font-weight:600;font-variant-numeric:lining-nums}
+/* About story: longer text beside a picture that stays in view */
+.astory{align-items:start}.astory img{position:sticky;top:100px}@media(max-width:800px){.astory img{position:static}}
+.about-page .astory,.cgrid{padding-top:0}

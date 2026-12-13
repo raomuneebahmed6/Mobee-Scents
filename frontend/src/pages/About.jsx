@@ -1,13 +1,14 @@
 import { Link } from 'react-router-dom'
 import { useSEO, useReveal } from '../seo.js'
 import { waLink } from '../api.js'
+import Banner from '../Banner.jsx'
 import { ABOUT_SEO, STORY_TITLE, STORY, ABOUT_PARTS } from '../about.js'
 import { aboutLd } from '../productSeo.js'
 
 export default function About() {
   useSEO(ABOUT_SEO.title, ABOUT_SEO.desc, aboutLd(ABOUT_SEO), '/about'); useReveal('about')
   return (<div className="about-page">
-    <section className="wrap ahead"><h1>About Mobee Scents</h1><p>A perfume brand from Lahore, started in April 2026.</p></section>
+    <section className="wrap"><Banner name="ourstory" title="About Mobee Scents" text="A perfume brand from Lahore, started in April 2026."/></section>
     <section className="wrap astory">
       <article className="anote rv"><h2>{STORY_TITLE}</h2>{STORY.map(t => <p key={t}>{t}</p>)}<b>Mamo and Bhanja, Mobee Scents</b></article>
       <img className="rv" src="/img/banners/about.webp?v=2" alt="Twelve Mobee Scents perfumes displayed on a walnut and gold rack" width="1200" height="900"/>
