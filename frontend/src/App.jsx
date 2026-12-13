@@ -10,7 +10,7 @@ import Product from './pages/Product.jsx'
 import Cart from './pages/Cart.jsx'
 import Collection from './pages/Collection.jsx'
 import Testers from './pages/Testers.jsx'
-export const Logo = () => <Link to="/" className="logo" aria-label="Mobee Scents home"><b>mobee</b><span>SCENTS</span></Link>
+export const Logo = ({ white }) => <Link to="/" className="logo" aria-label="Mobee Scents home"><img src={import.meta.env.BASE_URL + (white ? 'img/logo-white.png' : 'img/logo-black.png')} alt="Mobee Scents"/></Link>
 export const DISCLAIMER = 'Mobee Scents offers impressions: fragrances inspired by the style of popular designer and niche perfumes. Brand names are used only to describe a scent style. We are not affiliated with, or endorsed by, the original brands.'
 export default function App() {
   const { count, setOpen, sale } = useCart(), { pathname } = useLocation()
@@ -25,7 +25,7 @@ export default function App() {
       <Logo/><nav className="r"><a className="wa" href={waLink('Hi Mobee Scents, I need help choosing a perfume.')} target="_blank" rel="noreferrer">WhatsApp</a>
         <button className="bag" onClick={() => setOpen(true)} aria-label="Open bag">Bag <span key={count} className="pop">{count}</span></button></nav></header>
     <main><Routes><Route path="/" element={<Home/>}/><Route path="/shop" element={<Shop/>}/><Route path="/product/:id" element={<Product/>}/><Route path="/collection/:slug" element={<Collection/>}/><Route path="/testers" element={<Testers/>}/><Route path="/cart" element={<Cart/>}/></Routes></main>
-    <footer><div className="fbig"><Logo/><p>Impressions by Mobee Scents. Long-lasting perfumes, easy to choose and beautiful to wear. Delivered across Pakistan.</p></div>
+    <footer><div className="fbig"><Logo white/><p>Impressions by Mobee Scents. Long-lasting perfumes, easy to choose and beautiful to wear. Delivered across Pakistan.</p></div>
       <div><h4>Shop</h4><Link to="/shop">All fragrances</Link><Link to="/testers">Testers &amp; boxes</Link>{COLLECTIONS.slice(0, 4).map(c => <Link key={c.slug} to={'/collection/' + c.slug}>{c.name}</Link>)}</div>
       <div><h4>Contact</h4><span>Gulberg III, Lahore, Pakistan</span><a href="tel:+923006622266">+92 300 6622266</a><a href="tel:+923331322717">+92 333 1322717</a><a href="mailto:support@mobeescents.com">support@mobeescents.com</a></div>
       <div className="fine"><p>{DISCLAIMER}</p>© 2026 Mobee Scents · Demo build</div></footer>
