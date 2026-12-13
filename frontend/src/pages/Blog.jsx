@@ -1,0 +1,19 @@
+import { Link, useParams } from 'react-router-dom'
+import { POSTS, postBy } from '../posts.js'
+import { useSEO } from '../seo.js'
+import { postLd } from '../productSeo.js'
+
+export const PostCards = () => <div className="posts">{POSTS.map(p => <Link key={p.slug} to={'/blog/' + p.slug} className="post">
+  <img src={`/img/${p.img}.webp`} alt="" width="800" height="1000" loading="lazy"/><h3>{p.title}</h3><p>{p.desc}</p><span>Read the article</span></Link>)}</div>
+
+export default function Blog() {
+  const { slug } = useParams(), post = slug && postBy(slug)
+  useSEO(post ? `${post.title} | Mobee Scents` : 'Perfume Guides and Tips | Mobee Scents Blog',
+    post ? post.desc : 'Simple perfume guides from Mobee Scents: longevity, EDP and EDT, and what to wear for each occasion.',
+    post ? postLd(post) : null)
+  if (!post) return <section className="wrap"><div className="head"><h1>{slug ? 'Article not found' : 'Perfume guides'}</h1></div><PostCards/></section>
+  return (<article className="wrap article"><p className="crumb"><Link to="/">Home</Link> / <Link to="/blog">Blog</Link></p>
+    <h1>{post.title}</h1><p className="cintro">{post.desc}</p>
+    {post.body.map(([h, t]) => <section key={h}><h2>{h}</h2><p>{t}</p></section>)}
+    <p><Link className="btn" to="/shop">Shop all perfumes</Link></p></article>)
+}

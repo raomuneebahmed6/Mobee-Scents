@@ -6,6 +6,7 @@ import { DISCLAIMER } from '../App.jsx'
 import { useCart } from '../cart.jsx'
 import { useSEO } from '../seo.js'
 import { productSEO, productFaq } from '../productSeo.js'
+import Sprayer from '../Sprayer.jsx'
 const Bar = ({ l, v }) => <div className="meter"><span>{l}</span><i><u style={{ width: v * 10 + '%' }}/></i><b>{v}/10</b></div>
 export default function Product() {
   const { id } = useParams(), nav = useNavigate(), { add, px, sale } = useCart(), [all, setAll] = useState([]), [size, setSize] = useState(50), [open, setOpen] = useState(0), [bar, setBar] = useState(false), buy = useRef(null)
@@ -22,11 +23,14 @@ export default function Product() {
   if (!all.length) return <p className="wrap">Loading…</p>; if (!p) return <p className="wrap">Perfume not found. <Link to="/shop">Back to shop</Link></p>
   const notes = [['Top notes', p.top], ['Heart notes', p.heart], ['Base notes', p.base]].filter(([, v]) => v.length)
   const sections = [...productFaq(p).map(([q, a]) => [q, <p>{a}</p>]), ['Delivery and returns', <p>Dispatched in 24–48 hours. 1–3 business days to Lahore, Karachi, Islamabad and Rawalpindi, 3–5 days elsewhere. Cash on delivery. Unopened bottles can be returned within 7 days.</p>]]
+  const step = d => setSize(SIZES[(SIZES.findIndex(([s]) => s === size) + d + SIZES.length) % SIZES.length][0])
   const kind = size <= 10 ? `${size} ml tester` : `${size} ml bottle`
   return (<div style={{ '--c': p.color }}>
     <section className="wrap pdp">
       <div className="stage">
-        <div className="pimg"><img key={p.id + size} src={imgFor(p, size)} alt={`${p.name} impression perfume, ${kind}`} width="800" height="1000" fetchPriority="high"/></div>
+        <div className="pimg">{size >= 30 ? <Sprayer p={p} size={size} key={p.id + size}/>
+          : <img key={p.id + size} src={imgFor(p, size)} alt={`${p.name} impression perfume, ${kind}`} width="800" height="1000" fetchPriority="high"/>}
+          <button className="sw l" onClick={() => step(-1)} aria-label="Previous size">‹</button><button className="sw r" onClick={() => step(1)} aria-label="Next size">›</button></div>
         <div className="thumbs">{SIZES.map(([sz]) => <button key={sz} className={sz === size ? 'on' : ''} onClick={() => setSize(sz)} aria-label={`Show ${sz} ml`}><img src={imgFor(p, sz)} alt="" width="800" height="1000"/></button>)}</div>
       </div>
       <div className="pinfo"><nav className="crumb"><Link to="/">Home</Link> / <Link to="/shop">Shop</Link> / {p.name}</nav>

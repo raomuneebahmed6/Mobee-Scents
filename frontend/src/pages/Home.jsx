@@ -2,41 +2,63 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getProducts, inr, waLink } from '../api.js'
 import { Card } from '../components.jsx'
+import Showcase from '../Showcase.jsx'
+import { PostCards } from './Blog.jsx'
 import { COLLECTIONS } from '../collections.js'
 import { useSEO, useReveal, FAQ } from '../seo.js'
-const FAMS = [['Fresh', 'Citrus, mint and clean air. Easy for hot days and the office.'], ['Woody', 'Leather, vetiver and cedar. Deep, calm and confident.'], ['Oriental', 'Amber, spice and sweetness. Made for evenings.'], ['Musk', 'Soft, skin-close and quietly addictive.']]
+import { ABOUT, MAKING, STEPS, REVIEWS } from '../content.js'
+import { useCart } from '../cart.jsx'
+import { homeLd } from '../productSeo.js'
+
+const PICKS = [['creed-aventus', 'For the office and daytime'], ['tuscan-leather', 'For evenings and winter'], ['gucci-rush', 'For her, any celebration']]
+const TABS = [['Men', 'For him'], ['Women', 'For her'], ['Unisex', 'Unisex']]
+
 export default function Home() {
   const [ps, setPs] = useState([]); useEffect(() => { getProducts().then(setPs) }, [])
+  const [tab, setTab] = useState('Men'), [open, setOpen] = useState(0), { add, px } = useCart()
   useReveal(ps.length)
   useSEO('Mobee Scents: Impression Perfumes in Pakistan from Rs. 350',
-    'Impression perfumes inspired by designer and niche scents. Fresh, woody, oriental and musk fragrances in 5 ml, 10 ml, 30 ml and 50 ml, shipped from Lahore with cash on delivery nationwide.',
-    { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })
-  const trio = ['creed-aventus', 'tuscan-leather', 'dior-sauvage'].map(id => ps.find(p => p.id === id)).filter(Boolean)
-  const [open, setOpen] = useState(0)
-  const low30 = ps.length ? Math.min(...ps.map(p => p.price30)) : 2000, low50 = ps.length ? Math.min(...ps.map(p => p.price)) : 3500
+    'Long-lasting impression perfumes for men and women, made in Lahore. 5 ml to 50 ml, cash on delivery all over Pakistan.', homeLd(FAQ))
+  const picks = PICKS.map(([id, why]) => [ps.find(p => p.id === id), why]).filter(([p]) => p)
   return (<>
     <section className="hero">
-      <h1>Wear it like<br/><em>your own.</em></h1>
-      <p className="lead">Long-lasting impression perfumes from Lahore, inspired by the scents you already love. Start with a tester, pay cash when it arrives.</p>
-      <div className="cta"><Link className="btn" to="/shop">Shop all perfumes</Link><Link className="btn alt" to="/testers">Try a tester from Rs. 350</Link></div>
-      <div className="lineup">{trio.map((p, i) => <Link key={p.id} to={'/product/' + p.id}><img src={p.img} alt={`${p.name} impression perfume by Mobee Scents`} width="800" height="1000" fetchPriority={i === 1 ? 'high' : 'auto'}/><span>{p.name}</span></Link>)}</div></section>
-    <section className="stats">{[[ps.length || 8, 'Signature fragrances'], ['Rs. 350', '5 ml testers from'], ['1–3 days', 'Lahore, Karachi, Islamabad'], ['COD', 'Cash on delivery nationwide']].map(([a, b]) => <div key={b} className="rv"><b>{a}</b><span>{b}</span></div>)}</section>
-    <section className="wrap"><div className="head rv"><h2>Start with these</h2><Link to="/shop" className="more">See all {ps.length} perfumes</Link></div>
-      <div className="grid">{ps.slice(0, 8).map((p, i) => <Card key={p.id} p={p} i={i}/>)}</div></section>
-    <section className="wrap needs"><h2>Shop by need</h2><div className="needg">{COLLECTIONS.map((c, i) => <Link key={c.slug} to={'/collection/' + c.slug} className="rv" style={{ '--d': i * 50 + 'ms' }}>{c.name}</Link>)}<Link to="/testers" className="rv">Testers &amp; boxes</Link></div></section>
-    <section className="fam"><div className="wrap"><div className="head"><h2>Shop by scent</h2></div>
-      {FAMS.map(([f, d], i) => { const p = ps.find(x => x.family === f); return (
-        <Link key={f} to={'/shop?f=' + f} className="frow rv" style={{ '--d': i * 70 + 'ms' }}><h3>{f}</h3>{p && <img src={p.img} alt="" aria-hidden/>}<p>{d}</p></Link>) })}</div></section>
-    <section className="wrap why"><div className="head rv"><h2>Why Mobee</h2></div>
-      <div className="whyg">{[['Strong EDP concentration', 'Made for daily wear that lasts. Every product page shows longevity and projection so you know what to expect.'], ['Fast delivery from Lahore', 'Dispatched in 24–48 hours. Major cities get it in 1–3 business days, the rest of Pakistan in 3–5.'], ['Try before you commit', 'Start with a 30 ml bottle, then move up to 50 ml when you find your signature.'], ['Easy returns', 'Unopened bottles can be returned within 7 days. Damaged or wrong item? Tell us within 48 hours and we fix it.']].map(([t, d], i) =>
-        <div key={t} className="rv" style={{ '--d': i * 80 + 'ms' }}><h3>{t}</h3><p>{d}</p></div>)}</div></section>
-    <section className="sizes"><div className="wrap">{[['5 ml', 'Rs. 350', 'Try it for a week'], ['10 ml', 'Rs. 650', 'Carry it in your pocket'], ['30 ml', inr(low30), 'Your first full bottle'], ['50 ml', inr(low50), 'Best value for daily wear']].map(([a, b, c]) => <div className="sz" key={a}><h3>{a}</h3><b>{b}</b><p>{c}</p></div>)}</div></section>
-    <section className="wrap guide"><div className="head rv"><h2>How to choose your perfume</h2></div>
-      <div className="gcols">{[['By season', 'Fresh and citrus scents feel best in Pakistani summers. Woody, oriental and amber fragrances come alive in cooler months and evenings.'], ['By occasion', 'Pick a clean fresh or musk perfume for the office and daily wear. Save richer leather, oud and amber scents for dinners, weddings and nights out.'], ['By notes', 'Look at the top, heart and base notes on each product page. If you like vanilla and amber, try oriental. If you like leather and smoke, go woody.']].map(([t, d], i) =>
-        <article key={t} className="rv" style={{ '--d': i * 80 + 'ms' }}><h3>{t}</h3><p>{d}</p></article>)}</div></section>
-    <section className="wrap faq"><div className="head rv"><h2>Questions, answered</h2></div>
-      <div className="fq">{FAQ.map(([q, a], i) => <div key={q} className={'rv' + (open === i ? ' open' : '')}><button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}><span>{q}</span><i>+</i></button><div className="ans"><p>{a}</p></div></div>)}</div></section>
-    <section className="cta2"><div className="wrap rv"><h2>Not sure what to pick?</h2><p>Tell us what you like and we will suggest a perfume on WhatsApp.</p>
+      <h1>Wear it like <em>your own</em></h1>
+      <p className="lead">Impression perfumes from Lahore, inspired by the scents you already love.</p>
+      <Showcase products={ps}/></section>
+
+    <section className="wrap about">
+      <div><h2>{ABOUT.title}</h2>{ABOUT.text.map(t => <p key={t}>{t}</p>)}<Link className="more" to="/shop">See what we make</Link></div>
+      <div className="aimg">{['janan-sports', 'janan-gold'].map(id => <img key={id} src={`/img/${id}.webp`} alt="Mobee Scents perfume bottle" width="800" height="1000" loading="lazy"/>)}</div></section>
+
+    <section className="wrap" id="products"><div className="head"><h2>Our perfumes</h2>
+      <div className="pills">{TABS.map(([g, l]) => <button key={g} className={tab === g ? 'on' : ''} onClick={() => setTab(g)}>{l}</button>)}</div></div>
+      <div className="grid">{ps.filter(p => p.gender === tab).slice(0, 8).map((p, i) => <Card key={p.id} p={p} i={i + 4}/>)}</div>
+      <p className="center"><Link className="btn alt" to="/shop">See all {ps.length} perfumes</Link></p>
+      <div className="chips">{COLLECTIONS.map(c => <Link key={c.slug} to={'/collection/' + c.slug}>{c.name}</Link>)}</div></section>
+
+    <section className="band"><div className="wrap"><div className="head"><h2>Our best picks</h2></div>
+      <div className="picks">{picks.map(([p, why]) => <article key={p.id} style={{ '--c': p.color }}>
+        <Link to={'/product/' + p.id} className="pimg2"><img src={`/img/${p.id}-cut.webp`} alt={`${p.name} impression perfume`} loading="lazy"/></Link>
+        <h3>{p.name}</h3><p className="why1">{why}</p><p>{p.story}</p>
+        <button className="btn" onClick={() => add(p, 50, p.price)}>Add 50 ml, {inr(px(p.price))}</button></article>)}</div></div></section>
+
+    <section className="wrap"><div className="head"><h2>How your perfume is made</h2></div>
+      <ol className="flow four">{MAKING.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ol></section>
+
+    <section className="band"><div className="wrap"><div className="head"><h2>Buy in three steps</h2></div>
+      <ol className="flow">{STEPS.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ol></div></section>
+
+    <section className="wrap reviews"><div className="head"><h2>Customer reviews</h2></div>
+      {REVIEWS.length ? <div className="revs">{REVIEWS.map(r => <blockquote key={r.name + r.text}><p>{r.text}</p><footer>{r.name}, {r.city} · {r.perfume}</footer></blockquote>)}</div>
+        : <div className="norev"><p>Worn a Mobee perfume? Tell us how it lasted and how it smells, and we will share it here.</p>
+          <a className="btn alt" href={waLink('Hi Mobee Scents, here is my review:')} target="_blank" rel="noreferrer">Send your review on WhatsApp</a></div>}</section>
+
+    <section className="cta2"><div className="wrap"><h2>Not sure what to pick?</h2><p>Tell us what you like and we will suggest a perfume.</p>
       <a className="btn dark" href={waLink('Hi Mobee Scents, please help me choose a perfume.')} target="_blank" rel="noreferrer">Chat on WhatsApp</a></div></section>
+
+    <section className="wrap"><div className="head"><h2>From the blog</h2><Link className="more" to="/blog">All articles</Link></div><PostCards/></section>
+
+    <section className="wrap faq"><div className="head"><h2>Questions, answered</h2></div>
+      <div className="fq">{FAQ.map(([q, a], i) => <div key={q} className={open === i ? 'open' : ''}><button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}><span>{q}</span><i>+</i></button><div className="ans"><p>{a}</p></div></div>)}</div></section>
   </>)
 }
