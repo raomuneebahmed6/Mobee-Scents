@@ -1,0 +1,18 @@
+import { useState } from 'react'
+import { Link } from 'react-router-dom'
+import { useCart } from '../cart.jsx'
+import { inr, placeOrder } from '../api.js'
+export default function Cart() {
+  const { items, setQty, total, clear } = useCart(), [f, setF] = useState({ name: '', phone: '', address: '', city: '', pincode: '' }), [err, setErr] = useState(''), [ok, setOk] = useState(null), [busy, setBusy] = useState(false)
+  const submit = async e => { e.preventDefault(); setErr(''); setBusy(true)
+    try { const r = await placeOrder({ ...f, items: items.map(i => ({ id: i.id, size: i.size, qty: i.qty })) }); clear(); setOk(r) } catch (x) { setErr(x.message) } setBusy(false) }
+  if (ok) return <section className="wrap center"><h1>Thank you! 🎉</h1><p>Order <b>{ok.orderId}</b> placed — pay {inr(ok.total)} on delivery.</p><Link className="btn" to="/shop">Continue shopping</Link></section>
+  if (!items.length) return <section className="wrap center"><h2>Your cart is empty</h2><Link className="btn" to="/shop">Browse perfumes</Link></section>
+  return (<section className="wrap cartgrid"><div><h2>Your cart</h2>
+    {items.map(i => <div className="line" key={i.key}><img src={i.img} alt="" width="56"/><div><b>{i.name} · {i.size} ml</b><span>{inr(i.price)}</span></div>
+      <div className="qty"><button onClick={() => setQty(i.key, i.qty - 1)}>−</button>{i.qty}<button onClick={() => setQty(i.key, i.qty + 1)}>+</button></div></div>)}
+    <h3 className="tot">Total: {inr(total)}</h3></div>
+    <form onSubmit={submit}><h2>Delivery (Cash on Delivery)</h2>
+      {[['name', 'Full name'], ['phone', 'Phone'], ['address', 'Address'], ['city', 'City'], ['pincode', 'Pincode']].map(([k, l]) => <input key={k} required placeholder={l} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })}/>)}
+      {err && <p className="err">{err}</p>}<button className="btn" disabled={busy}>{busy ? 'Placing…' : 'Place order'}</button></form></section>)
+}

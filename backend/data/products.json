@@ -1,0 +1,258 @@
+[
+ {
+  "id": "tuscan-leather",
+  "name": "Tuscan Leather",
+  "family": "Woody",
+  "gender": "Unisex",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "Niche",
+  "img": "img/tuscan-leather.png",
+  "tagline": "Raspberry · Suede · Leather",
+  "rating": 4.7,
+  "reviews": 58,
+  "story": "A raw yet refined leather composition — jammy raspberry meets rugged black suede, wrapped in night-blooming jasmine. Opens with a bold, almost jammy raspberry burst over black suede, moves into night-blooming jasmine and violet leaf, and settles into warm olibanum and smooth ambroxan.",
+  "wear": "Best for evenings, colder months, and anyone who wants a distinctive scent that leaves a lasting impression.",
+  "top": [
+   "Raspberry",
+   "Saffron",
+   "Black Suede"
+  ],
+  "heart": [
+   "Violet Leaf",
+   "Jasmine Sambac",
+   "Tobacco Flower"
+  ],
+  "base": [
+   "Olibanum",
+   "Ambroxan"
+  ],
+  "longevity": 9,
+  "sillage": 8
+ },
+ {
+  "id": "red-tobacco",
+  "name": "Red Tobacco",
+  "family": "Woody",
+  "gender": "Unisex",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "Niche",
+  "img": "img/red-tobacco.png",
+  "tagline": "Saffron · Oud · Vanilla",
+  "rating": 4.6,
+  "reviews": 47,
+  "story": "A rich, smoky-sweet composition — warm spice and agarwood over a plush vanilla-amber base. Opens with warm saffron, cinnamon and a hint of Nepalese oud, moves into a soft patchouli-jasmine heart, and finishes on plush vanilla, amber and white musk.",
+  "wear": "Perfect for cold evenings, celebrations, and anyone who loves a smoky, oud-forward gourmand.",
+  "top": [
+   "Saffron",
+   "Cinnamon",
+   "Incense",
+   "Nutmeg",
+   "White Peach",
+   "Green Apple",
+   "Nepalese Oud"
+  ],
+  "heart": [
+   "Patchouli",
+   "Jasmine"
+  ],
+  "base": [
+   "Amber",
+   "Vetiver",
+   "Vanilla Pods",
+   "White Musk"
+  ],
+  "longevity": 9,
+  "sillage": 7
+ },
+ {
+  "id": "janan-sports",
+  "name": "Janan Sports",
+  "family": "Fresh",
+  "gender": "Men",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "Everyday Fresh",
+  "img": "img/janan-sports.png",
+  "tagline": "Bergamot · Pineapple · Marine",
+  "rating": 4.5,
+  "reviews": 39,
+  "story": "A fresh, vibrant fragrance for the modern, active man — bright citrus and fruit over a clean floral-marine heart. Zesty citrus and juicy fruits open into a delicate floral bouquet, settling into a clean musky base that never feels heavy.",
+  "wear": "Ideal for daytime, workouts, summer, and anyone who wants a low-effort everyday fresh scent.",
+  "top": [
+   "Bergamot",
+   "Lemon",
+   "Pineapple",
+   "Pink Pepper",
+   "Blackcurrant",
+   "Plum",
+   "Mandarin",
+   "Marine Accord"
+  ],
+  "heart": [
+   "Rose",
+   "Geranium",
+   "Jasmine",
+   "Lily of the Valley"
+  ],
+  "base": [
+   "Musk",
+   "Woods"
+  ],
+  "longevity": 6,
+  "sillage": 6
+ },
+ {
+  "id": "dior-sauvage",
+  "name": "Dior Sauvage",
+  "family": "Fresh",
+  "gender": "Men",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "Popular",
+  "img": "img/dior-sauvage.png",
+  "tagline": "Bergamot · Pepper · Ambroxan",
+  "rating": 4.8,
+  "reviews": 220,
+  "story": "Our most requested designer icon — fresh peppery bergamot over a radiant, smoky ambroxan-vanilla base. Instantly recognizable, endlessly versatile. Bright Calabrian bergamot opens into a spicy pepper-lavender heart with a touch of star anise, drying down to a warm vanilla-ambroxan trail with real staying power.",
+  "wear": "Works year-round for almost any occasion — office, dates, everyday wear.",
+  "top": [
+   "Calabrian Bergamot"
+  ],
+  "heart": [
+   "Sichuan Pepper",
+   "Lavender",
+   "Star Anise"
+  ],
+  "base": [
+   "Vanilla",
+   "Ambroxan"
+  ],
+  "longevity": 9,
+  "sillage": 8
+ },
+ {
+  "id": "janan-gold",
+  "name": "Janan Gold",
+  "family": "Oriental",
+  "gender": "Men",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "Oriental",
+  "img": "img/janan-gold.png",
+  "tagline": "Spice · Amber · Musk",
+  "rating": 4.6,
+  "reviews": 33,
+  "story": "A luxurious, oriental fragrance from the celebrated Janan line — rich, long-lasting and made for gifting. Opens with warm sweet spice, blooms into a floral-amber heart, and settles into a smooth, long-lasting musk base.",
+  "wear": "Best for evenings, formal occasions and gifting — a rich scent that lingers for hours.",
+  "top": [
+   "Sweet Spices"
+  ],
+  "heart": [
+   "Amber",
+   "Florals"
+  ],
+  "base": [
+   "Musk",
+   "Woods"
+  ],
+  "longevity": 8,
+  "sillage": 7
+ },
+ {
+  "id": "dunhill-desire",
+  "name": "Dunhill Desire",
+  "family": "Woody",
+  "gender": "Men",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "Classic",
+  "img": "img/dunhill-desire.png",
+  "tagline": "Bergamot · Rose · Teak Wood",
+  "rating": 4.5,
+  "reviews": 28,
+  "story": "A distinctive, sensual amber-woody classic — sharp citrus up top with a warm, seductive dry down. Crisp bergamot, lime and apple open into a woody rose-patchouli heart, finishing on warm vanilla, musk and labdanum.",
+  "wear": "Versatile year-round wear; equally suited to the office and evening occasions.",
+  "top": [
+   "Bergamot",
+   "Lime",
+   "Neroli",
+   "Apple"
+  ],
+  "heart": [
+   "Patchouli",
+   "Rose",
+   "Teak Wood"
+  ],
+  "base": [
+   "Vanilla",
+   "Musk",
+   "Labdanum"
+  ],
+  "longevity": 8,
+  "sillage": 6
+ },
+ {
+  "id": "creed-aventus",
+  "name": "Creed Aventus",
+  "family": "Fresh",
+  "gender": "Men",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "Niche",
+  "img": "img/creed-aventus.png",
+  "tagline": "Pineapple · Birch · Ambergris",
+  "rating": 4.9,
+  "reviews": 65,
+  "story": "Our take on the world's most iconic niche fragrance — smoky pineapple and blackcurrant over a sophisticated woody-ambergris base. A tantalising citrus-fruit opening leads into a fresh, smoky birch heart, settling into oakmoss, vanilla and ambergris for a confident, versatile finish.",
+  "wear": "Suited to almost any occasion — a sophisticated everyday signature with serious longevity and projection.",
+  "top": [
+   "Apple",
+   "Blackcurrant",
+   "Pineapple",
+   "Bergamot"
+  ],
+  "heart": [
+   "Jasmine",
+   "Birch",
+   "Juniper Berries"
+  ],
+  "base": [
+   "Oakmoss",
+   "Vanilla",
+   "Ambergris"
+  ],
+  "longevity": 9,
+  "sillage": 8
+ },
+ {
+  "id": "silk-musk",
+  "name": "Silk Musk",
+  "family": "Musk",
+  "gender": "Unisex",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "Everyday Musk",
+  "img": "img/silk-musk.png",
+  "tagline": "Rose · Sandalwood · Musk",
+  "rating": 4.4,
+  "reviews": 21,
+  "story": "A soft, comforting musk built around silky rose and creamy sandalwood — easy to wear daily, on anyone. Opens light and silky, blooms into a gentle rose-violet heart, and settles into a warm, powdery sandalwood-musk base that sits close to the skin.",
+  "wear": "Great for daily wear, layering, and anyone who prefers soft, clean musks over heavy scents.",
+  "top": [
+   "Silk Accord",
+   "Bergamot"
+  ],
+  "heart": [
+   "Rose",
+   "Violet"
+  ],
+  "base": [
+   "Sandalwood",
+   "White Musk"
+  ],
+  "longevity": 7,
+  "sillage": 5
+ }
+]
