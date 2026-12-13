@@ -530,3 +530,22 @@ img.aimg{display:block;width:100%;height:auto;aspect-ratio:11/10;object-fit:cove
 .picks .pimg2{padding:0;background:none}.picks .pimg2 img{width:100%;height:100%;object-fit:cover;object-position:center 60%;filter:none;border-radius:0;mix-blend-mode:normal}
 .picks .pimg2{height:auto;aspect-ratio:1}.picks .pimg2 img{object-position:center 65%}
 .faq .ans p{margin:0}.faq .open .ans p{margin:0 0 18px}.faq .ans p{transition:margin .35s}
+/* header: links on both sides of the logo */
+.nav nav>a.rl:hover{text-decoration:underline;text-underline-offset:6px}
+@media(max-width:1000px){.nav nav.r .rl{display:none}}
+/* contact page */
+.chead{text-align:center}.chead p{color:var(--mut)}
+.cgrid{display:grid;grid-template-columns:1.1fr 1fr;gap:26px;align-items:start;padding-top:0}
+.cways{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.cway{display:flex;flex-direction:column;gap:4px;border-radius:18px;padding:22px;color:#fff;background:linear-gradient(135deg,#3a2a4d,#6b3b63);transition:transform .25s}a.cway:hover{transform:translateY(-4px)}
+.cway small{opacity:.8;font-size:13px}.cway b{font:600 19px var(--text);overflow-wrap:anywhere}.cway span{opacity:.85;font-size:13px}
+.c-whatsapp{background:linear-gradient(135deg,#0d5c46,#17906a)}.c-call{background:linear-gradient(135deg,#16324f,#2e6a8f)}.c-second{background:linear-gradient(135deg,#4a3416,#94692b)}
+.c-instagram{background:linear-gradient(135deg,#6a2476,#d4527a)}.c-facebook{background:linear-gradient(135deg,#1d3d7a,#3b6fc4)}.c-visit{background:linear-gradient(135deg,#1f1f1f,#4a4a4a)}
+.cform{display:flex;flex-direction:column;gap:14px;border:1px solid var(--line);border-radius:22px;padding:26px;background:linear-gradient(135deg,#f7eef4,#f4f1ea)}.cform h2{margin:0;font-size:28px}
+.cform label{display:flex;flex-direction:column;gap:6px;font-size:14px}.cform input,.cform textarea{font:400 16px var(--text);border:1px solid var(--line);border-radius:10px;padding:12px;background:#fff}
+@media(max-width:900px){.cgrid{grid-template-columns:1fr}.cways{grid-template-columns:1fr}}
+/* About photograph is a landscape rack */
+img.aimg{aspect-ratio:4/3}.astory{align-items:center}.astory img{height:auto;aspect-ratio:4/3}@media(max-width:800px){.astory img{aspect-ratio:4/3}}
+.advnote{font-size:14px;line-height:1.6;background:#fbf3f6;border:1px solid #7c2d52;border-radius:12px;padding:12px 14px;margin:6px 0}.advnote a{color:#7c2d52;font-weight:600;text-decoration:underline}
+.wrap h3.ctotal,.ctotal{font-family:var(--text);font-weight:600}.line img{object-fit:contain}
+.wrap h3.tot,h3.tot{font-family:var(--text);font-weight:600;font-variant-numeric:lining-nums}

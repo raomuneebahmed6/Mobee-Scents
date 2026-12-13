@@ -3,7 +3,7 @@
 import fs from 'fs'
 import { COLLECTIONS } from '../src/collections.js'
 import { RESERVE } from '../src/reserve.js'
-import { ABOUT_SEO, STORY_TITLE, STORY, ABOUT_PARTS } from '../src/about.js'
+import { CONTACT_SEO, ABOUT_SEO, STORY_TITLE, STORY, ABOUT_PARTS } from '../src/about.js'
 import { productSEO, productFaq, homeLd, postLd, aboutLd, SITE } from '../src/productSeo.js'
 import { POSTS } from '../src/posts.js'
 import { ABOUT, MAKING, STEPS } from '../src/content.js'
@@ -14,7 +14,7 @@ const shell = fs.readFileSync(new URL('index.html', dist), 'utf8')
 const P = JSON.parse(fs.readFileSync(new URL('../../backend/data/products.json', import.meta.url), 'utf8'))
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]))
 const link = p => `<li><a href="/product/${p.id}">${esc(p.name)} impression perfume</a></li>`
-const nav = `<nav><a href="/">Home</a> <a href="/shop">Shop</a> <a href="/reserve">Mobee Reserve</a> <a href="/testers">Testers</a> <a href="/blog">Blog</a> <a href="/about">About us</a> ${COLLECTIONS.map(c => `<a href="/collection/${c.slug}">${esc(c.name)}</a>`).join(' ')}</nav>`
+const nav = `<nav><a href="/">Home</a> <a href="/shop">Shop</a> <a href="/reserve">Mobee Reserve</a> <a href="/testers">Testers</a> <a href="/blog">Blog</a> <a href="/about">About us</a> <a href="/contact">Contact us</a> ${COLLECTIONS.map(c => `<a href="/collection/${c.slug}">${esc(c.name)}</a>`).join(' ')}</nav>`
 
 function page(path, { title, desc, ld, img = `${SITE}/img/tuscan-leather.webp`, body }) {
   const url = SITE + (path === 'index' ? '/' : '/' + path)
@@ -41,6 +41,7 @@ for (const p of POSTS) page('blog/' + p.slug, { title: `${p.title} | Mobee Scent
 page('shop', { title: 'Buy Perfumes Online in Pakistan | Mobee Scents', desc: `Shop ${P.length} impression perfumes for men and women. 30 ml and 50 ml Eau de Parfum, testers from Rs. 350, cash on delivery.`, body: `<h1>All perfumes</h1><ul>${P.map(link).join('')}</ul>` })
 page('reserve', { title: 'Mobee Reserve: Our Signature Perfume Collection', desc: 'Six hand-picked Mobee Scents perfumes: our finest impressions for men and women, with their notes. 30 ml and 50 ml Eau de Parfum, cash on delivery in Pakistan.', img: SITE + '/img/reserve/creed-aventus.webp', body: `<h1>Mobee Reserve</h1><ul>${P.filter(p => RESERVE.some(([id]) => id === p.id)).map(link).join('')}</ul>` })
 page('about', { title: ABOUT_SEO.title, desc: ABOUT_SEO.desc, ld: aboutLd(ABOUT_SEO), body: `<h1>About Mobee Scents</h1><h2>${esc(STORY_TITLE)}</h2>${STORY.map(t => `<p>${esc(t)}</p>`).join('')}${block(ABOUT_PARTS)}` })
+page('contact', { title: CONTACT_SEO.title, desc: CONTACT_SEO.desc, body: '<h1>Contact us</h1><p>WhatsApp or call +92 300 6622266 or +92 333 1322717. Mobee Scents, Gulberg III, Lahore, Pakistan.</p>' })
 page('custom', { title: 'Make Your Own Perfume in Pakistan | Mobee Scents', desc: 'Build a custom perfume: choose the bottle size, oil strength, notes and the scent you like, then send it to us on WhatsApp.', body: '<h1>Make your own perfume</h1><p>Choose the bottle size, oil strength and notes, then send your choices to Mobee Scents on WhatsApp. Custom perfumes are made after advance payment.</p>' })
 page('finder', { title: 'Perfume Finder Quiz: Find Your Scent in Pakistan | Mobee Scents', desc: 'Answer four quick questions and get three Mobee perfumes that suit you, with testers from Rs. 350.', body: '<h1>Find your scent</h1><p>Answer four questions about who the perfume is for, when you will wear it, what you like to smell and how strong it should be. Mobee Scents suggests three perfumes.</p>' })
 page('testers', { title: 'Perfume Testers and Tester Packs in Pakistan | Mobee Scents', desc: '5 ml and 10 ml perfume testers from Rs. 350 and tester packs you fill yourself. Cash on delivery across Pakistan.', body: '<h1>Testers and tester packs</h1><p>Try a perfume before you buy the full bottle. Every fragrance comes as a 5 ml or 10 ml tester. Fill a pack with six 5 ml testers for Rs. 2,100 or five 10 ml testers for Rs. 3,250, and choose every perfume yourself.</p>' })
@@ -48,4 +49,4 @@ for (const c of COLLECTIONS) page('collection/' + c.slug, { title: `${c.h1} | Mo
   ld: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) } })
 for (const p of P) { const s = productSEO(p); page('product/' + p.id, { title: s.title, desc: s.desc, ld: s.ld, img: s.img,
   body: `<h1>${esc(p.name)}</h1><img src="/img/${p.id}.webp" alt="${esc(p.name)} impression perfume" width="800" height="1000"/><img src="/img/gallery/box-${p.id}.webp" alt="${esc(p.name)} with its box" width="1000" height="1250"/><img src="/img/cards/${p.id}.webp" alt="${esc(p.name)} fragrance notes" width="1000" height="1250"/><p>${esc(p.story || p.tagline)}</p>${productFaq(p).map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join('')}` }) }
-console.log('prerendered', P.length + COLLECTIONS.length + POSTS.length + 6, 'pages')
+console.log('prerendered', P.length + COLLECTIONS.length + POSTS.length + 7, 'pages')

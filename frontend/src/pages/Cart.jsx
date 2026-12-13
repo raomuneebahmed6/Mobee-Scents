@@ -17,5 +17,5 @@ export default function Cart() {
     {saved > 0 && <p className="sv">You save {inr(saved)}</p>}<h3 className="tot">Total: {inr(total)}</h3><p className="note">Orders above Rs. 3,500 get free shipping; a flat fee applies below that.</p></div>
     <form onSubmit={submit}><h2>Delivery (Cash on Delivery)</h2>
       {[['name', 'Full name'], ['phone', 'Phone'], ['address', 'Address'], ['city', 'City'], ['pincode', 'Pincode']].map(([k, l]) => <input key={k} required placeholder={l} value={f[k]} onChange={e => setF({ ...f, [k]: e.target.value })}/>)}
-      {err && <p className="err">{err}</p>}<button className="btn" disabled={busy}>{busy ? 'Placing…' : 'Place order'}</button></form></section>)
+      {err && <p className="err">{err}</p>}<p className="advnote"><b>We prefer advance payment.</b> It confirms your order and builds trust on both sides. <a href={waLink(`Hi Mobee Scents, I want to pay in advance for: ${items.map(i => `${i.qty} x ${i.name} ${i.label || i.size + ' ml'}`).join(', ')}. Total ${inr(total)}.`)} target="_blank" rel="noreferrer">Pay in advance on WhatsApp</a>. Choosing cash on delivery? Please order only if you will receive and pay for the parcel; a returned parcel costs a small brand both ways.</p><button className="btn" disabled={busy}>{busy ? 'Placing…' : 'Place order'}</button></form></section>)
 }

@@ -2,7 +2,7 @@
 export const ABOUT = {
   title: 'About Mobee Scents',
   text: ['Mobee Scents is a perfume brand from Lahore. We make impression perfumes: Eau de Parfum inspired by the style of well-loved designer and niche scents, at prices that let you own more than one.',
-    'Every fragrance comes in four sizes, from a 5 ml tester to a 50 ml bottle, so you can wear it for a few days before you decide. We deliver all over Pakistan and you pay cash when the parcel arrives.'],
+    'Every fragrance comes in four sizes, from a 5 ml tester to a 50 ml bottle, so you can wear it for a few days before you decide. We deliver all over Pakistan and you can pay in advance or in cash when the parcel arrives.'],
 }
 export const MAKING = [
   ['Choosing the notes', 'We start from a scent people already love and map its top, heart and base notes.'],
@@ -13,7 +13,7 @@ export const MAKING = [
 export const STEPS = [
   ['Pick your scent', 'Browse by him, her or unisex. Not sure? Start with a 5 ml tester for Rs. 350.'],
   ['Order in a minute', 'Add it to your bag, enter your name, phone and address. No account needed.'],
-  ['Pay on delivery', 'Lahore, Karachi and Islamabad in 1–3 days, other cities in 3–5. Pay when it reaches you.'],
+  ['Pay in advance, with trust', 'We prefer advance payment: it confirms your order, so order it on WhatsApp. Cash on delivery is also there. Lahore, Karachi, Islamabad 1–3 days, other cities 3–5.'],
 ]
 // Only real customer reviews go here: { name, city, perfume, text }
 export const REVIEWS = []

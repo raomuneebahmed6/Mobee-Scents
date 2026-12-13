@@ -30,7 +30,7 @@ export default function Home() {
     <HeroSlider/>
     <section className="wrap about">
       <div><h2>{ABOUT.title}</h2>{ABOUT.text.map(t => <p key={t}>{t}</p>)}<Link className="more" to="/shop">See what we make</Link></div>
-      <img className="aimg" src="/img/banners/about.webp" alt="Janan Sports and Janan Gold perfumes by Mobee Scents" width="1100" height="1000" loading="lazy"/></section>
+      <img className="aimg" src="/img/banners/about.webp?v=2" alt="Twelve Mobee Scents perfumes displayed on a walnut and gold rack" width="1200" height="900" loading="lazy"/></section>
 
     <section className="hero" style={{ '--hc': hc }}>
       <h1>Wear it like <em>your own</em></h1>
