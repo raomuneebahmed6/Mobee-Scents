@@ -7,6 +7,7 @@ import { useCart } from '../cart.jsx'
 import { useSEO } from '../seo.js'
 import { productSEO, productFaq } from '../productSeo.js'
 import Sprayer from '../Sprayer.jsx'
+import Reviews from '../Reviews.jsx'
 const Bar = ({ l, v }) => <div className="meter"><span>{l}</span><i><u style={{ width: v * 10 + '%' }}/></i><b>{v}/10</b></div>
 export default function Product() {
   const { id } = useParams(), nav = useNavigate(), { add, px, sale } = useCart(), [all, setAll] = useState([]), [size, setSize] = useState(50), [open, setOpen] = useState(0), [bar, setBar] = useState(false), [shot, setShot] = useState(null), buy = useRef(null)
@@ -51,6 +52,7 @@ export default function Product() {
         {p.longevity && <div className="perf"><Bar l="Longevity" v={p.longevity}/><Bar l="Projection" v={p.sillage}/></div>}
         <div className="acc">{sections.map(([t, c], i) => <div key={t} className={open === i ? 'open' : ''}><button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}><span>{t}</span><i>+</i></button><div className="ans">{c}</div></div>)}</div>
         <p className="disc">{DISCLAIMER}</p></div></section>
+    <Reviews p={p}/>
     <section className="wrap"><div className="head"><h2>You may also like</h2></div><div className="grid">{all.filter(x => x.id !== p.id && x.family === p.family).concat(all.filter(x => x.family !== p.family && x.gender === p.gender)).slice(0, 4).map((x, i) => <Card key={x.id} p={x} i={i + 4}/>)}</div></section>
     <div className={'buybar' + (bar ? ' on' : '')} aria-hidden={!bar}><div><b>{p.name}</b><small>{kind}, {inr(px(list))}</small></div><button className="btn" tabIndex={bar ? 0 : -1} onClick={() => add(p, size, list)}>Add to bag</button></div>
   </div>)

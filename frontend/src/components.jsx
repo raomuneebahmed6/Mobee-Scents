@@ -21,7 +21,7 @@ export const Card = ({ p, i = 0 }) => {
       </Link>
     </article>)
 }
-export const Stars = ({ r, n }) => <span className="stars">{'★'.repeat(Math.round(r))}<i>{'★'.repeat(5 - Math.round(r))}</i> <em>{r} ({n} reviews)</em></span>
+export const Stars = ({ r, n }) => <span className="stars">{'★'.repeat(Math.round(r))}<i>{'★'.repeat(5 - Math.round(r))}</i> <em>{r} ({n} {n === 1 ? 'review' : 'reviews'})</em></span>
 export function Drawer() {
   const { items, open, setOpen, setQty, total, saved, add } = useCart(), nav = useNavigate(), [ps, setPs] = useState([])
   useEffect(() => { getProducts().then(setPs) }, [])
