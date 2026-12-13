@@ -36,7 +36,7 @@ export default function Product() {
         <div className="pimg">{shot ? <img className="shot" key={shot} src={shot} alt={shots.find(([s]) => s === shot)?.[1]}/> : <Sprayer p={p} size={size} key={p.id + size}/>}
           
           <button className="sw l" onClick={() => step(-1)} aria-label="Previous size">‹</button><button className="sw r" onClick={() => step(1)} aria-label="Next size">›</button></div>
-        <div className="thumbs">{SIZES.map(([sz]) => <button key={sz} className={!shot && sz === size ? 'on' : ''} onClick={() => show(sz)} aria-label={`Show ${sz} ml`}><img src={sz <= 10 ? `/img/scene/${p.id}-${sz}ml.webp` : imgFor(p, sz)} alt="" width="800" height="1000"/></button>)}
+        <div className="thumbs">{SIZES.map(([sz]) => <button key={sz} className={'tint' + (!shot && sz === size ? ' on' : '')} onClick={() => show(sz)} aria-label={`Show ${sz} ml`}><img src={p.img.replace('.webp', sz === 50 ? '-cut.webp' : `-${sz}ml-cut.webp`)} alt="" width="800" height="1000"/></button>)}
           {shots.map(([src, label]) => <button key={src} className={shot === src ? 'on' : ''} onClick={() => show(src)} aria-label={'Show ' + label}><img src={src} alt="" width="800" height="1000" loading="lazy"/></button>)}</div>
       </div>
       <div className="pinfo"><nav className="crumb"><Link to="/">Home</Link> / <Link to="/shop">Shop</Link> / {p.name}</nav>
@@ -50,10 +50,8 @@ export default function Product() {
         {notes.length > 0 && <div className="smells"><h2>How it smells</h2><NoteRows p={p}/></div>}
         {p.longevity && <div className="perf"><Bar l="Longevity" v={p.longevity}/><Bar l="Projection" v={p.sillage}/></div>}
         <p className="disc">{DISCLAIMER}</p></div></section>
-    <section className="wrap pduo">
-      <div className="pabout"><h2>About {p.name}</h2>{sections.map(([t, c]) => <article key={t}><h3>{t}</h3>{c}</article>)}</div>
-      <Reviews p={p}/>
-    </section>
+    <section className="wrap pfacts"><h2>About {p.name}</h2><div>{sections.map(([t, c]) => <article key={t}><h3>{t}</h3>{c}</article>)}</div></section>
+    <Reviews p={p}/>
     <section className="wrap"><div className="head"><h2>You may also like</h2></div><div className="grid">{all.filter(x => x.id !== p.id && x.family === p.family).concat(all.filter(x => x.family !== p.family && x.gender === p.gender)).slice(0, 4).map((x, i) => <Card key={x.id} p={x} i={i + 4}/>)}</div></section>
     <div className={'buybar' + (bar ? ' on' : '')} aria-hidden={!bar}><div><b>{p.name}</b><small>{kind}, {inr(px(list))}</small></div><button className="btn" tabIndex={bar ? 0 : -1} onClick={() => add(p, size, list)}>Add to bag</button></div>
   </div>)

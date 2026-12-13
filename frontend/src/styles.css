@@ -385,3 +385,35 @@ footer{background:#000;color:#fff;display:grid;grid-template-columns:2fr 1fr 1.3
 .hstext b{font-size:13cqw}.hstext em{font-size:6cqw}.hstext small{font-size:14px;margin-top:6px}.hstext i{margin-top:10px;padding:10px 26px}.hsa{display:none}.hsdots{bottom:12px}
 .hs:after{content:'';position:absolute;inset:45% 0 0;background:linear-gradient(transparent,#000c 70%)}.hstext{z-index:1}}
 @media(prefers-reduced-motion:reduce){.hs,.hs img,.hstext>*{transition:none;transform:none}.hstext{transform:translateY(-50%)}}
+/* stage in the perfume's own colour, cap off, a real pump that goes down when pressed */
+.spr{background:linear-gradient(180deg,transparent 80%,color-mix(in srgb,var(--c) 45%,#2a1c22) 100%),radial-gradient(95% 75% at 50% 42%,color-mix(in srgb,var(--c) 34%,#fff) 0,color-mix(in srgb,var(--c) 66%,#bfb0b4) 55%,color-mix(in srgb,var(--c) 74%,#4a353d) 100%);padding-bottom:13%}
+.flask .body{-webkit-box-reflect:below -2px linear-gradient(transparent 78%,#0004);filter:drop-shadow(0 10px 10px #0005)}
+.pump{position:absolute;left:25%;width:50%;aspect-ratio:400/520;top:9.2%;pointer-events:none;z-index:1}
+.pump img{position:absolute;inset:0;width:100%;height:100%;object-fit:fill;animation:none}
+.pump .phead{animation:pressdown .5s cubic-bezier(.3,.6,.3,1)}.spr:not(.on) .pump .phead{animation:none}
+@keyframes pressdown{35%,55%{transform:translateY(9%)}}
+.spr.on .flask{animation:dip .5s}@keyframes dip{40%{transform:translateY(5px)}}
+.flask.s10 .pump,.flask.s5 .pump{left:5%;width:90%}.flask.s10 .pump{top:10.8%}.flask.s5 .pump{top:19.8%}
+.pump .spraycv,.flask.s30 .pump .spraycv{position:absolute;left:-36%;top:-223%;width:500%;height:400%}
+.flask.s10 .pump .spraycv,.flask.s5 .pump .spraycv{left:-96%;top:-343%;width:800%;height:600%}
+.press,.flask.s10 .press,.flask.s5 .press{z-index:3}.press{top:8%;height:18%}
+/* size thumbnails: the bottle on its own colour */
+.pdp .thumbs button.tint{background:color-mix(in srgb,var(--c) 55%,#d8ccd0)}.pdp .thumbs button.tint img{object-fit:contain;padding:5px}
+/* bottle and pump large enough to read as a real atomiser */
+.flask{height:76%}.flask.s30{height:64%}.flask.s10{height:72%}.flask.s5{height:58%}
+.pump{left:19%;width:62%;top:2.8%}.flask.s10 .pump{left:1%;width:98%;top:9.2%}.flask.s5 .pump{left:1%;width:98%;top:17.6%}
+.pump .spraycv,.flask.s30 .pump .spraycv{left:-40%;top:-215%}.flask.s10 .pump .spraycv,.flask.s5 .pump .spraycv{left:-100%;top:-335%}
+.press,.flask.s10 .press,.flask.s5 .press{top:2%;height:20%}
+/* about the perfume: five short points, small */
+.pfacts h2{font-size:28px}.pfacts>div{grid-template-columns:repeat(5,1fr);gap:0 22px;margin-top:12px}
+.pfacts article{border:0;border-top:2px solid var(--c);border-radius:0;padding:12px 0;background:none}.pfacts h3{font-size:16px;margin-bottom:5px}.pfacts p{font-size:13px;line-height:1.55}
+@media(max-width:1000px){.pfacts>div{grid-template-columns:repeat(3,1fr)}}@media(max-width:640px){.pfacts>div{grid-template-columns:1fr}}
+/* reviews on the left, the form in its own box on the right */
+.wrap.previews{display:grid;grid-template-columns:1.35fr 1fr;gap:48px;align-items:start;border-top:1px solid #000;padding-top:40px}
+.previews h2{font-size:28px;margin-bottom:8px}.previews .revlist ul{display:block;max-height:none;margin:14px 0 0;padding:0;list-style:none}.previews .revlist ul:empty{display:none}
+.previews .revlist li{display:flex;gap:18px;border:0;border-bottom:1px dashed var(--line);border-radius:0;padding:20px 0}.previews li .stars em{display:none}
+.ava{flex:0 0 56px;height:56px;border-radius:50%;background:#ccc9c4;color:#fff;display:grid;place-items:center;font:600 22px var(--text)}
+.previews .who{margin:4px 0;font-size:14px;color:var(--mut)}.previews .who b{color:#000}.previews .said{margin:0;font-style:italic}
+.revbox{border:2px solid #000;border-radius:18px;padding:26px}.revbox h3{font-size:24px;margin:0 0 14px}
+.wrap.previews .revform{background:none;padding:0;margin:0;gap:14px}
+@media(max-width:900px){.wrap.previews{grid-template-columns:1fr;gap:28px}.revbox{padding:18px}.ava{flex-basis:44px;height:44px;font-size:18px}}

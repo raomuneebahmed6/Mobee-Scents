@@ -8,10 +8,10 @@ export default function Spray() {
     if (!c || matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const dpr = Math.min(devicePixelRatio || 1, 2), W = c.clientWidth, H = c.clientHeight, g = c.getContext('2d')
     c.width = W * dpr; c.height = H * dpr; g.scale(dpr, dpr)
-    const ox = W * .507, oy = H * .62, R = Math.random, spread = () => (R() + R() + R() - 1.5) / 1.5
+    const ox = W * .2, oy = H * .6, R = Math.random, spread = () => (R() + R() + R() - 1.5) / 1.5
     const make = (n, fn) => Array.from({ length: n }, fn)
-    const drops = make(900, () => { const a = -.5 + spread() * .42, v = W * (.25 + R() * R() * 1.35); return { born: R() * .42, life: .7 + R() * 1.5, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: .35 + R() * R() * 1.5, glint: R() < .045, ph: R() * 6.3 } })
-    const fog = make(26, () => { const a = -.5 + spread() * .3, v = W * (.2 + R() * .55); return { born: R() * .4, life: 1.1 + R() * .9, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: W * (.012 + R() * .02) } })
+    const drops = make(900, () => { const a = -.24 + spread() * .42, v = W * (.25 + R() * R() * 1.35); return { born: R() * .42, life: .7 + R() * 1.5, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: .35 + R() * R() * 1.5, glint: R() < .045, ph: R() * 6.3 } })
+    const fog = make(26, () => { const a = -.24 + spread() * .3, v = W * (.2 + R() * .55); return { born: R() * .4, life: 1.1 + R() * .9, vx: Math.cos(a) * v, vy: Math.sin(a) * v, r: W * (.012 + R() * .02) } })
     const at = (p, t) => { const k = 3.4, d = (1 - Math.exp(-k * t)) / k; return [ox + p.vx * d + Math.sin(t * 3 + (p.ph || 0)) * 3 * t, oy + p.vy * d + H * .035 * t * t] }
     let raf, start
     const draw = now => {

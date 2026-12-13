@@ -21,11 +21,17 @@ export default function Reviews({ p }) {
     } catch { setMsg('Could not send your review, please check your internet and try again') }
     setBusy(false)
   }
-  return (<div className="previews" id="reviews">
-    <h2>What people say about {p.name}</h2>
-    {list.length ? <Stars r={avg} n={list.length}/> : <p className="revnone">No reviews yet. Worn it? Be the first to tell others.</p>}
-    <ul>{list.map((r, i) => <li key={i}><Stars r={r.rating} n={1}/><p>{r.text}</p><b>{r.name}{r.city && ', ' + r.city}</b><small>{r.date}</small></li>)}</ul>
-    {sent ? <p className="revdone" role="status">Thank you. Your review will show here once we have checked it.</p> :
+  return (<section className="wrap previews" id="reviews">
+    <div className="revlist">
+      <h2>{list.length ? `${list.length} ${list.length === 1 ? 'review' : 'reviews'} for ${p.name}` : `What people say about ${p.name}`}</h2>
+      {list.length ? <Stars r={avg} n={list.length}/> : <p className="revnone">No reviews yet. Worn it? Be the first to tell others.</p>}
+      <ul>{list.map((r, i) => <li key={i}>
+        <span className="ava" aria-hidden="true">{r.name.charAt(0).toUpperCase()}</span>
+        <div><Stars r={r.rating} n={1}/><p className="who"><b>{r.name}</b>{r.city && ', ' + r.city} – {new Date(r.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p><p className="said">{r.text}</p></div></li>)}</ul>
+    </div>
+    <div className="revbox">
+      <h3>Add a review</h3>
+      {sent ? <p className="revdone" role="status">Thank you. Your review will show here once we have checked it.</p> :
       <form className="revform" onSubmit={send}>
         <fieldset><legend>Your rating</legend>{[1, 2, 3, 4, 5].map(n => <button type="button" key={n} className={n <= rating ? 'on' : ''} aria-label={n + ' stars'} aria-pressed={rating === n} onClick={() => setRating(n)}>★</button>)}</fieldset>
         <label>Name<input name="name" required minLength="2" maxLength="40" autoComplete="name"/></label>
@@ -35,5 +41,6 @@ export default function Reviews({ p }) {
         {msg && <p className="full err" role="alert">{msg}</p>}
         <button className="btn" disabled={busy}>{busy ? 'Sending…' : 'Send review'}</button>
       </form>}
-  </div>)
+    </div>
+  </section>)
 }
