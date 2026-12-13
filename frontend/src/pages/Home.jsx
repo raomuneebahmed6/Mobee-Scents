@@ -2,13 +2,14 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getProducts, inr, waLink } from '../api.js'
 import { Card } from '../components.jsx'
+import { COLLECTIONS } from '../collections.js'
 import { useSEO, useReveal, FAQ } from '../seo.js'
 const FAMS = [['Fresh', 'Citrus, mint and clean air. Easy for hot days and the office.'], ['Woody', 'Leather, vetiver and cedar. Deep, calm and confident.'], ['Oriental', 'Amber, spice and sweetness. Made for evenings.'], ['Musk', 'Soft, skin-close and quietly addictive.']]
 export default function Home() {
   const [ps, setPs] = useState([]); useEffect(() => { getProducts().then(setPs) }, [])
   useReveal(ps.length)
-  useSEO('Mobee Scents — Premium Long-Lasting Perfumes in Pakistan | Cash on Delivery',
-    'Buy long-lasting EDP perfumes online in Pakistan. Fresh, woody, oriental and musk fragrances in 30 ml and 50 ml, shipped from Lahore with cash on delivery nationwide.',
+  useSEO('Impressions by Mobee Scents — Affordable Designer-Inspired Perfumes in Pakistan',
+    'Impression perfumes inspired by designer and niche scents. Fresh, woody, oriental and musk fragrances in 5 ml, 10 ml, 30 ml and 50 ml, shipped from Lahore with cash on delivery nationwide.',
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })
   const hero = ps.find(p => p.id === 'tuscan-leather') || ps[0]
   const avg = useMemo(() => ps.length ? (ps.reduce((a, p) => a + p.rating, 0) / ps.length).toFixed(1) : '4.7', [ps])
@@ -16,15 +17,16 @@ export default function Home() {
   const low30 = ps.length ? Math.min(...ps.map(p => p.price30)) : 2000, low50 = ps.length ? Math.min(...ps.map(p => p.price)) : 3500
   return (<>
     <section className="hero"><div className="hl">
-      <p className="mono">Premium perfumes · Lahore, Pakistan</p>
+      <p className="mono">Impressions by Mobee Scents · Lahore</p>
       <h1>Smell like you <mark>mean&nbsp;it.</mark></h1>
-      <p className="lead">Long-lasting Eau de Parfum in 30 ml and 50 ml. Pick a family, try a small bottle, pay cash when it arrives.</p>
+      <p className="lead">Designer-inspired impressions in long-lasting Eau de Parfum. Pick a family, start with a tester or 30 ml, pay cash when it arrives.</p>
       <div className="cta"><Link className="btn" to="/shop">Shop perfumes</Link><Link className="btn alt" to="/shop?f=Woody">Best woody scents</Link></div></div>
       {hero && <Link to={'/product/' + hero.id} className="hv"><img src={hero.img} alt={`${hero.name} perfume`} fetchpriority="high"/>
         <div className="tag"><small>{hero.name}</small><b>{inr(hero.price30)}</b><span>30 ml · {inr(hero.price)} for 50 ml</span></div></Link>}</section>
     <section className="stats">{[[ps.length || 8, 'Signature fragrances'], [avg + '★', 'Average customer rating'], ['1–3 days', 'Lahore, Karachi, Islamabad'], ['COD', 'Cash on delivery nationwide']].map(([a, b]) => <div key={b} className="rv"><b>{a}</b><span>{b}</span></div>)}</section>
     <section className="wrap"><div className="head rv"><h2>Best-selling<br/>perfumes</h2><Link to="/shop" className="more">See all →</Link></div>
       <div className="grid">{ps.slice(0, 4).map((p, i) => <Card key={p.id} p={p} i={i}/>)}</div></section>
+    <section className="wrap needs"><p className="mono rv">Shop by need</p><div className="needg">{COLLECTIONS.map((c, i) => <Link key={c.slug} to={'/collection/' + c.slug} className="rv" style={{ '--d': i * 50 + 'ms' }}>{c.name}<i>→</i></Link>)}<Link to="/testers" className="rv">Testers &amp; boxes<i>→</i></Link></div></section>
     <section className="fam"><div className="wrap"><p className="mono rv">Shop by scent family</p>
       {FAMS.map(([f, d], i) => { const p = ps.find(x => x.family === f); return (
         <Link key={f} to={'/shop?f=' + f} className="frow rv" style={{ '--d': i * 70 + 'ms' }}><span className="mono">0{i + 1}</span><h3>{f}</h3>{p && <img src={p.img} alt="" aria-hidden/>}<p>{d}</p><i>→</i></Link>) })}</div></section>

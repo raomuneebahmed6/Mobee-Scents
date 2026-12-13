@@ -3,6 +3,8 @@ import { useSearchParams } from 'react-router-dom'
 import { getProducts } from '../api.js'
 import { Card } from '../components.jsx'
 import { useSEO, useReveal } from '../seo.js'
+import { COLLECTIONS } from '../collections.js'
+import { Link } from 'react-router-dom'
 const FAM = ['All', 'Fresh', 'Woody', 'Oriental', 'Musk'], GEN = ['All', 'Men', 'Unisex']
 export default function Shop() {
   const [q] = useSearchParams(), [ps, setPs] = useState([]), [fam, setFam] = useState(q.get('f') || 'All'), [gen, setGen] = useState('All'), [sort, setSort] = useState('')
@@ -18,5 +20,5 @@ export default function Shop() {
     <div className="filters"><Pills o={FAM} v={fam} s={setFam}/><Pills o={GEN} v={gen} s={setGen}/>
       <select aria-label="Sort" value={sort} onChange={e => setSort(e.target.value)}><option value="">Sort: Featured</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option></select></div>
     <div className="grid">{list.map((p, i) => <Card key={p.id} p={p} i={i}/>)}</div>{!list.length && <p>No perfumes match these filters.</p>}</section>
-    <section className="wrap seo"><h2>Buy perfume online in Pakistan</h2><p>Mobee Scents is a Lahore-based fragrance brand. Our Eau de Parfum range covers fresh, woody, oriental and musk scents for men and unisex wear, in 30 ml and 50 ml bottles. Every order ships with cash on delivery, and orders above Rs. 3,500 get free shipping.</p></section></>)
+    <section className="wrap seo"><h2>Buy impression perfumes online in Pakistan</h2><p>Mobee Scents is a Lahore-based fragrance brand making impressions: affordable perfumes inspired by popular designer and niche scents. Choose fresh, woody, oriental or musk in 5 ml, 10 ml, 30 ml and 50 ml. Every order ships with cash on delivery, and orders above Rs. 3,500 get free shipping.</p><div className="needg" style={{ marginTop: 24 }}>{COLLECTIONS.map(c => <Link key={c.slug} to={'/collection/' + c.slug}>{c.name}<i>→</i></Link>)}</div></section></>)
 }

@@ -17,10 +17,11 @@ export function useReveal(dep) {
   }, [dep])
 }
 export const FAQ = [
+  ['Are these original brand perfumes?', 'No. Mobee Scents makes impressions: fragrances inspired by the style of popular designer and niche perfumes, at an affordable price. We are not affiliated with the original brands.'],
   ['How long does delivery take?', 'Orders are dispatched within 24–48 hours. Lahore, Karachi, Islamabad and Rawalpindi take 1–3 business days; other cities across Pakistan take 3–5 business days.'],
   ['Do you offer cash on delivery?', 'Yes. Cash on delivery is available nationwide, so you pay only when your perfume reaches your door.'],
   ['Is shipping free?', 'A flat shipping fee applies at checkout. Orders above Rs. 3,500 get free shipping.'],
-  ['What is the difference between 30 ml and 50 ml?', 'Both bottles hold the same Eau de Parfum. The 30 ml is a low-commitment way to try a new signature or to carry; the 50 ml is the better value for daily wear.'],
+  ['What is the difference between 30 ml and 50 ml?', 'Both bottles hold the same Eau de Parfum. The 30 ml is a low-commitment way to try a new signature or to carry; the 50 ml is the better value for daily wear. 5 ml and 10 ml testers are also available.'],
   ['How long does the fragrance last?', 'Mobee Scents fragrances are high-concentration EDP, made for long wear. Exact performance varies with skin, weather and where you spray; each product page shows longevity and projection ratings.'],
   ['What is your return policy?', 'Unopened, unused bottles in original packaging can be returned within 7 days of delivery for a refund or exchange. If your order arrives damaged or incorrect, contact us within 48 hours with photos and we will replace or refund it.'],
 ]

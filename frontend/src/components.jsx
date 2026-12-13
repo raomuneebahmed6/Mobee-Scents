@@ -1,19 +1,48 @@
-import { Link } from 'react-router-dom'
-import { inr } from './api.js'
+import { useEffect, useState } from 'react'
+import { Link, useNavigate } from 'react-router-dom'
+import { inr, getProducts, FREE_SHIP, waLink } from './api.js'
 import { useCart } from './cart.jsx'
+export const Price = ({ list, cls = '' }) => {
+  const { sale, px } = useCart()
+  return <span className={'price ' + cls}><b>{inr(px(list))}</b>{sale.active && <><s>{inr(list)}</s><em className="off">−{sale.percent}%</em></>}</span>
+}
 export const Card = ({ p, i = 0 }) => {
-  const { add } = useCart()
+  const { add, sale } = useCart()
   return (
     <article className="card rv" style={{ '--d': (i % 4) * 80 + 'ms' }}>
       <div className="ph">
-        <Link to={`/product/${p.id}`} aria-label={p.name}><img src={p.img} alt={`${p.name} perfume bottle`} loading="lazy"/></Link>
-        <span className="chip">{p.family}</span>{p.badge && <span className="chip b">{p.badge}</span>}
-        <div className="qa"><button onClick={() => add(p, 30)}>+ 30 ml<b>{inr(p.price30)}</b></button><button onClick={() => add(p, 50)}>+ 50 ml<b>{inr(p.price)}</b></button></div>
+        <Link to={`/product/${p.id}`} aria-label={p.name}><img src={p.img} alt={`${p.name} impression perfume bottle`} loading="lazy"/></Link>
+        <span className="chip">{p.family}</span>{sale.active && <span className="sale">{sale.label} −{sale.percent}%</span>}
+        <div className="qa"><button onClick={() => add(p, 30, p.price30)}>+ 30 ml<Price list={p.price30}/></button><button onClick={() => add(p, 50, p.price)}>+ 50 ml<Price list={p.price}/></button></div>
       </div>
       <Link to={`/product/${p.id}`} className="info">
         <div><h3>{p.name}</h3><small>{p.tagline}</small></div>
-        <div className="pr"><b>{inr(p.price30)}</b><span>30 ml · 50 ml {inr(p.price)}</span></div>
+        <div className="pr"><Price list={p.price30}/><span>30 ml · 50 ml {inr(p.price)}</span></div>
       </Link>
     </article>)
 }
 export const Stars = ({ r, n }) => <span className="stars">{'★'.repeat(Math.round(r))}<i>{'★'.repeat(5 - Math.round(r))}</i> <em>{r} ({n} reviews)</em></span>
+export function Drawer() {
+  const { items, open, setOpen, setQty, total, saved, add } = useCart(), nav = useNavigate(), [ps, setPs] = useState([])
+  useEffect(() => { getProducts().then(setPs) }, [])
+  useEffect(() => { document.body.style.overflow = open ? 'hidden' : '' }, [open])
+  const left = FREE_SHIP - total, pct = Math.min(100, Math.round(total / FREE_SHIP * 100))
+  const more = ps.filter(p => !items.some(i => i.id === p.id)).slice(0, 2)
+  return (<>
+    <div className={'scrim' + (open ? ' on' : '')} onClick={() => setOpen(false)}/>
+    <aside className={'drawer' + (open ? ' on' : '')} aria-hidden={!open} aria-label="Shopping bag">
+      <header><h3>Your bag</h3><button onClick={() => setOpen(false)} aria-label="Close">×</button></header>
+      <div className="ship"><p>{items.length === 0 ? `Free shipping on orders above ${inr(FREE_SHIP)}` : left > 0 ? <>Add <b>{inr(left)}</b> more for <b>free shipping</b></> : <>🎉 You unlocked <b>free shipping</b></>}</p><i><u style={{ width: pct + '%' }}/></i></div>
+      <div className="dbody">
+        {!items.length && <p className="empty">Your bag is empty.<br/><Link to="/shop" onClick={() => setOpen(false)}>Browse perfumes →</Link></p>}
+        {items.map(i => <div className="dline" key={i.key}><img src={i.img} alt=""/><div><b>{i.name}</b><span>{i.label || i.size + ' ml'}</span>
+          <div className="qty"><button onClick={() => setQty(i.key, i.qty - 1)} aria-label="Less">−</button>{i.qty}<button onClick={() => setQty(i.key, i.qty + 1)} aria-label="More">+</button></div></div>
+          <div className="dp"><b>{inr(i.price * i.qty)}</b>{i.was > i.price && <s>{inr(i.was * i.qty)}</s>}</div></div>)}
+        {items.length > 0 && more.length > 0 && <div className="ups"><small className="mono">You may also like</small>{more.map(p => <div key={p.id}><img src={p.img} alt=""/><span>{p.name}<em>{p.tagline}</em></span><button onClick={() => add(p, 30, p.price30)}>+ 30 ml</button></div>)}</div>}
+      </div>
+      {items.length > 0 && <footer><div className="sub"><span>Subtotal</span><b>{inr(total)}</b></div>{saved > 0 && <p className="sv">You save {inr(saved)}</p>}
+        <p className="note">Shipping calculated at checkout · Cash on delivery</p>
+        <button className="btn" onClick={() => { setOpen(false); nav('/cart') }}>Checkout</button>
+        <a className="wal" href={waLink('Hi Mobee Scents, I want to order from my bag.')} target="_blank" rel="noreferrer">Order on WhatsApp instead</a></footer>}
+    </aside></>)
+}
