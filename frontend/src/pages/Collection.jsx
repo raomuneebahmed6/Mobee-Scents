@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { getProducts, inr } from '../api.js'
 import { Card } from '../components.jsx'
+import Banner, { COLLECTION_BANNER } from '../Banner.jsx'
 import { COLLECTIONS, bySlug } from '../collections.js'
 import { useSEO, useReveal } from '../seo.js'
 import { useCart } from '../cart.jsx'
@@ -17,7 +18,8 @@ export default function Collection() {
   if (!c) return <p className="wrap">Collection not found. <Link to="/shop">Back to shop</Link></p>
   const low = list.length ? Math.min(...list.map(p => p.price30)) : 0
   return (<><section className="wrap"><nav className="crumb"><Link to="/">Home</Link> / <Link to="/shop">Shop</Link> / {c.name}</nav>
-    <div className="head"><h1>{c.h1}</h1><span className="mono">{list.length} fragrances{low ? ` · from ${inr(px(low))}` : ''}</span></div>
+    <Banner name={COLLECTION_BANNER[slug]} title={c.h1}/>
+    <div className="head"><span className="mono">{list.length} fragrances{low ? ` · from ${inr(px(low))}` : ''}</span></div>
     <p className="cintro">{c.intro}</p>
     <div className="grid">{list.map((p, i) => <Card key={p.id} p={p} i={i}/>)}</div></section>
     <section className="wrap seo"><h2>{c.body[0]}</h2><p>{c.body[1]}</p></section>

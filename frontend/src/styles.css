@@ -212,3 +212,34 @@ footer{background:#000;color:#fff;display:grid;grid-template-columns:2fr 1fr 1.3
 @media(max-width:600px){.hint{top:8%;right:4%}.bubbles li{width:74px}.bubbles i{width:46px;height:46px;font-size:21px}.bubbles span{font-size:10px;padding:2px 7px}}
 /* review cards */
 .revs blockquote p{margin:0 0 10px}.sample{display:inline-block;border:1px dashed #b00020;color:#b00020;font-size:12px;padding:1px 8px;margin-bottom:10px}
+/* menu */
+.burger{display:none}.mnav{position:sticky;top:69px;z-index:19;background:#fff;border-bottom:1px solid var(--line);display:flex;flex-direction:column;padding:6px 18px 14px;box-shadow:0 18px 30px -20px #0004}.mnav a{padding:12px 4px;border-bottom:1px solid var(--line);font-size:16px}.mnav a:last-child{border:0}.mnav a.active{font-weight:600}
+.nav nav>a.active{text-decoration:underline;text-underline-offset:6px}
+@media(max-width:900px){.nav nav:first-child>a,.nav nav:first-child .dd{display:none}.burger{display:flex;flex-direction:column;justify-content:center;gap:5px;width:40px;height:40px;background:none;border:0;padding:8px;cursor:pointer}.burger span{display:block;height:2px;background:#000;border-radius:2px}}
+@media(min-width:901px){.mnav{display:none}}
+/* rounded, softer controls */
+.btn,.bag,.qa button,.pills button,.chips a,.trow button,.ups button,select{border-radius:40px}
+.btn{position:relative;box-shadow:0 8px 18px -12px #000a;transition:background .25s,color .25s,transform .25s,box-shadow .25s}.btn:hover{transform:translateY(-2px);box-shadow:0 14px 24px -14px #000c}.btn:active{transform:none}
+.sizes2 button,.box,.picks article,.norev,.revs blockquote,form,.ddm,.tier{border-radius:14px}input{border-radius:10px}
+.picks article{overflow:hidden;transition:transform .35s,box-shadow .35s}.picks article:hover{transform:translateY(-8px);box-shadow:0 26px 40px -28px #0007}
+.ph,.pimg,.aimg,.post img,.thumbs button{border-radius:16px}.ph{overflow:hidden}.qa{inset:auto 8px 8px 8px;gap:6px}.qa button+button{border-left:0}.card:not(:hover) .qa{transform:translateY(130%)}
+.post{transition:transform .35s}.post:hover{transform:translateY(-6px)}
+@media(hover:none){.card:not(:hover) .qa{transform:none}.qa{inset:auto;padding:8px}.ph{border-radius:16px}}
+/* steps with icons */
+.flow li{counter-increment:s;position:relative;border:1px solid var(--line);border-radius:20px;background:#fff;padding:26px 22px;text-align:center;overflow:hidden;transition:transform .35s,box-shadow .35s,background .35s,color .35s}
+.flow li:before{position:absolute;top:8px;right:16px;width:auto;height:auto;margin:0;background:none;color:var(--line);font:600 44px var(--display);transition:color .35s}
+.flow .ico{display:grid;place-items:center;width:68px;height:68px;margin:0 auto 14px;border-radius:50%;background:var(--soft);color:#000;transition:transform .45s,background .35s}
+.flow li:hover{background:#000;color:#fff;transform:translateY(-8px);box-shadow:0 26px 36px -24px #0009}.flow li:hover p{color:#c9c9c9}.flow li:hover:before{color:#ffffff33}.flow li:hover .ico{background:#fff;transform:rotate(-8deg) scale(1.08)}
+/* ingredient photos inside the bubbles */
+.bubbles i{overflow:visible;background:#fff}.bubbles i img{width:100%;height:100%;border-radius:50%;object-fit:contain;padding:5px;background:#fff}
+/* product stage scene: the bottle stands on the podium */
+.spr{background-size:cover;background-position:center bottom;padding-bottom:15%}
+/* page banners */
+.ban{position:relative;border-radius:22px;overflow:hidden;background:#0d0b0a;color:#fff;margin-bottom:34px}.ban picture,.ban img{display:block;width:100%}.ban img{height:auto}
+.bant{position:absolute;left:0;top:0;bottom:0;width:44%;display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:14px;padding:0 0 0 4.5%}
+.bant h1,.bant h2,.bant h3{font-size:clamp(28px,3.4vw,50px);margin:0;text-wrap:balance}.bant p{margin:0;font-size:clamp(14px,1.2vw,17px);max-width:34ch}
+.ban .btn{background:#fff;color:#000;border-color:#fff}.ban.light{color:#000;background:#ecd9c4}.ban.light .btn{background:#000;color:#fff;border-color:#000}
+.ban.women,.ban.value{background:#efc3c4}.ban.summer,.ban.unisex{background:#1c2a3d}.ban.winter,.ban.strong,.ban.blog{background:#1c0b02}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin:34px 0 0}.duo .ban{margin:0}.duo .ban img{aspect-ratio:976/700;object-fit:cover;object-position:right}
+@media(min-width:701px){.duo .bant{width:100%;justify-content:flex-start;padding:20px 24px;gap:8px}.duo .bant h3{font-size:30px}.duo .btn{position:absolute;left:20px;bottom:18px}}
+@media(max-width:700px){.ban{border-radius:16px;display:flex;flex-direction:column}.bant{position:static;width:auto;padding:18px 18px 22px;gap:10px;align-items:center;text-align:center}.duo{grid-template-columns:1fr}}

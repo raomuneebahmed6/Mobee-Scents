@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import { getProducts, inr, waLink } from '../api.js'
 import { Card } from '../components.jsx'
 import Showcase from '../Showcase.jsx'
+import Icon from '../Icon.jsx'
+import Banner from '../Banner.jsx'
 import { PostCards } from './Blog.jsx'
 import { COLLECTIONS } from '../collections.js'
 import { useSEO, useReveal, FAQ } from '../seo.js'
@@ -35,6 +37,7 @@ export default function Home() {
       <div className="pills">{TABS.map(([g, l]) => <button key={g} className={tab === g ? 'on' : ''} onClick={() => setTab(g)}>{l}</button>)}</div></div>
       <div className="grid">{ps.filter(p => p.gender === tab).slice(0, 8).map((p, i) => <Card key={p.id} p={p} i={i + 4}/>)}</div>
       <p className="center"><Link className="btn alt" to="/shop">See all {ps.length} perfumes</Link></p>
+      <div className="duo"><Banner as="h3" name="men" title="For him" to="/collection/perfumes-for-men" cta="Shop men"/><Banner as="h3" name="women" title="For her" to="/collection/perfumes-for-women" cta="Shop women"/></div>
       <div className="chips">{COLLECTIONS.map(c => <Link key={c.slug} to={'/collection/' + c.slug}>{c.name}</Link>)}</div></section>
 
     <section className="band"><div className="wrap"><div className="head"><h2>Our best picks</h2></div>
@@ -44,18 +47,17 @@ export default function Home() {
         <button className="btn" onClick={() => add(p, 50, p.price)}>Add 50 ml, {inr(px(p.price))}</button></article>)}</div></div></section>
 
     <section className="wrap"><div className="head"><h2>How your perfume is made</h2></div>
-      <ol className="flow four">{MAKING.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ol></section>
+      <ol className="flow four">{MAKING.map(([t, d], i) => <li key={t}><span className="ico"><Icon name={['notes', 'blend', 'fill', 'check'][i]}/></span><h3>{t}</h3><p>{d}</p></li>)}</ol></section>
 
     <section className="band"><div className="wrap"><div className="head"><h2>Buy in three steps</h2></div>
-      <ol className="flow">{STEPS.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ol></div></section>
+      <ol className="flow">{STEPS.map(([t, d], i) => <li key={t}><span className="ico"><Icon name={['pick', 'order', 'cod'][i]}/></span><h3>{t}</h3><p>{d}</p></li>)}</ol></div></section>
 
     <section className="wrap reviews"><div className="head"><h2>Customer reviews</h2></div>
       {reviews.length ? <div className="revs">{reviews.map(r => <blockquote key={r.city + r.text}>{samples && <span className="sample">Sample, not a real review</span>}<p>{r.text}</p><footer>{r.name}, {r.city} · {r.perfume}</footer></blockquote>)}</div>
         : <div className="norev"><p>Worn a Mobee perfume? Tell us how it lasted and how it smells, and we will share it here.</p>
           <a className="btn alt" href={waLink('Hi Mobee Scents, here is my review:')} target="_blank" rel="noreferrer">Send your review on WhatsApp</a></div>}</section>
 
-    <section className="cta2"><div className="wrap"><h2>Not sure what to pick?</h2><p>Tell us what you like and we will suggest a perfume.</p>
-      <a className="btn dark" href={waLink('Hi Mobee Scents, please help me choose a perfume.')} target="_blank" rel="noreferrer">Chat on WhatsApp</a></div></section>
+    <section className="wrap"><Banner as="h2" name="home" title="Not sure what to pick?" text="Tell us what you like and we will suggest a perfume." href={waLink('Hi Mobee Scents, please help me choose a perfume.')} cta="Chat on WhatsApp"/></section>
 
     <section className="wrap"><div className="head"><h2>From the blog</h2><Link className="more" to="/blog">All articles</Link></div><PostCards/></section>
 

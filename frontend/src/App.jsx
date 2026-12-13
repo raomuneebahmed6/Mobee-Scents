@@ -1,5 +1,5 @@
 import { Routes, Route, Link, NavLink, useLocation } from 'react-router-dom'
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { useCart } from './cart.jsx'
 import { waLink } from './api.js'
 import { COLLECTIONS } from './collections.js'
@@ -15,16 +15,18 @@ export const Logo = ({ white }) => <Link to="/" className="logo" aria-label="Mob
 export const DISCLAIMER = 'Mobee Scents offers impressions: fragrances inspired by the style of popular designer and niche perfumes. Brand names are used only to describe a scent style. We are not affiliated with, or endorsed by, the original brands.'
 export default function App() {
   const { count, setOpen, sale } = useCart(), { pathname } = useLocation()
-  useEffect(() => { window.scrollTo(0, 0); setOpen(false) }, [pathname])
+  const [menu, setMenu] = useState(false)
+  useEffect(() => { window.scrollTo(0, 0); setOpen(false); setMenu(false) }, [pathname])
   const TICK = [sale.active && `${sale.label}: ${sale.percent}% off`, 'Cash on delivery all over Pakistan', 'Free shipping above Rs. 3,500', 'Testers from Rs. 350', 'Lahore, Karachi and Islamabad in 1–3 days'].filter(Boolean)
   return (<>
     <div className="tick"><div>{[0, 1, 2, 3].map(k => TICK.map(t => <span key={k + t}>{t}</span>))}</div></div>
-    <header className="nav"><nav aria-label="Main"><NavLink to="/shop">Shop</NavLink>
+    <header className="nav"><nav aria-label="Main"><button className="burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><span/><span/><span/></button><NavLink to="/" end>Home</NavLink><NavLink to="/shop">Shop</NavLink>
       <div className="dd"><button className="ddb" aria-haspopup="true">Collections <i>▾</i></button>
         <div className="ddm">{COLLECTIONS.map(c => <Link key={c.slug} to={'/collection/' + c.slug}>{c.name}</Link>)}</div></div>
       <NavLink to="/testers">Testers</NavLink><NavLink to="/blog">Blog</NavLink></nav>
       <Logo/><nav className="r"><a className="wa" href={waLink('Hi Mobee Scents, I need help choosing a perfume.')} target="_blank" rel="noreferrer">WhatsApp</a>
         <button className="bag" onClick={() => setOpen(true)} aria-label="Open bag">Bag <span key={count} className="pop">{count}</span></button></nav></header>
+    {menu && <nav className="mnav" aria-label="Menu"><NavLink to="/" end>Home</NavLink><NavLink to="/shop">Shop all perfumes</NavLink><NavLink to="/testers">Testers &amp; boxes</NavLink>{COLLECTIONS.slice(0, 2).map(c => <NavLink key={c.slug} to={'/collection/' + c.slug}>{c.name}</NavLink>)}<NavLink to="/blog">Blog</NavLink><NavLink to="/cart">Your bag</NavLink><a href={waLink('Hi Mobee Scents, I need help choosing a perfume.')} target="_blank" rel="noreferrer">WhatsApp us</a></nav>}
     <main><Routes><Route path="/" element={<Home/>}/><Route path="/shop" element={<Shop/>}/><Route path="/product/:id" element={<Product/>}/><Route path="/collection/:slug" element={<Collection/>}/><Route path="/testers" element={<Testers/>}/><Route path="/blog" element={<Blog/>}/><Route path="/blog/:slug" element={<Blog/>}/><Route path="/cart" element={<Cart/>}/></Routes></main>
     <footer><div className="fbig"><Logo white/><p>Impression perfumes from Lahore in four sizes, with cash on delivery all over Pakistan.</p></div>
       <div><h4>Shop</h4><Link to="/shop">All fragrances</Link><Link to="/testers">Testers &amp; boxes</Link>{COLLECTIONS.slice(0, 4).map(c => <Link key={c.slug} to={'/collection/' + c.slug}>{c.name}</Link>)}</div>
