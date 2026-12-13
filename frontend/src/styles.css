@@ -524,3 +524,5 @@ img.aimg{display:block;width:100%;height:auto;aspect-ratio:11/10;object-fit:cove
 /* every price is in the plain text face, never the display serif */
 .nowt b,.hero .nowt b,.price,.price b,.price s,.pk .price b{font-family:var(--text);font-variant-numeric:lining-nums;font-weight:600}
 .price s{font-weight:400}.nowt small{font-weight:400}
+/* about story heading */
+.anote h2{margin-bottom:14px}
