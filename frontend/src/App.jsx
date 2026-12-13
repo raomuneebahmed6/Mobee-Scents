@@ -11,6 +11,7 @@ import Cart from './pages/Cart.jsx'
 import Collection from './pages/Collection.jsx'
 import Testers from './pages/Testers.jsx'
 import Reserve from './pages/Reserve.jsx'
+import Custom from './pages/Custom.jsx'
 import Blog from './pages/Blog.jsx'
 export const Logo = ({ white }) => <Link to="/" className="logo" aria-label="Mobee Scents home"><img src={import.meta.env.BASE_URL + (white ? 'img/logo-white.png' : 'img/logo-black.png')} alt="Mobee Scents"/></Link>
 // social pages; an icon shows only when its address is filled in
@@ -38,10 +39,10 @@ export default function App() {
       <NavLink className="rlink" to="/reserve">Reserve</NavLink><NavLink to="/testers">Testers</NavLink><NavLink to="/blog">Blog</NavLink></nav>
       <Logo/><nav className="r"><a className="wa" href={waLink('Hi Mobee Scents, I need help choosing a perfume.')} target="_blank" rel="noreferrer">WhatsApp</a>
         <button className="bag" onClick={() => setOpen(true)} aria-label="Open bag">Bag <span key={count} className="pop">{count}</span></button></nav></header>
-    {menu && <nav className="mnav" aria-label="Menu"><NavLink to="/" end>Home</NavLink><NavLink to="/shop">Shop all perfumes</NavLink><NavLink to="/reserve">Mobee Reserve</NavLink><NavLink to="/testers">Testers &amp; boxes</NavLink>{COLLECTIONS.slice(0, 2).map(c => <NavLink key={c.slug} to={'/collection/' + c.slug}>{c.name}</NavLink>)}<NavLink to="/blog">Blog</NavLink><NavLink to="/cart">Your bag</NavLink><a href={waLink('Hi Mobee Scents, I need help choosing a perfume.')} target="_blank" rel="noreferrer">WhatsApp us</a></nav>}
-    <main><Routes><Route path="/" element={<Home/>}/><Route path="/shop" element={<Shop/>}/><Route path="/reserve" element={<Reserve/>}/><Route path="/product/:id" element={<Product/>}/><Route path="/collection/:slug" element={<Collection/>}/><Route path="/testers" element={<Testers/>}/><Route path="/blog" element={<Blog/>}/><Route path="/blog/:slug" element={<Blog/>}/><Route path="/cart" element={<Cart/>}/></Routes></main>
+    {menu && <nav className="mnav" aria-label="Menu"><NavLink to="/" end>Home</NavLink><NavLink to="/shop">Shop all perfumes</NavLink><NavLink to="/reserve">Mobee Reserve</NavLink><NavLink to="/custom">Make your own</NavLink><NavLink to="/testers">Testers &amp; boxes</NavLink>{COLLECTIONS.slice(0, 2).map(c => <NavLink key={c.slug} to={'/collection/' + c.slug}>{c.name}</NavLink>)}<NavLink to="/blog">Blog</NavLink><NavLink to="/cart">Your bag</NavLink><a href={waLink('Hi Mobee Scents, I need help choosing a perfume.')} target="_blank" rel="noreferrer">WhatsApp us</a></nav>}
+    <main><Routes><Route path="/" element={<Home/>}/><Route path="/shop" element={<Shop/>}/><Route path="/reserve" element={<Reserve/>}/><Route path="/custom" element={<Custom/>}/><Route path="/product/:id" element={<Product/>}/><Route path="/collection/:slug" element={<Collection/>}/><Route path="/testers" element={<Testers/>}/><Route path="/blog" element={<Blog/>}/><Route path="/blog/:slug" element={<Blog/>}/><Route path="/cart" element={<Cart/>}/></Routes></main>
     <footer><div className="fbig"><Logo white/><p>Mobee Scents is a perfume brand from Lahore. We make impression Eau de Parfum inspired by the scents you already love, in 5 ml, 10 ml, 30 ml and 50 ml, with cash on delivery all over Pakistan.</p></div>
-      <div><h4>Quick links</h4><Link to="/">Home</Link><Link to="/shop">Shop all perfumes</Link><Link to="/reserve">Mobee Reserve</Link><Link to="/testers">Testers &amp; boxes</Link><Link to="/blog">Blog</Link><Link to="/cart">Your bag</Link></div>
+      <div><h4>Quick links</h4><Link to="/">Home</Link><Link to="/shop">Shop all perfumes</Link><Link to="/reserve">Mobee Reserve</Link><Link to="/custom">Make your own perfume</Link><Link to="/testers">Testers &amp; boxes</Link><Link to="/blog">Blog</Link><Link to="/cart">Your bag</Link></div>
       <div><h4>Collections</h4>{COLLECTIONS.map(c => <Link key={c.slug} to={'/collection/' + c.slug}>{c.name}</Link>)}</div>
       <div><h4>Contact us</h4><span>Gulberg III, Lahore, Pakistan</span><a href="tel:+923006622266">+92 300 6622266</a><a href="tel:+923331322717">+92 333 1322717</a><a href="mailto:support@mobeescents.com">support@mobeescents.com</a><Social/></div>
       <div className="fine"><p>{DISCLAIMER}</p>© 2026 Mobee Scents, Lahore</div></footer>

@@ -11,6 +11,7 @@ import { useSEO, useReveal, FAQ } from '../seo.js'
 import { ABOUT, MAKING, STEPS, REVIEWS, SAMPLE_REVIEWS } from '../content.js'
 import { useCart } from '../cart.jsx'
 import HeroSlider from '../HeroSlider.jsx'
+import Moods from '../Moods.jsx'
 import { homeLd } from '../productSeo.js'
 
 const PICKS = [['creed-aventus', 'For the office and daytime'], ['tuscan-leather', 'For evenings and winter'], ['gucci-rush', 'For her, any celebration']]
@@ -41,6 +42,10 @@ export default function Home() {
       <p className="center"><Link className="btn alt" to="/shop">See all {ps.length} perfumes</Link></p>
       <div className="duo"><Banner as="h3" name="men" title="For him" to="/collection/perfumes-for-men" cta="Shop men"/><Banner as="h3" name="women" title="For her" to="/collection/perfumes-for-women" cta="Shop women"/></div>
       <div className="chips">{COLLECTIONS.map(c => <Link key={c.slug} to={'/collection/' + c.slug}>{c.name}</Link>)}</div></section>
+
+    <Moods products={ps}/>
+
+    <section className="wrap"><Link className="cpromo" to="/custom"><span><b>Make your own perfume</b><em>Pick the bottle, the oil strength and the notes. We blend it for you.</em></span><i>Start mixing</i></Link></section>
 
     <section className="band"><div className="wrap"><div className="head"><h2>Our best picks</h2></div>
       <div className="picks">{picks.map(([p, why]) => <article key={p.id} style={{ '--c': p.color }}>

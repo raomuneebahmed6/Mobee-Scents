@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
-import { useParams, useNavigate, Link } from 'react-router-dom'
+import { useParams, Link } from 'react-router-dom'
 import { getProducts, inr, waLink, SIZES, listPrice, imgFor } from '../api.js'
 import { Card, Stars, Price } from '../components.jsx'
 import { DISCLAIMER } from '../App.jsx'
@@ -11,7 +11,7 @@ import Reviews from '../Reviews.jsx'
 import NoteRows from '../NoteRows.jsx'
 const Bar = ({ l, v }) => <div className="meter"><span>{l}</span><i><u style={{ width: v * 10 + '%' }}/></i><b>{v}/10</b></div>
 export default function Product() {
-  const { id } = useParams(), nav = useNavigate(), { add, px, sale } = useCart(), [all, setAll] = useState([]), [size, setSize] = useState(50), [bar, setBar] = useState(false), [shot, setShot] = useState(null), buy = useRef(null)
+  const { id } = useParams(), { add, px, sale } = useCart(), [all, setAll] = useState([]), [size, setSize] = useState(50), [bar, setBar] = useState(false), [shot, setShot] = useState(null), buy = useRef(null)
   useEffect(() => { getProducts().then(setAll) }, [])
   useEffect(() => { const s = +new URLSearchParams(window.location.search).get('size'); setSize(SIZES.some(([z]) => z === s) ? s : 50); setShot(null) }, [id])
   const p = all.find(x => x.id === id), list = p ? listPrice(p, size) : 0
@@ -44,8 +44,8 @@ export default function Product() {
         {p.story && <p className="story">{p.story}</p>}{p.reviews && <Stars r={p.rating} n={p.reviews}/>}
         <div className="bigprice"><Price list={list} cls="big" key={size}/><span>{kind}{sale.active ? ', ' + sale.label : ''}</span></div>
         <div className="sizes2">{SIZES.map(([sz]) => <button key={sz} className={sz === size ? 'on' : ''} aria-pressed={sz === size} onClick={() => show(sz)}><b>{sz} ml</b><span>{inr(px(listPrice(p, sz)))}</span></button>)}</div>
-        <div className="buy" ref={buy}><button className="btn" onClick={() => add(p, size, list)}>Add to bag</button><button className="btn alt" onClick={() => { add(p, size, list); nav('/cart') }}>Buy now</button></div>
-        <a className="wal" href={waLink(`Hi Mobee Scents, I want to order ${p.name} (${size} ml).`)} target="_blank" rel="noreferrer">Or order on WhatsApp</a>
+        <div className="buy" ref={buy}><button className="btn" onClick={() => add(p, size, list)}>Add to bag<small>Cash on delivery</small></button>
+          <a className="btn wa-btn" href={waLink(`Hi Mobee Scents, I want to order ${p.name} (${size} ml), ${inr(px(list))}. I will pay in advance.`)} target="_blank" rel="noreferrer">Order on WhatsApp<small>Advance payment only</small></a></div>
         <ul className="assure"><li>Cash on delivery</li><li>Dispatched in 24–48 hours</li><li>Free shipping above Rs. 3,500</li><li>7 day returns, unopened</li></ul>
         {notes.length > 0 && <div className="smells"><h2>How it smells</h2><NoteRows p={p}/></div>}
         {p.longevity && <div className="perf"><Bar l="Longevity" v={p.longevity}/><Bar l="Projection" v={p.sillage}/></div>}
