@@ -65,7 +65,7 @@ rose = ImageEnhance.Color(ImageEnhance.Brightness(hue(sea, 128)).enhance(1.42)).
 rose = Image.blend(rose, Image.new('RGB', rose.size, (255, 214, 220)), .26)
 BAN = {'men': (sea, [('creed-aventus', 930, 735, 350, 15), ('dior-sauvage', 1240, 720, 440, -11)]),
        'women': (rose, [('gucci-flora', 840, 745, 320, 16), ('miss-dior', 1100, 725, 420, -4), ('jadore', 1360, 740, 330, -18)])}
-for name, (scene, items) in BAN.items():
+for name, (scene, items) in ({} if os.path.exists('frontend/public/img/blog') else BAN).items():   # the two banners are now ChatGPT photographs
     clean = scene.convert('RGBA'); out = clean.copy()
     for pid, x, y, h, angle in items:
         w = place(out, pid, x, y, h, angle); nestle(out, clean, x, y, w)

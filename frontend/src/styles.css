@@ -509,3 +509,7 @@ img.aimg{display:block;width:100%;height:auto;aspect-ratio:11/10;object-fit:cove
 .faq .fq{align-items:stretch}
 /* menu hover text stays white */
 .nav .ddm a:hover,.nav .ddm a:focus-visible{color:#fff}
+/* blog photographs carry the logo already */
+.post .pthumb img{object-position:center}
+/* blog card text is not underlined */
+.post,.post *{text-decoration:none}

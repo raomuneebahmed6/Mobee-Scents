@@ -5,7 +5,7 @@ import { postLd } from '../productSeo.js'
 import Banner from '../Banner.jsx'
 
 export const PostCards = () => <div className="posts">{POSTS.map(p => <Link key={p.slug} to={'/blog/' + p.slug} className="post">
-  <span className="pthumb"><img src={`/img/card/${p.img}.webp`} alt="" width="800" height="1000" loading="lazy"/><img className="plogo" src="/img/logo-white.png" alt="Mobee Scents"/></span>
+  <span className="pthumb"><img src={`/img/blog/${p.thumb}.webp`} alt={p.title} width="1000" height="750" loading="lazy"/></span>
   <span className="pbody"><time dateTime={p.date}>{new Date(p.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time><h3>{p.title}</h3><p>{p.desc}</p><span className="pmore">Read the article</span></span></Link>)}</div>
 
 export default function Blog() {
