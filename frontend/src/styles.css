@@ -513,3 +513,11 @@ img.aimg{display:block;width:100%;height:auto;aspect-ratio:11/10;object-fit:cove
 .post .pthumb img{object-position:center}
 /* blog card text is not underlined */
 .post,.post *{text-decoration:none}
+/* tester packs */
+.packs{display:grid;grid-template-columns:1fr 1fr;gap:28px;align-items:start;margin-top:26px}
+.pack{border:1px solid var(--line);border-radius:26px;overflow:hidden;background:#fff;box-shadow:0 30px 50px -44px #0009}.pkimg{display:block;width:100%;height:auto}
+.pkbody{padding:22px}.pkbody h2{font-size:28px;margin:0 0 6px}.pkcount{font-weight:600;margin:14px 0 10px}
+.pkpick{display:flex;flex-wrap:wrap;gap:7px;max-height:210px;overflow:auto;padding:2px;margin-bottom:16px}
+.pkpick button{font:400 13px var(--text);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;background:#fff;padding:7px 11px;cursor:pointer}.pkpick button.on{background:#000;color:#fff;border-color:#000;border-left-color:var(--c)}.pkpick button:disabled{opacity:.4;cursor:default}
+.pkbody>.btn{width:100%}.btn:disabled{opacity:.45;cursor:not-allowed}
+@media(max-width:800px){.packs{grid-template-columns:1fr}}

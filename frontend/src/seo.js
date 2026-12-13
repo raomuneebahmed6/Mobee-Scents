@@ -28,6 +28,6 @@ export const FAQ = [
   ['Is shipping free?', 'A flat shipping fee applies at checkout. Orders above Rs. 3,500 get free shipping.'],
   ['What is the difference between 30 ml and 50 ml?', 'Both bottles hold the same Eau de Parfum. The 30 ml is a low-commitment way to try a new signature or to carry; the 50 ml is the better value for daily wear. 5 ml and 10 ml testers are also available.'],
   ['How long does the fragrance last?', 'Mobee Scents fragrances are high-concentration EDP, made for long wear. Exact performance varies with skin, weather and where you spray; each product page shows longevity and projection ratings.'],
-  ['Can I try a perfume before buying the full bottle?', 'Yes. Every fragrance comes as a 5 ml tester for Rs. 350 and a 10 ml tester for Rs. 650, and our discovery boxes bundle four fragrances at a lower price per ml. Wear it for a few days, then pick your full bottle.'],
+  ['Can I try a perfume before buying the full bottle?', 'Yes. Every fragrance comes as a 5 ml tester for Rs. 350 and a 10 ml tester for Rs. 650, and our tester packs hold six 5 ml or five 10 ml sprays that you choose yourself. Wear it for a few days, then pick your full bottle.'],
   ['What is your return policy?', 'Unopened, unused bottles in original packaging can be returned within 7 days of delivery for a refund or exchange. If your order arrives damaged or incorrect, contact us within 48 hours with photos and we will replace or refund it.'],
 ]
