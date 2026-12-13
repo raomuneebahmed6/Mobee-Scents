@@ -1,5 +1,5 @@
 <?php
-// GET  /api/review.php?id=perfume   approved reviews for one perfume
+// GET  /api/review.php?id=perfume   approved reviews for one perfume (no id: newest four of all)
 // POST /api/review.php              JSON {id,name,city,rating,text}; saved as "pending" until approved in review-admin.php
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
@@ -7,10 +7,10 @@ function fail($m, $c = 422) { http_response_code($c); echo json_encode(['error' 
 $d = __DIR__ . '/../data/'; $file = $d . 'reviews.json';
 $read = fn() => is_file($file) ? (json_decode(file_get_contents($file), true) ?: []) : [];
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-  $out = [];
-  foreach ($read() as $r) if ($r['status'] === 'approved' && $r['product'] === ($_GET['id'] ?? ''))
-    $out[] = ['name' => $r['name'], 'city' => $r['city'], 'rating' => $r['rating'], 'text' => $r['text'], 'date' => substr($r['created'], 0, 10)];
-  echo json_encode(array_reverse($out)); exit;
+  $out = []; $id = $_GET['id'] ?? '';   // no id: the newest four across every perfume, for the home page
+  foreach ($read() as $r) if ($r['status'] === 'approved' && ($id === '' || $r['product'] === $id))
+    $out[] = ['name' => $r['name'], 'city' => $r['city'], 'rating' => $r['rating'], 'text' => $r['text'], 'date' => substr($r['created'], 0, 10), 'product' => $r['product']];
+  $out = array_reverse($out); echo json_encode($id === '' ? array_slice($out, 0, 4) : $out); exit;
 }
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('POST only', 405);
 $in = json_decode(file_get_contents('php://input'), true);

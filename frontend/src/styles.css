@@ -489,15 +489,6 @@ img.aimg{display:block;width:100%;height:auto;aspect-ratio:11/10;object-fit:cove
 .pbody{display:flex;flex-direction:column;gap:8px;flex:1;padding:18px 20px 22px}.pbody time{font-size:12px;color:var(--mut)}.pbody h3{margin:0;line-height:1.25}
 .pmore{margin-top:auto;align-self:flex-start;border:1px solid #000;border-radius:30px;padding:8px 18px;font-size:14px;transition:background .25s,color .25s}.post:hover .pmore{background:#000;color:#fff}
 /* FAQ: title and help on the left, questions as cards on the right */
-.wrap.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:48px;align-items:start}
-.faqside{position:sticky;top:100px;background:linear-gradient(160deg,#2b1240,#7c2d52);color:#fff;border-radius:26px;padding:34px 30px}
-.faqside h2{font-size:clamp(28px,3vw,42px);line-height:1.1;margin:0 0 12px}.faqside p{color:#ffffffd0;margin:0 0 22px}.faqside .btn{display:block}
-.faq .fq{display:flex;flex-direction:column;gap:10px;max-width:none;margin:0}
-.faq .fq>div,.faq .fq>div:last-child{border:1px solid var(--line);border-radius:16px;background:#fff;padding:0 20px;transition:border-color .25s,box-shadow .25s,background .25s}
-.faq .fq>div:hover{border-color:#7c2d52}.faq .fq>div.open{background:#fbf3f6;border-color:#7c2d52;box-shadow:0 18px 30px -24px #7c2d52}
-.faq .fq button{font-size:19px;padding:16px 0}.faq .fq button i{flex:0 0 32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#f3e6ec;color:#7c2d52;font:300 22px/1 var(--text);transition:transform .3s,background .3s,color .3s}.faq .fq>div.open button i{background:#7c2d52;color:#fff}
-.faq .ans p{max-width:none;margin-bottom:18px}
-@media(max-width:900px){.wrap.faq{grid-template-columns:1fr;gap:20px}.faqside{position:static;padding:26px 22px}.faq .fq button{font-size:17px}}
 /* collections menu: round, an icon each, and a hover colour that suits it */
 .ddm{border:1px solid var(--line);border-radius:22px;padding:10px;gap:2px;box-shadow:0 26px 44px -24px #0007}
 .ddm a{--a:#1d3b6e;--b:#2f6fb0;display:flex;align-items:center;gap:12px;border-radius:14px;padding:8px 12px;white-space:nowrap;transition:background .25s,color .25s,padding .25s}
@@ -506,7 +497,6 @@ img.aimg{display:block;width:100%;height:auto;aspect-ratio:11/10;object-fit:cove
 .ddm a.m-winter-perfumes{--a:#2b6c9e;--b:#6fb6d9}.ddm a.m-strong-long-lasting-perfumes{--a:#5a2a14;--b:#a5622c}.ddm a.m-unisex-perfumes{--a:#5b3bb3;--b:#2aa58f}.ddm a.m-perfumes-under-3000{--a:#17734a;--b:#46a86b}
 .ddm a:hover,.ddm a:focus-visible{background:linear-gradient(100deg,var(--a),var(--b));color:#fff;text-decoration:none;padding-left:16px}.ddm a:hover i{background:#fff}
 .post .pthumb img.plogo{background:none}
-.faq .fq{align-items:stretch}
 /* menu hover text stays white */
 .nav .ddm a:hover,.nav .ddm a:focus-visible{color:#fff}
 /* blog photographs carry the logo already */
@@ -526,3 +516,17 @@ img.aimg{display:block;width:100%;height:auto;aspect-ratio:11/10;object-fit:cove
 .price s{font-weight:400}.nowt small{font-weight:400}
 /* about story heading */
 .anote h2{margin-bottom:14px}
+/* home FAQ: two columns of soft cards, plain face */
+.faq .fq>div,.faq .fq>div:last-child{border:0;border-radius:16px;background:linear-gradient(135deg,#f7eef4,#f4f1ea);padding:0 22px;margin-bottom:14px}
+.faq .fq>div.open{background:linear-gradient(135deg,#efdfea,#f3e9dc)}.faq .fq button{font:500 17px var(--text);padding:18px 0}.faq .ans p{max-width:none;margin-bottom:18px}
+/* blog cards: no lines under any text */
+#root .post,#root .post *,#root .post:hover *{text-decoration:none;border-bottom-color:transparent}#root .post .pmore{border-bottom-color:#000}
+/* home reviews, two columns */
+.rev2{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:stretch}.rev2 .norev{display:flex;flex-direction:column;justify-content:center;align-items:center;margin:0}
+.rev2 .revs{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:0}.rev2 .revs blockquote{margin:0}
+.revwait{border:1px dashed var(--line);border-radius:18px;padding:34px 24px;text-align:center;background:linear-gradient(135deg,#f7eef4,#f4f1ea)}.revwait h3{margin:8px 0;font-size:24px}.revwait p{color:var(--mut);margin:0}.revwait .stars em{display:none}
+@media(max-width:900px){.rev2,.rev2 .revs{grid-template-columns:1fr}}
+/* best picks sit on their scene photographs */
+.picks .pimg2{padding:0;background:none}.picks .pimg2 img{width:100%;height:100%;object-fit:cover;object-position:center 60%;filter:none;border-radius:0;mix-blend-mode:normal}
+.picks .pimg2{height:auto;aspect-ratio:1}.picks .pimg2 img{object-position:center 65%}
+.faq .ans p{margin:0}.faq .open .ans p{margin:0 0 18px}.faq .ans p{transition:margin .35s}

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getProducts, inr, waLink } from '../api.js'
-import { Card } from '../components.jsx'
+import { Card, Stars } from '../components.jsx'
 import Showcase from '../Showcase.jsx'
 import Icon from '../Icon.jsx'
 import Banner from '../Banner.jsx'
@@ -20,21 +20,22 @@ const TABS = [['Men', 'For him'], ['Women', 'For her'], ['Unisex', 'Unisex']]
 export default function Home() {
   const [ps, setPs] = useState([]); useEffect(() => { getProducts().then(setPs) }, [])
   const [hc, setHc] = useState('#f5bcc4'), [tab, setTab] = useState('Men'), [open, setOpen] = useState(0), { add, px } = useCart()
+  const [live, setLive] = useState([]); useEffect(() => { fetch('/api/review.php').then(r => r.json()).then(d => Array.isArray(d) && setLive(d)).catch(() => {}) }, [])
   useReveal(ps.length)
   useSEO('Mobee Scents: Impression Perfumes in Pakistan from Rs. 350',
     'Long-lasting impression perfumes for men and women, made in Lahore. 5 ml to 50 ml, cash on delivery all over Pakistan.', homeLd(FAQ))
-  const samples = !REVIEWS.length && window.location.hostname === 'localhost', reviews = samples ? SAMPLE_REVIEWS : REVIEWS
+  const samples = !REVIEWS.length && !live.length && window.location.hostname === 'localhost', reviews = samples && !live.length ? SAMPLE_REVIEWS : [...live, ...REVIEWS]
   const picks = PICKS.map(([id, why]) => [ps.find(p => p.id === id), why]).filter(([p]) => p)
   return (<>
     <HeroSlider/>
+    <section className="wrap about">
+      <div><h2>{ABOUT.title}</h2>{ABOUT.text.map(t => <p key={t}>{t}</p>)}<Link className="more" to="/shop">See what we make</Link></div>
+      <img className="aimg" src="/img/banners/about.webp" alt="Janan Sports and Janan Gold perfumes by Mobee Scents" width="1100" height="1000" loading="lazy"/></section>
+
     <section className="hero" style={{ '--hc': hc }}>
       <h1>Wear it like <em>your own</em></h1>
       <p className="lead">Impression perfumes from Lahore, inspired by the scents you already love.</p>
     <Showcase products={ps} onColor={setHc}/></section>
-
-    <section className="wrap about">
-      <div><h2>{ABOUT.title}</h2>{ABOUT.text.map(t => <p key={t}>{t}</p>)}<Link className="more" to="/shop">See what we make</Link></div>
-      <img className="aimg" src="/img/banners/about.webp" alt="Janan Sports and Janan Gold perfumes by Mobee Scents" width="1100" height="1000" loading="lazy"/></section>
 
     <section className="wrap fpromo"><Link className="cpromo" to="/finder"><span><b>Not sure which one is you?</b><em>Answer four questions and get your three perfumes.</em></span><i>Find your scent</i></Link></section>
 
@@ -51,7 +52,7 @@ export default function Home() {
 
     <section className="band"><div className="wrap"><div className="head"><h2>Our best picks</h2></div>
       <div className="picks">{picks.map(([p, why]) => <article key={p.id} style={{ '--c': p.color }}>
-        <Link to={'/product/' + p.id} className="pimg2"><img src={`/img/${p.id}-cut.webp`} alt={`${p.name} impression perfume`} loading="lazy"/></Link>
+        <Link to={'/product/' + p.id} className="pimg2"><img src={`/img/card/${p.id}.webp`} alt={`${p.name} impression perfume`} loading="lazy"/></Link>
         <h3>{p.name}</h3><p className="why1">{why}</p><p>{p.story}</p>
         <button className="btn" onClick={() => add(p, 50, p.price)}>Add 50 ml, {inr(px(p.price))}</button></article>)}</div></div></section>
 
@@ -62,16 +63,16 @@ export default function Home() {
       <ol className="flow">{STEPS.map(([t, d], i) => <li key={t}><span className="ico"><Icon name={['pick', 'order', 'cod'][i]}/></span><h3>{t}</h3><p>{d}</p></li>)}</ol></div></section>
 
     <section className="wrap reviews"><div className="head"><h2>Customer reviews</h2></div>
-      {reviews.length ? <div className="revs">{reviews.map(r => <blockquote key={r.city + r.text}>{samples && <span className="sample">Sample, not a real review</span>}<p>{r.text}</p><footer>{r.name}, {r.city} · {r.perfume}</footer></blockquote>)}</div>
-        : <div className="norev"><p>Worn a Mobee perfume? Tell us how it lasted and how it smells, and we will share it here.</p>
-          <a className="btn alt" href={waLink('Hi Mobee Scents, here is my review:')} target="_blank" rel="noreferrer">Send your review on WhatsApp</a></div>}</section>
+      <div className="rev2"><div className="norev"><p>Worn a Mobee perfume? Tell us how it lasted and how it smells, and we will share it here.</p>
+          <a className="btn alt" href={waLink('Hi Mobee Scents, here is my review:')} target="_blank" rel="noreferrer">Send your review on WhatsApp</a></div>
+        {reviews.length ? <div className="revs">{reviews.slice(0, 4).map((r, i) => <blockquote key={i}>{samples && <span className="sample">Sample, not a real review</span>}{r.rating && <Stars r={r.rating} n={1}/>}<p>{r.text}</p><footer>{r.name}{r.city && ', ' + r.city} · {r.perfume || ps.find(p => p.id === r.product)?.name}</footer></blockquote>)}</div>
+          : <div className="revwait"><Stars r={0} n={1}/><h3>No reviews yet</h3><p>Real words from our customers will appear here. Be the first one.</p></div>}</div></section>
 
     <section className="wrap"><Banner as="h2" name="home" title="Not sure what to pick?" text="Tell us what you like and we will suggest a perfume." href={waLink('Hi Mobee Scents, please help me choose a perfume.')} cta="Chat on WhatsApp"/></section>
 
     <section className="wrap"><div className="head"><h2>From the blog</h2><Link className="more" to="/blog">All articles</Link></div><PostCards/></section>
 
-    <section className="wrap faq"><div className="faqside"><h2>Questions, answered</h2><p>Delivery, payment, testers and how long it lasts. If yours is not here, ask us directly.</p>
-        <a className="btn wa-btn" href={waLink('Hi Mobee Scents, I have a question:')} target="_blank" rel="noreferrer">Ask on WhatsApp</a></div>
+    <section className="wrap faq"><div className="head"><h2>Questions, answered</h2></div>
       <div className="fq">{FAQ.map(([q, a], i) => <div key={q} className={open === i ? 'open' : ''}><button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}><span>{q}</span><i aria-hidden="true">+</i></button><div className="ans"><p>{a}</p></div></div>)}</div></section>
   </>)
 }
