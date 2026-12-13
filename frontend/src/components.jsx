@@ -1,6 +1,7 @@
+import { S } from './site.js'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
-import { inr, getProducts, FREE_SHIP, waLink } from './api.js'
+import { inr, getProducts, waLink } from './api.js'
 import { useCart } from './cart.jsx'
 export const Price = ({ list, cls = '' }) => {
   const { sale, px } = useCart()
@@ -26,13 +27,13 @@ export function Drawer() {
   const { items, open, setOpen, setQty, total, saved, add } = useCart(), nav = useNavigate(), [ps, setPs] = useState([])
   useEffect(() => { getProducts().then(setPs) }, [])
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : '' }, [open])
-  const left = FREE_SHIP - total, pct = Math.min(100, Math.round(total / FREE_SHIP * 100))
+  const free = S.general.freeShip, left = free - total, pct = Math.min(100, Math.round(total / free * 100))
   const more = ps.filter(p => !items.some(i => i.id === p.id)).slice(0, 2)
   return (<>
     <div className={'scrim' + (open ? ' on' : '')} onClick={() => setOpen(false)}/>
     <aside className={'drawer' + (open ? ' on' : '')} aria-hidden={!open} aria-label="Shopping cart">
       <header><h3>Your cart</h3><button onClick={() => setOpen(false)} aria-label="Close">×</button></header>
-      <div className="ship"><p>{items.length === 0 ? `Free shipping on orders above ${inr(FREE_SHIP)}` : left > 0 ? <>Add <b>{inr(left)}</b> more for <b>free shipping</b></> : <>🎉 You unlocked <b>free shipping</b></>}</p><i><u style={{ width: pct + '%' }}/></i></div>
+      <div className="ship"><p>{items.length === 0 ? `Free shipping on orders above ${inr(free)}` : left > 0 ? <>Add <b>{inr(left)}</b> more for <b>free shipping</b></> : <>🎉 You unlocked <b>free shipping</b></>}</p><i><u style={{ width: pct + '%' }}/></i></div>
       <div className="dbody">
         {!items.length && <p className="empty">Your cart is empty.<br/><Link to="/shop" onClick={() => setOpen(false)}>Browse perfumes →</Link></p>}
         {items.map(i => <div className="dline" key={i.key}><img src={i.img} alt=""/><div><b>{i.name}</b><span>{i.label || i.size + ' ml'}</span>

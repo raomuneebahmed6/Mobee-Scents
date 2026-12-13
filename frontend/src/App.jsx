@@ -18,22 +18,24 @@ import Finder from './pages/Finder.jsx'
 import About from './pages/About.jsx'
 import Contact from './pages/Contact.jsx'
 import Blog from './pages/Blog.jsx'
+import Track from './pages/Track.jsx'
+import { S } from './site.js'
+import { pageView } from './tags.js'
 export const Logo = ({ white }) => <Link to="/" className="logo" aria-label="Mobee Scents home"><img src={import.meta.env.BASE_URL + (white ? 'img/logo-white.png' : 'img/logo-black.png')} alt="Mobee Scents"/></Link>
 function ToTop() {
   const [on, setOn] = useState(false)
   useEffect(() => { const f = () => setOn(window.scrollY > 600); f(); window.addEventListener('scroll', f, { passive: true }); return () => window.removeEventListener('scroll', f) }, [])
   return <button className={'totop' + (on ? ' on' : '')} aria-label="Back to top" tabIndex={on ? 0 : -1} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑</button>
 }
-export const DISCLAIMER = 'Mobee Scents offers impressions: fragrances inspired by the style of popular designer and niche perfumes. Brand names are used only to describe a scent style. We are not affiliated with, or endorsed by, the original brands.'
 // the header, the phone menu and the footer use the same names
-const LINKS = [['/', 'Home'], ['/shop', 'Shop'], ['/reserve', 'Reserve'], ['/testers', 'Testers'], ['/custom', 'Customize'], ['/finder', 'Find your scent'], ['/blog', 'Blog'], ['/about', 'About'], ['/contact', 'Contact']]
+const LINKS = [['/', 'Home'], ['/shop', 'Shop'], ['/reserve', 'Reserve'], ['/testers', 'Testers'], ['/custom', 'Customize'], ['/finder', 'Find your scent'], ['/blog', 'Blog'], ['/track', 'Track order'], ['/about', 'About'], ['/contact', 'Contact']]
 export default function App() {
   const { count, setOpen, sale } = useCart(), { pathname } = useLocation()
   const [menu, setMenu] = useState(false)
-  useEffect(() => { window.scrollTo(0, 0); setOpen(false); setMenu(false) }, [pathname])
+  useEffect(() => { window.scrollTo(0, 0); setOpen(false); setMenu(false); pageView(pathname) }, [pathname])
   // while the phone menu is open, only the menu scrolls
   useEffect(() => { document.body.style.overflow = menu ? 'hidden' : ''; return () => { document.body.style.overflow = '' } }, [menu])
-  const TICK = [sale.active && `${sale.label}: ${sale.percent}% off`, 'Pay in advance, confirmed on WhatsApp', 'Free shipping above Rs. 3,500', 'Testers from Rs. 350', 'Lahore, Karachi and Islamabad in 1–3 days'].filter(Boolean)
+  const TICK = [sale.active && `${sale.label}: ${sale.percent}% off`, ...S.ticker].filter(Boolean), g = S.general
   return (<>
     <div className="tick"><div>{[0, 1, 2, 3].map(k => TICK.map(t => <span key={k + t}>{t}</span>))}</div></div>
     <header className="nav"><nav aria-label="Main"><button className="burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><span/><span/><span/></button><NavLink to="/" end>Home</NavLink><NavLink to="/shop">Shop</NavLink>
@@ -47,12 +49,12 @@ export default function App() {
         <h4>Collections</h4>
         <div className="mcols">{COLLECTIONS.map(c => <Link key={c.slug} className={'m-' + c.slug} to={'/collection/' + c.slug}><MenuIcon slug={c.slug}/>{c.name}</Link>)}</div>
         <a className="btn mwa" href={waLink('Hi Mobee Scents, I need help choosing a perfume.')} target="_blank" rel="noreferrer">WhatsApp us</a></div>}</header>
-    <main><Routes><Route path="/" element={<Home/>}/><Route path="/shop" element={<Shop/>}/><Route path="/reserve" element={<Reserve/>}/><Route path="/custom" element={<Custom/>}/><Route path="/finder" element={<Finder/>}/><Route path="/about" element={<About/>}/><Route path="/contact" element={<Contact/>}/><Route path="/product/:id" element={<Product/>}/><Route path="/collection/:slug" element={<Collection/>}/><Route path="/testers" element={<Testers/>}/><Route path="/blog" element={<Blog/>}/><Route path="/blog/:slug" element={<Blog/>}/><Route path="/cart" element={<Cart/>}/></Routes></main>
-    <footer><div className="fbig"><Logo white/><p>Mobee Scents is a perfume brand from Lahore. We make impression Eau de Parfum inspired by the scents you already love, in 5 ml, 10 ml, 30 ml and 50 ml, delivered all over Pakistan.</p></div>
+    <main><Routes><Route path="/" element={<Home/>}/><Route path="/shop" element={<Shop/>}/><Route path="/reserve" element={<Reserve/>}/><Route path="/custom" element={<Custom/>}/><Route path="/finder" element={<Finder/>}/><Route path="/about" element={<About/>}/><Route path="/contact" element={<Contact/>}/><Route path="/product/:id" element={<Product/>}/><Route path="/collection/:slug" element={<Collection/>}/><Route path="/testers" element={<Testers/>}/><Route path="/blog" element={<Blog/>}/><Route path="/blog/:slug" element={<Blog/>}/><Route path="/cart" element={<Cart/>}/><Route path="/track" element={<Track/>}/></Routes></main>
+    <footer><div className="fbig"><Logo white/><p>{g.footer}</p></div>
       <div className="fquick"><h4>Quick links</h4><div>{LINKS.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}</div></div>
       <div><h4>Collections</h4>{COLLECTIONS.map(c => <Link key={c.slug} to={'/collection/' + c.slug}>{c.name}</Link>)}</div>
-      <div><h4>Contact us</h4><span>Gulberg III, Lahore, Pakistan</span><a href="tel:+923006622266">+92 300 6622266</a><a href="tel:+923331322717">+92 333 1322717</a><a href="mailto:support@mobeescents.com">support@mobeescents.com</a><Social/></div>
-      <div className="fine"><p>{DISCLAIMER}</p>© 2026 Mobee Scents, Lahore</div></footer>
+      <div><h4>Contact us</h4><span>{g.address}</span>{[g.phone, g.phone2].filter(Boolean).map(n => <a key={n} href={'tel:' + n.replace(/[^+0-9]/g, '')}>{n}</a>)}<a href={'mailto:' + g.email}>{g.email}</a><Social/></div>
+      <div className="fine"><p>{g.disclaimer}</p>© 2026 Mobee Scents, Lahore</div></footer>
     <ToTop/>
     <a className="wafab" href={waLink('Hi Mobee Scents, I have a question.')} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.300 1.200-1.800 1.200-.5.100-1 .2-3.300-.7-2.800-1.100-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.500-.3.700-.3h.5c.2 0 .4 0 .6.500l.8 2c.1.200.100.4 0 .6l-.4.600c-.2.200-.3.300-.1.600.2.300.9 1.400 1.900 2.200 1.300 1.100 2.300 1.400 2.700 1.600.3.100.5.100.7-.1l.9-1.100c.2-.3.4-.2.700-.1l1.900.9c.3.100.5.200.5.300.1.200.1.800-.1 1.400z"/></svg></a>
     <Drawer/>

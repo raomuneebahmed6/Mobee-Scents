@@ -1,3 +1,4 @@
+import { S } from '../site.js'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getProducts, inr, listPrice } from '../api.js'
@@ -14,7 +15,7 @@ export default function Reserve() {
   useReveal(list.length)
   return (<div className="resv">
     <section className="wrap">
-      <Banner name="premium" title="Mobee Scents premium perfumes" text="Mobee Reserve: six perfumes we put our name behind first."/>
+      <Banner name="premium" title={S.reserve.bannerTitle} text={S.reserve.bannerText}/>
       <div className="rgrid">{list.map(([p, line]) => (
         <article className="rcard rv" key={p.id}>
           <Link className="rpic" to={'/product/' + p.id}><img src={`/img/reserve/${p.id}.webp`} alt={`${p.name} impression perfume by Mobee Scents`} width="800" height="1200" loading="lazy"/></Link>

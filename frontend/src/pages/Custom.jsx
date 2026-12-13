@@ -1,3 +1,4 @@
+import { S } from '../site.js'
 import Banner from '../Banner.jsx'
 import { useEffect, useState } from 'react'
 import { getProducts, waLink } from '../api.js'
@@ -30,7 +31,7 @@ export default function Custom() {
     me.name.trim().length < 2 && 'Write your name', !/^[0-9+\- ]{10,15}$/.test(me.phone.trim()) && 'Write a correct phone number', me.city.trim().length < 2 && 'Write your city'].filter(Boolean)
   const send = () => { setTried(true); if (!missing.length) window.open(waLink(message), '_blank', 'noopener') }
   return (<div className="custom">
-    <div className="banwrap"><Banner name="blendart" title="Make your own perfume" text="Choose what goes in it. We will confirm the price and time on WhatsApp before we make it."/></div>
+    <div className="banwrap"><Banner name="blendart" title={S.custom.bannerTitle} text={S.custom.bannerText}/></div>
     <section className="wrap cgrid">
       <div className="csteps">
         <fieldset><legend>Bottle size</legend><div className="chipset">{[30, 50, 100].map(s => <button type="button" key={s} className={size === s ? 'on' : ''} aria-pressed={size === s} onClick={() => setSize(s)}>{s} ml</button>)}</div></fieldset>
@@ -52,7 +53,7 @@ export default function Custom() {
       </div>
       <aside className="csum"><h2>Your perfume</h2><dl>{rows.map(([a, b]) => <div key={a}><dt>{a}</dt><dd>{b}</dd></div>)}</dl>
         {tried && missing.length > 0 && <ul className="cerr" role="alert">{missing.map(m => <li key={m}>{m}</li>)}</ul>}
-        <button type="button" className="btn wa-btn" onClick={send}>Send on WhatsApp</button><small>Custom perfumes are made after advance payment.</small></aside>
+        <button type="button" className="btn wa-btn" onClick={send}>Send on WhatsApp</button><small>{S.custom.note}</small></aside>
     </section>
   </div>)
 }

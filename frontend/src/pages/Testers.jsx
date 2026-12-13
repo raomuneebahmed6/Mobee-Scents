@@ -1,3 +1,4 @@
+import { S } from '../site.js'
 import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { getProducts, inr } from '../api.js'
@@ -23,10 +24,10 @@ export default function Testers() {
   useEffect(() => { getProducts().then(setPs) }, []); useReveal(ps.length + boxes.length)
   useSEO('Perfume Testers and Tester Packs in Pakistan | Mobee Scents', 'Try before you buy: 5 ml and 10 ml perfume testers and tester packs you fill yourself. Delivery all over Pakistan.')
   const img = id => ps.find(p => p.id === id)?.img
-  return (<><section className="wrap"><Banner name="testers" title="Testers and tester packs" text="Try it on your own skin before you buy the full bottle."/>
-    <p className="cintro">Live with a scent for a few days before you commit to a full bottle. Fill a pack with six 5 ml testers or five 10 ml testers, and choose every perfume yourself.</p>
+  return (<><section className="wrap"><Banner name="testers" title={S.testers.bannerTitle} text={S.testers.bannerText}/>
+    <p className="cintro">{S.testers.intro}</p>
     <div className="packs">{boxes.map(b => <Pack key={b.id} b={b} ps={ps}/>)}</div></section>
-    <section className="wrap seo"><h2>Single testers</h2>
+    <section className="wrap seo"><h2>{S.testers.singleTitle}</h2>
       <div className="trows">{ps.map(p => <div className="trow rv" key={p.id}><Link to={`/product/${p.id}?size=10`} aria-label={'Open the ' + p.name + ' tester and press the sprayer'}><img className="tscene" src={`/img/scene/${p.id}-10ml.webp`} alt={p.name + ' 10 ml tester'} width="800" height="1000" loading="lazy"/></Link><div><b>{p.name}</b><small>{p.tagline}</small></div>
         <button onClick={() => add(p, 5, p.t5)}>5 ml · {inr(p.t5)}</button><button onClick={() => add(p, 10, p.t10)}>10 ml · {inr(p.t10)}</button></div>)}</div></section></>)
 }

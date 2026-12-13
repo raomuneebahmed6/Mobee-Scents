@@ -1,3 +1,4 @@
+import { S } from '../site.js'
 import Trust from '../Trust.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -15,7 +16,6 @@ import HeroSlider from '../HeroSlider.jsx'
 import Moods from '../Moods.jsx'
 import { homeLd } from '../productSeo.js'
 
-const PICKS = [['creed-aventus', 'For the office and daytime'], ['tuscan-leather', 'For evenings and winter'], ['gucci-rush', 'For her, any celebration']]
 const TABS = [['Men', 'For him'], ['Women', 'For her'], ['Unisex', 'Unisex']]
 
 export default function Home() {
@@ -23,10 +23,10 @@ export default function Home() {
   const [hc, setHc] = useState('#f5bcc4'), [tab, setTab] = useState('Men'), [open, setOpen] = useState(0), { add, px } = useCart()
   const [live, setLive] = useState([]); useEffect(() => { fetch('/api/review.php').then(r => r.json()).then(d => Array.isArray(d) && setLive(d)).catch(() => {}) }, [])
   useReveal(ps.length)
-  useSEO('Mobee Scents: Impression Perfumes in Pakistan from Rs. 350',
-    'Long-lasting impression perfumes for men and women, made in Lahore. 5 ml to 50 ml, delivery all over Pakistan.', homeLd(FAQ))
+  const h = S.home
+  useSEO(h.seoTitle, h.seoDesc, homeLd(FAQ))
   const samples = !REVIEWS.length && !live.length && window.location.hostname === 'localhost', reviews = samples && !live.length ? SAMPLE_REVIEWS : [...live, ...REVIEWS]
-  const picks = PICKS.map(([id, why]) => [ps.find(p => p.id === id), why]).filter(([p]) => p)
+  const picks = h.picks.map(([id, why]) => [ps.find(p => p.id === id), why]).filter(([p]) => p)
   return (<>
     <HeroSlider/>
     <section className="wrap about">
@@ -34,13 +34,13 @@ export default function Home() {
       <img className="aimg" src="/img/banners/about.webp?v=2" alt="Twelve Mobee Scents perfumes displayed on a walnut and gold rack" width="1200" height="900" loading="lazy"/></section>
 
     <section className="hero" style={{ '--hc': hc }}>
-      <h1>Wear it like <em>your own</em></h1>
-      <p className="lead">Impression perfumes from Lahore, inspired by the scents you already love.</p>
+      <h1>{h.heroTitle} <em>{h.heroAccent}</em></h1>
+      <p className="lead">{h.heroText}</p>
     <Showcase products={ps} onColor={setHc}/></section>
 
-    <section className="wrap fpromo"><Link className="cpromo" to="/finder"><span><b>Not sure which one is you?</b><em>Answer five questions and get your three perfumes.</em></span><i>Find your scent</i></Link></section>
+    <section className="wrap fpromo"><Link className="cpromo" to="/finder"><span><b>{h.finderTitle}</b><em>{h.finderText}</em></span><i>Find your scent</i></Link></section>
 
-    <section className="wrap" id="products"><div className="head"><h2>Our perfumes</h2>
+    <section className="wrap" id="products"><div className="head"><h2>{h.productsTitle}</h2>
       <div className="pills">{TABS.map(([g, l]) => <button key={g} className={tab === g ? 'on' : ''} onClick={() => setTab(g)}>{l}</button>)}</div></div>
       <div className="grid">{ps.filter(p => p.gender === tab).slice(0, 8).map((p, i) => <Card key={p.id} p={p} i={i + 4}/>)}</div>
       <p className="center"><Link className="btn alt" to="/shop">See all {ps.length} perfumes</Link></p>
@@ -49,9 +49,9 @@ export default function Home() {
 
     <Moods products={ps}/>
 
-    <section className="wrap"><Link className="cpromo" to="/custom"><span><b>Make your own perfume</b><em>Pick the bottle, the oil strength and the notes. We blend it for you.</em></span><i>Start mixing</i></Link></section>
+    <section className="wrap"><Link className="cpromo" to="/custom"><span><b>{h.customTitle}</b><em>{h.customText}</em></span><i>Start mixing</i></Link></section>
 
-    <section className="band"><div className="wrap"><div className="head"><h2>Our best picks</h2></div>
+    <section className="band"><div className="wrap"><div className="head"><h2>{h.picksTitle}</h2></div>
       <div className="picks">{picks.map(([p, why]) => <article key={p.id} style={{ '--c': p.color }}>
         <Link to={'/product/' + p.id} className="pimg2"><img src={`/img/card/${p.id}.webp`} alt={`${p.name} impression perfume`} loading="lazy"/></Link>
         <h3>{p.name}</h3><p className="why1">{why}</p><p>{p.story}</p>
@@ -59,23 +59,23 @@ export default function Home() {
 
     <Trust/>
 
-    <section className="wrap"><div className="head"><h2>How your perfume is made</h2></div>
+    <section className="wrap"><div className="head"><h2>{h.makingTitle}</h2></div>
       <ol className="flow four">{MAKING.map(([t, d], i) => <li key={t}><span className="ico"><Icon name={['notes', 'blend', 'fill', 'check'][i]}/></span><h3>{t}</h3><p>{d}</p></li>)}</ol></section>
 
-    <section className="band"><div className="wrap"><div className="head"><h2>Buy in four steps</h2></div>
+    <section className="band"><div className="wrap"><div className="head"><h2>{h.stepsTitle}</h2></div>
       <ol className="flow four">{STEPS.map(([t, d], i) => <li key={t}><span className="ico"><Icon name={['pick', 'order', 'cod', 'check'][i]}/></span><h3>{t}</h3><p>{d}</p></li>)}</ol></div></section>
 
-    <section className="wrap reviews"><div className="head"><h2>Customer reviews</h2></div>
-      <div className="rev2"><div className="norev"><p>Worn a Mobee perfume? Tell us how it lasted and how it smells, and we will share it here.</p>
+    <section className="wrap reviews"><div className="head"><h2>{h.reviewsTitle}</h2></div>
+      <div className="rev2"><div className="norev"><p>{h.reviewsAsk}</p>
           <a className="btn alt" href={waLink('Hi Mobee Scents, here is my review:')} target="_blank" rel="noreferrer">Send your review on WhatsApp</a></div>
         {reviews.length ? <div className="revs">{reviews.slice(0, 4).map((r, i) => <blockquote key={i}>{samples && <span className="sample">Sample, not a real review</span>}{r.rating && <Stars r={r.rating} n={1}/>}<p>{r.text}</p><footer>{r.name}{r.city && ', ' + r.city} · {r.perfume || ps.find(p => p.id === r.product)?.name}</footer></blockquote>)}</div>
           : <div className="revwait"><Stars r={0} n={1}/><h3>No reviews yet</h3><p>Real words from our customers will appear here. Be the first one.</p></div>}</div></section>
 
-    <section className="wrap"><Banner as="h2" name="home" title="Not sure what to pick?" text="Tell us what you like and we will suggest a perfume." href={waLink('Hi Mobee Scents, please help me choose a perfume.')} cta="Chat on WhatsApp"/></section>
+    <section className="wrap"><Banner as="h2" name="home" title={h.bannerTitle} text={h.bannerText} href={waLink('Hi Mobee Scents, please help me choose a perfume.')} cta="Chat on WhatsApp"/></section>
 
-    <section className="wrap"><div className="head"><h2>From the blog</h2><Link className="more" to="/blog">All articles</Link></div><PostCards/></section>
+    <section className="wrap"><div className="head"><h2>{h.blogTitle}</h2><Link className="more" to="/blog">All articles</Link></div><PostCards/></section>
 
-    <section className="wrap faq"><div className="head"><h2>Questions, answered</h2></div>
+    <section className="wrap faq"><div className="head"><h2>{h.faqTitle}</h2></div>
       <div className="fq">{FAQ.map(([q, a], i) => <div key={q} className={open === i ? 'open' : ''}><button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}><span>{q}</span><i aria-hidden="true">+</i></button><div className="ans"><p>{a}</p></div></div>)}</div></section>
   </>)
 }

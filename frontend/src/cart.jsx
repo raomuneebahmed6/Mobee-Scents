@@ -1,3 +1,4 @@
+import { track } from './tags.js'
 import { createContext, useContext, useEffect, useRef, useState } from 'react'
 import { getConfig, imgFor } from './api.js'
 const Ctx = createContext()
@@ -10,7 +11,7 @@ export function CartProvider({ children }) {
   const sale = cfg.sale || { active: false }
   const px = n => sale.active ? Math.round(n * (100 - sale.percent) / 100) : n   // same rounding as order.php
   const put = (key, row) => { setItems(c => c.some(i => i.key === key) ? c.map(i => i.key === key ? { ...i, qty: i.qty + 1 } : i) : [...c, { key, ...row, qty: 1 }]); setOpen(true) }
-  const add = (p, size = 30, list) => put(p.id + '-' + size, { id: p.id, size, name: p.name, label: size <= 10 ? `${size} ml tester` : `${size} ml`, price: px(list), was: sale.active ? list : 0, img: imgFor(p, size) })
+  const add = (p, size = 30, list) => (track('cart', { value: px(list), name: p.name }), put(p.id + '-' + size, { id: p.id, size, name: p.name, label: size <= 10 ? `${size} ml tester` : `${size} ml`, price: px(list), was: sale.active ? list : 0, img: imgFor(p, size) }))
   const addBox = (b, img, picks, names) => put(b.id + ':' + [...picks].sort().join('+'), { id: b.id, size: 0, picks, name: b.name, label: names, price: px(b.price), was: sale.active ? b.price : 0, img })
   // drop packs saved in this browser that are no longer sold
   useEffect(() => { if (cfg.boxes.length) setItems(c => c.filter(i => i.size || (i.picks && cfg.boxes.some(b => b.id === i.id)))) }, [cfg])

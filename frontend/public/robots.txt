@@ -1,5 +1,7 @@
 User-agent: *
 Disallow: /cart
+Disallow: /admin
+Disallow: /track
 Disallow: /api/
 Allow: /
 Disallow: /data/

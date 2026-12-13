@@ -1,25 +1,23 @@
 <?php
-// POST /api/order.php  JSON {name,phone,address,city,pincode,items:[{id,size,qty}]}
-// Prices are always recomputed here (list price, tester prices, boxes, sale) — never trusted from the browser.
-header('Content-Type: application/json; charset=utf-8');
+// POST /api/order.php  JSON {name,phone,address,city,pincode,method,items:[{id,size,qty,picks}]}
+// Prices are always recomputed here (list price, tester prices, packs, sale), never trusted from the browser.
+require __DIR__ . '/lib.php';
 header('Access-Control-Allow-Origin: *');
 header('Access-Control-Allow-Headers: Content-Type');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') exit;
-if ($_SERVER['REQUEST_METHOD'] !== 'POST') { http_response_code(405); echo '{"error":"POST only"}'; exit; }
-function fail($m) { http_response_code(422); echo json_encode(['error' => $m]); exit; }
-$in = json_decode(file_get_contents('php://input'), true) ?: [];
+if ($_SERVER['REQUEST_METHOD'] !== 'POST') fail('POST only', 405);
+$in = body();
 $need = ['name','phone','address','city','pincode'];
-foreach ($need as $k) if (empty(trim($in[$k] ?? ''))) fail("Missing $k");
-if (!preg_match('/^[0-9+\- ]{10,15}$/', $in['phone'])) fail('Invalid phone');
-$d = __DIR__ . '/../data/';
-$catalog = []; foreach (json_decode(file_get_contents($d.'products.json'), true) as $p) $catalog[$p['id']] = $p;
-$boxes = []; foreach (json_decode(file_get_contents($d.'boxes.json'), true) as $b) $boxes[$b['id']] = $b;
-$sale = json_decode(file_get_contents($d.'sale.json'), true) ?: ['active' => false];
-$pct = !empty($sale['active']) ? (float)$sale['percent'] : 0;
+$customer = [];
+foreach ($need as $k) { $customer[$k] = clean($in[$k] ?? '', 200); if ($customer[$k] === '') fail("Missing $k"); }
+if (!preg_match('/^[0-9+\- ]{10,15}$/', $customer['phone'])) fail('Invalid phone');
+$catalog = []; foreach (products() as $p) $catalog[$p['id']] = $p;
+$boxes = []; foreach (boxes() as $b) $boxes[$b['id']] = $b;
+$sale = sale(); $pct = !empty($sale['active']) ? (float)$sale['percent'] : 0;
 $disc = fn($n) => (int)round($n * (100 - $pct) / 100);
 $total = 0; $lines = [];
-foreach (($in['items'] ?? []) as $it) {
-  $id = $it['id'] ?? ''; $q = max(1, min(10, (int)($it['qty'] ?? 1))); $size = (int)($it['size'] ?? 0);
+foreach (array_slice((array)($in['items'] ?? []), 0, 40) as $it) {
+  $id = is_string($it['id'] ?? null) ? $it['id'] : ''; $q = max(1, min(10, (int)($it['qty'] ?? 1))); $size = (int)($it['size'] ?? 0);
   if (isset($boxes[$id])) {
     // a tester pack: the customer must name exactly the right number of different perfumes
     $b = $boxes[$id]; $picks = array_values(array_unique(array_filter((array)($it['picks'] ?? []), fn($x) => is_string($x) && isset($catalog[$x]))));
@@ -33,9 +31,7 @@ foreach (($in['items'] ?? []) as $it) {
   $lines[] = ['id'=>$id,'name'=>$name,'size'=>$size,'qty'=>$q,'listPrice'=>$list,'price'=>$price];
 }
 if (!$lines) fail('Cart empty');
-$order = ['id'=>'MS'.date('ymd').strtoupper(substr(bin2hex(random_bytes(3)),0,5)),'created'=>date('c'),'status'=>'placed','payment'=>'ADVANCE','currency'=>'PKR','customer'=>[],'items'=>$lines,'total'=>$total,'sale'=>$pct];
-foreach ($need as $k) $order['customer'][$k] = strip_tags(trim($in[$k]));
-$file = $d.'orders.json';
-$all = is_file($file) ? (json_decode(file_get_contents($file), true) ?: []) : [];
-$all[] = $order; file_put_contents($file, json_encode($all, JSON_PRETTY_PRINT), LOCK_EX);
-echo json_encode(['ok'=>true,'orderId'=>$order['id'],'total'=>$total]);
+$method = in_array($in['method'] ?? '', ['Easypaisa','JazzCash'], true) ? $in['method'] : 'Advance';
+$order = ['id'=>'MS'.date('ymd').strtoupper(substr(bin2hex(random_bytes(3)),0,5)),'created'=>date('c'),'status'=>'new','payment'=>$method,'currency'=>'PKR','customer'=>$customer,'items'=>$lines,'total'=>$total,'sale'=>$pct];
+change('orders', function (&$all) use ($order) { $all[] = $order; });
+out(['ok'=>true,'orderId'=>$order['id'],'total'=>$total]);

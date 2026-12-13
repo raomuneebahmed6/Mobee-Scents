@@ -1,7 +1,7 @@
+import { S } from './site.js'
 // PHP API first, static JSON as fallback so the demo also works without PHP.
 const B = import.meta.env.BASE_URL
-export const WA = '923006622266', FREE_SHIP = 3500
-export const waLink = t => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`
+export const waLink = t => `https://wa.me/${S.general.whatsapp}?text=${encodeURIComponent(t)}`
 const get = async urls => { for (const u of urls) { try { const r = await fetch(B + u); if (r.ok) return await r.json() } catch {} } return null }
 let pc, cc
 export async function getProducts() { if (pc) return pc; const d = await get(['api/products.php', 'products.json']); return Array.isArray(d) ? (pc = d.map(p => ({ ...p, img: B + p.img, img5: p.img5 && B + p.img5, img10: p.img10 && B + p.img10, img30: p.img30 && B + p.img30 }))) : [] }

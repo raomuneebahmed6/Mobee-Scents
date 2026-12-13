@@ -8,6 +8,7 @@ import { productSEO, productFaq, homeLd, postLd, aboutLd, SITE } from '../src/pr
 import { POSTS } from '../src/posts.js'
 import { ABOUT, MAKING, STEPS } from '../src/content.js'
 import { FAQ } from '../src/seo.js'
+import { S } from '../src/site.js'
 
 const dist = new URL('../dist/', import.meta.url)
 const shell = fs.readFileSync(new URL('index.html', dist), 'utf8')
@@ -49,4 +50,5 @@ for (const c of COLLECTIONS) page('collection/' + c.slug, { title: `${c.h1} | Mo
   ld: { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: c.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) } })
 for (const p of P) { const s = productSEO(p); page('product/' + p.id, { title: s.title, desc: s.desc, ld: s.ld, img: s.img,
   body: `<h1>${esc(p.name)}</h1><img src="/img/${p.id}.webp" alt="${esc(p.name)} impression perfume" width="800" height="1000"/><img src="/img/gallery/box-${p.id}.webp" alt="${esc(p.name)} with its box" width="1000" height="1250"/><img src="/img/cards/${p.id}.webp" alt="${esc(p.name)} fragrance notes" width="1000" height="1250"/><p>${esc(p.story || p.tagline)}</p>${productFaq(p).map(([q, a]) => `<h2>${esc(q)}</h2><p>${esc(a)}</p>`).join('')}` }) }
+fs.writeFileSync(new URL('site-defaults.json', dist), JSON.stringify(S))   // the admin panel edits a copy of this
 console.log('prerendered', P.length + COLLECTIONS.length + POSTS.length + 7, 'pages')

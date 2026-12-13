@@ -3,7 +3,8 @@ import { useEffect, useRef, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { getProducts, inr, waLink, SIZES, listPrice, imgFor } from '../api.js'
 import { Card, Stars, Price } from '../components.jsx'
-import { DISCLAIMER } from '../App.jsx'
+import { S } from '../site.js'
+import { track } from '../tags.js'
 import { useCart } from '../cart.jsx'
 import { useSEO } from '../seo.js'
 import { productSEO, productFaq } from '../productSeo.js'
@@ -21,11 +22,12 @@ export default function Product() {
     const on = () => setBar(!!buy.current && buy.current.getBoundingClientRect().bottom < 0)
     on(); window.addEventListener('scroll', on, { passive: true }); return () => window.removeEventListener('scroll', on)
   }, [p?.id])
+  useEffect(() => { if (p) track('view', { value: p.price, name: p.name }) }, [p?.id])
   const seo = p && productSEO(p)
   useSEO(seo ? seo.title : 'Mobee Scents', seo ? seo.desc : '', seo && seo.ld, p && `/product/${p.id}`, p && `/img/${p.id}.webp`)
   if (!all.length) return <p className="wrap">Loading…</p>; if (!p) return <p className="wrap">Perfume not found. <Link to="/shop">Back to shop</Link></p>
   const notes = [['Top notes', p.top], ['Heart notes', p.heart], ['Base notes', p.base]].filter(([, v]) => v.length)
-  const sections = [...productFaq(p).map(([q, a]) => [q, <p>{a}</p>]), ['Delivery and returns', <p>Dispatched in 24–48 hours. 1–3 business days to Lahore, Karachi, Islamabad and Rawalpindi, 3–5 days elsewhere. Payment is in advance. Unopened bottles can be returned within 7 days.</p>]]
+  const sections = [...productFaq(p).map(([q, a]) => [q, <p>{a}</p>]), ['Delivery and returns', <p>{S.product.delivery}</p>]]
   const shots = [[`/img/gallery/box-${p.id}.webp`, `${p.name} with its box`], [`/img/cards/${p.id}.webp`, `${p.name} fragrance notes`], [`/img/${p.id}.webp`, `${p.name} 50 ml bottle on white`]]
   const views = [...SIZES.map(([sz]) => sz), ...shots.map(([src]) => src)]
   const show = v => typeof v === 'number' ? (setSize(v), setShot(null)) : setShot(v)
@@ -47,10 +49,10 @@ export default function Product() {
         <div className="sizes2">{SIZES.map(([sz]) => <button key={sz} className={sz === size ? 'on' : ''} aria-pressed={sz === size} onClick={() => show(sz)}><b>{sz} ml</b><span>{inr(px(listPrice(p, sz)))}</span></button>)}</div>
         <div className="buy" ref={buy}><button className="btn" onClick={() => add(p, size, list)}>Add to cart<small>Pay in advance</small></button>
           <a className="btn wa-btn" href={waLink(`Hi Mobee Scents, I want to order ${p.name} (${size} ml), ${inr(px(list))}. I will pay in advance.`)} target="_blank" rel="noreferrer">Order on WhatsApp<small>Ask anything first</small></a></div>
-        <ul className="assure"><li>50 ml holds 25 ml perfume oil</li><li>Dispatched in 24–48 hours</li><li>Free shipping above Rs. 3,500</li><li>7 day returns, unopened</li></ul>
+        <ul className="assure">{S.product.assure.map(a => <li key={a}>{a}</li>)}</ul>
         {notes.length > 0 && <div className="smells"><h2>How it smells</h2><NoteRows p={p}/></div>}
         {p.longevity && <div className="perf"><Bar l="Longevity" v={p.longevity}/><Bar l="Projection" v={p.sillage}/></div>}
-        <p className="disc">{DISCLAIMER}</p></div></section>
+        <p className="disc">{S.general.disclaimer}</p></div></section>
     <section className="wrap pfacts"><h2>About {p.name}</h2><div>{sections.map(([t, c]) => <article key={t}><h3>{t}</h3>{c}</article>)}</div></section>
     <Trust/>
     <Reviews p={p}/>

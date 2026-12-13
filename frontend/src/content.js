@@ -13,7 +13,7 @@ export const MAKING = [
 export const STEPS = [
   ['Pick your scent', 'Browse for him, her or unisex. Not sure? Try a 5 ml tester for Rs. 350.'],
   ['Order in a minute', 'Add it to your cart, then give your name, phone and address.'],
-  ['Pay in advance', 'Send your order number on WhatsApp, get the payment details and pay. We pack once it arrives.'],
+  ['Pay in advance', 'Send the money by Easypaisa or JazzCash and WhatsApp us the screenshot with your order number.'],
   ['Get it at your door', 'Lahore, Karachi and Islamabad in 1–3 days, other cities in 3–5.'],
 ]
 // Only real customer reviews go here: { name, city, perfume, text }

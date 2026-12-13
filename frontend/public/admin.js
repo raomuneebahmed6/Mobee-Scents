@@ -1,0 +1,264 @@
+// Mobee admin panel. Plain JavaScript; all text goes in with textContent, never as HTML.
+const app = document.getElementById('app')
+let csrf = '', D = null, defaults = null, filter = { status: 'all', q: '' }
+
+// h('div.a.b', {onclick}, child, 'text')
+function h(sel, attrs, ...kids) {
+  const [tag, ...cls] = sel.split('.'), e = document.createElement(tag || 'div')
+  if (cls.length) e.className = cls.join(' ')
+  if (attrs && (attrs instanceof Node || typeof attrs !== 'object' || Array.isArray(attrs))) { kids.unshift(attrs); attrs = null }
+  for (const [k, v] of Object.entries(attrs || {})) if (k.startsWith('on')) e[k] = v; else if (k in e && k !== 'list') e[k] = v; else e.setAttribute(k, v)
+  e.append(...kids.flat(3).filter(x => x !== null && x !== undefined && x !== false))
+  return e
+}
+const rs = n => 'Rs. ' + Number(n || 0).toLocaleString('en-IN')
+const when = d => new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: '2-digit', minute: '2-digit' })
+const nice = k => k.replace(/([a-z])([A-Z0-9])/g, '$1 $2').replace(/^./, c => c.toUpperCase())
+function toast(msg, bad) { document.querySelector('.toast')?.remove(); const t = h('div.toast' + (bad ? '.err' : ''), { role: 'status' }, msg); document.body.append(t); setTimeout(() => t.remove(), 4500) }
+
+async function api(a, body) {
+  const opt = body === undefined ? {} : { method: 'POST', headers: { 'X-CSRF': csrf, ...(body instanceof FormData ? {} : { 'Content-Type': 'application/json' }) }, body: body instanceof FormData ? body : JSON.stringify(body) }
+  const r = await fetch('/api/admin.php?a=' + a, opt), d = await r.json().catch(() => ({ error: 'The server did not answer properly' }))
+  if (r.status === 401 && a !== 'login') { boot(); throw new Error(d.error) }
+  if (!r.ok) throw new Error(d.error || 'Something went wrong')
+  return d
+}
+// run a save, say what happened
+async function act(a, body, done) { try { const d = await api(a, body); Object.assign(D, d); if (done) toast(done); return d } catch (e) { toast(e.message, true) } }
+
+async function boot() {
+  let me
+  try { me = await (await fetch('/api/admin.php?a=me')).json() } catch { app.replaceChildren(h('p.boot', 'The admin server is not answering. PHP must be running.')); return }
+  if (!me.user) return login(me.ready)
+  csrf = me.csrf
+  try { [D, defaults] = await Promise.all([api('all'), fetch('/site-defaults.json', { cache: 'no-store' }).then(r => r.json())]) } catch (e) { toast(e.message, true); return }
+  draw()
+}
+function login(ready) {
+  const pass = h('input', { type: 'password', required: true, autocomplete: 'current-password', placeholder: 'Password' }), err = h('small.bad')
+  app.replaceChildren(h('div.login', h('form', { onsubmit: async e => { e.preventDefault(); err.textContent = ''; try { const d = await api('login', { password: pass.value }); csrf = d.csrf; boot() } catch (x) { err.textContent = x.message } } },
+    h('div.row', h('span.mark', 'M'), h('h1', 'Mobee Admin')),
+    ready ? [pass, h('button.primary', 'Sign in'), err, h('small', 'Forgot it? In the Hostinger file manager delete data/admin.json and the password in data/admin-key.txt works again.')]
+      : h('p', 'The password is not set yet. In the Hostinger file manager, open public_html/data, create a file named admin-key.txt, write your own password in it (8 characters or more) and save. Then reload this page.'))))
+  pass.focus?.()
+}
+
+const PAGES = [['dashboard', 'Dashboard'], ['orders', 'Orders'], ['reviews', 'Reviews'], ['products', 'Products and sale'], ['content', 'Website content'], ['pictures', 'Pictures'], ['connect', 'Connect and tracking'], ['security', 'Security']]
+window.addEventListener('hashchange', () => D && draw())
+function draw() {
+  const [page = 'dashboard', sub] = location.hash.slice(1).split('/')
+  const count = { orders: D.orders.filter(o => o.status === 'new').length, reviews: D.reviews.filter(r => r.status === 'pending').length }
+  const main = h('main')
+  // pages pass lists and empty slots; flatten them before they reach the page
+  main.append = (...k) => Element.prototype.append.apply(main, k.flat(3).filter(x => x !== null && x !== undefined && x !== false))
+  app.replaceChildren(
+    h('nav.side', { 'aria-label': 'Admin' }, h('div.brand', h('span.mark', 'M'), 'Mobee Admin'),
+      PAGES.map(([k, l]) => h('a.nav' + (k === page ? '.on' : ''), { href: '#' + k }, l, count[k] ? h('b', String(count[k])) : null)),
+      h('div.foot', h('a.btn', { href: '/', target: '_blank', rel: 'noreferrer' }, 'View website'), h('button', { onclick: async () => { await api('logout', {}); D = null; boot() } }, 'Sign out'))),
+    main)
+  ;({ dashboard, orders, reviews, products, content, pictures, connect, security }[page] || dashboard)(main, sub)
+}
+const title = (t, p, ...right) => h('div.title', h('div', h('h1', t), p ? h('p', p) : null), h('div.row', right))
+const tag = s => h('span.tag.' + s, s === 'new' ? 'new, unpaid' : s)
+
+function dashboard(m) {
+  const days = [...Array(14)].map((_, i) => new Date(Date.now() - (13 - i) * 864e5)).map(d => d.toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' }))
+  const st = days.map(d => D.stats[d] || {}), sum = k => st.reduce((a, d) => a + (d[k] || 0), 0)
+  const paid = D.orders.filter(o => o.paidAt && o.status !== 'cancelled'), recent = paid.filter(o => Date.now() - new Date(o.paidAt) < 30 * 864e5)
+  const top = key => { const all = {}; st.forEach(d => Object.entries(d[key] || {}).forEach(([k, v]) => all[k] = (all[k] || 0) + v)); return Object.entries(all).sort((a, b) => b[1] - a[1]).slice(0, 8) }
+  const max = Math.max(1, ...st.map(d => d.visitors || 0))
+  const stat = (l, v, n) => h('div.stat', h('small', l), h('b', String(v)), h('small', n))
+  const list = (t, rows, empty) => h('div.panel', h('h2', t), rows.length ? rows.map(([a, b]) => h('div.tr', h('span', a), h('span', String(b)))) : h('p.note', empty))
+  m.append(title('Dashboard', 'Sales and visitors'),
+    h('div.stats',
+      stat('Money received, 30 days', rs(recent.reduce((a, o) => a + o.total, 0)), recent.length + ' paid orders'),
+      stat('Waiting for payment', D.orders.filter(o => o.status === 'new').length, 'orders not marked paid'),
+      stat('To send out', D.orders.filter(o => o.status === 'paid' || o.status === 'packed').length, 'paid, not shipped yet'),
+      stat('Visitors, 14 days', sum('visitors'), sum('views') + ' page views')),
+    h('div.panel', h('h2', 'Visitors per day'), h('div.chart', st.map((d, i) => h('i', { style: `height:${((d.visitors || 0) / max) * 100}%`, title: `${days[i]}: ${d.visitors || 0}` }))), h('div.axis', h('span', days[0]), h('span', 'today'))),
+    h('div.cols',
+      list('From visit to order, 14 days', [['Visitors', sum('visitors')], ['Added to cart', sum('cart')], ['Opened checkout', sum('checkout')], ['Placed an order', sum('order')]], ''),
+      list('Where visitors come from', top('refs'), 'No outside links yet.'),
+      list('Most viewed pages', top('pages'), 'Nothing counted yet.'),
+      list('Latest orders', D.orders.slice(0, 6).map(o => [o.customer.name + ', ' + o.customer.city, rs(o.total)]), 'No orders yet.')))
+}
+
+function orders(m, id) {
+  const o = id && D.orders.find(x => x.id === id)
+  if (o) return order(m, o)
+  const body = h('tbody')
+  const fill = () => {
+    const q = filter.q.toLowerCase()
+    const list = D.orders.filter(o => (filter.status === 'all' || o.status === filter.status) && (!q || [o.id, o.customer.name, o.customer.phone, o.customer.city].join(' ').toLowerCase().includes(q)))
+    body.replaceChildren(...list.map(o => h('tr', { onclick: () => location.hash = 'orders/' + o.id }, h('td', h('a', { href: '#orders/' + o.id }, o.id), h('br'), h('small', when(o.created))), h('td', o.customer.name, h('br'), h('small', o.customer.phone)), h('td', o.customer.city), h('td', o.payment), h('td', rs(o.total)), h('td', tag(o.status)))))
+    if (!list.length) body.append(h('tr', h('td', { colSpan: 6 }, D.orders.length ? 'No order matches.' : 'No orders yet. They appear here as soon as a customer checks out.')))
+  }
+  const sel = h('select', { style: 'width:auto', onchange: e => { filter.status = e.target.value; fill() } }, ['all', 'new', 'paid', 'packed', 'shipped', 'delivered', 'cancelled'].map(s => h('option', { value: s }, s === 'all' ? 'All orders' : nice(s))))
+  sel.value = filter.status
+  m.append(title('Orders', D.orders.length + ' in total', h('input', { style: 'width:220px', placeholder: 'Search name, phone, number', value: filter.q, oninput: e => { filter.q = e.target.value; fill() } }), sel, h('button', { onclick: csv }, 'Download CSV')),
+    h('div.panel.scroll', h('table', h('thead', h('tr', ['Order', 'Customer', 'City', 'Payment', 'Total', 'Status'].map(t => h('th', t)))), body)))
+  fill()
+}
+function csv() {
+  // a leading quote stops a spreadsheet from running a customer's text as a formula
+  const cell = v => { let s = String(v ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"' }
+  const rows = [['Order', 'Date', 'Status', 'Name', 'Phone', 'Address', 'City', 'Items', 'Total', 'Payment', 'Courier', 'Tracking'],
+    ...D.orders.map(o => [o.id, o.created, o.status, o.customer.name, o.customer.phone, o.customer.address, o.customer.city, o.items.map(i => `${i.qty}x ${i.name} ${i.size || ''}`).join('; '), o.total, o.payment, o.courier, o.tracking])]
+  const a = h('a', { href: URL.createObjectURL(new Blob(['﻿' + rows.map(r => r.map(cell).join(',')).join('\r\n')], { type: 'text/csv' })), download: 'mobee-orders.csv' })
+  a.click(); URL.revokeObjectURL(a.href)
+}
+function order(m, o) {
+  const c = o.customer, field = (l, el, wide) => h('label.field' + (wide ? '.wide' : ''), h('span', l), el)
+  const status = h('select', ['new', 'paid', 'packed', 'shipped', 'delivered', 'cancelled'].map(s => h('option', { value: s }, s === 'new' ? 'New, waiting for payment' : nice(s))))
+  status.value = o.status
+  const courier = h('input', { value: o.courier || '', placeholder: 'TCS, Leopards, M&P...' }), tracking = h('input', { value: o.tracking || '' }), payref = h('input', { value: o.payref || '', placeholder: 'Easypaisa / JazzCash transaction id' }), note = h('textarea', { value: o.note || '' })
+  const phone = c.phone.replace(/\D/g, '').replace(/^0/, '92')
+  const msg = () => `Assalam o alaikum ${c.name}, your Mobee Scents order ${o.id} (${rs(o.total)}) is ${({ new: 'waiting for payment', paid: 'confirmed, payment received', packed: 'packed', shipped: 'on the way', delivered: 'delivered', cancelled: 'cancelled' })[status.value]}.${tracking.value ? ` Courier: ${courier.value}, tracking: ${tracking.value}.` : ''} Track it: https://mobeescents.com/track?order=${o.id}`
+  const save = async () => { const d = await act('order', { id: o.id, status: status.value, courier: courier.value, tracking: tracking.value, payref: payref.value, note: note.value }, 'Saved'); if (d) { if (d.metaSent) toast('Saved, and the sale was sent to Meta'); draw() } }
+  m.append(title(o.id, when(o.created), h('a.btn', { href: '#orders' }, 'Back'), h('button', { onclick: () => window.open(`https://wa.me/${phone}?text=${encodeURIComponent(msg())}`, '_blank', 'noopener') }, 'WhatsApp customer'), h('button.primary', { onclick: save }, 'Save')),
+    h('div.cols',
+      h('div.panel', h('h2', 'Customer'), [['Name', c.name], ['Phone', c.phone], ['Address', c.address], ['City', c.city], ['Postal code', c.pincode], ['Pays by', o.payment]].map(([a, b]) => h('div.tr', h('small', a), h('div', b || '-')))),
+      h('div.panel', h('h2', 'Items'), o.items.map(i => h('div.tr', h('div', `${i.qty} × ${i.name}${i.size ? ', ' + i.size + ' ml' : ''}`), h('b', rs(i.price * i.qty)))), h('div.tr', h('b', 'Total'), h('b', rs(o.total))))),
+    h('div.panel', { style: 'margin-top:16px' }, h('h2', 'Status and tracking'), h('p.note', 'The customer sees the status and tracking number on the Track order page.'),
+      h('div.form', field('Status', status), field('Payment transaction id', payref), field('Courier', courier), field('Tracking number', tracking), field('Your note (only you see it)', note, true))),
+    h('button.danger', { onclick: async () => { if (confirm('Delete order ' + o.id + ' for good?')) { if (await act('order', { id: o.id, delete: true }, 'Order deleted')) location.hash = 'orders' } } }, 'Delete this order'))
+}
+
+function reviews(m) {
+  const field = (l, el, wide) => h('label.field' + (wide ? '.wide' : ''), h('span', l), el)
+  const prod = h('select', h('option', { value: '' }, 'Choose perfume'), D.products.map(p => h('option', { value: p.id }, p.name)))
+  const name = h('input'), city = h('input'), rating = h('select', [5, 4, 3, 2, 1].map(n => h('option', { value: n }, n + ' stars'))), text = h('textarea')
+  const send = async body => { if (await act('review', body, 'Done')) draw() }
+  m.append(title('Reviews', 'Only approved reviews show on the website'),
+    h('div.panel', h('h2', 'Add a review a customer sent you'), h('p.note', 'Use the words of a real customer, for example from a WhatsApp message. Made-up reviews mislead buyers and can get ad accounts banned.'),
+      h('div.form', field('Customer name', name), field('City', city), field('Perfume', prod), field('Stars', rating), field('Their words', text, true)),
+      h('p', h('button.primary', { onclick: () => send({ do: 'add', name: name.value, city: city.value, product: prod.value, rating: rating.value, text: text.value }) }, 'Publish review'))),
+    D.reviews.length ? D.reviews.map(r => h('div.panel', h('div.row', h('b', r.name), h('small', [r.city, '★'.repeat(r.rating), r.product, when(r.created)].filter(Boolean).join('  |  ')), tag(r.status === 'approved' ? 'approved' : 'pending')),
+      h('p', r.text), h('div.row', r.status === 'approved' ? h('button', { onclick: () => send({ do: 'hide', key: r.key }) }, 'Hide') : h('button.primary', { onclick: () => send({ do: 'approve', key: r.key }) }, 'Approve'),
+        h('button.danger', { onclick: () => confirm('Delete this review?') && send({ do: 'delete', key: r.key }) }, 'Delete')))) : h('p.note', 'No reviews yet.'))
+}
+
+function products(m, id) {
+  const field = (l, el, wide) => h('label.field' + (wide ? '.wide' : ''), h('span', l), el)
+  const p = id && D.products.find(x => x.id === id)
+  if (p) {
+    const inp = (k, type) => h('input', { value: p[k] ?? '', type: type || 'text' }), area = k => h('textarea', { value: p[k] ?? '' })
+    const f = { name: inp('name'), tagline: inp('tagline'), price: inp('price', 'number'), price30: inp('price30', 'number'), t10: inp('t10', 'number'), t5: inp('t5', 'number'), badge: inp('badge'), family: inp('family'), gender: h('select', ['Men', 'Women', 'Unisex'].map(g => h('option', g))), story: area('story'), wear: area('wear'),
+      top: h('input', { value: (p.top || []).join(', ') }), heart: h('input', { value: (p.heart || []).join(', ') }), base: h('input', { value: (p.base || []).join(', ') }), hidden: h('input', { type: 'checkbox', checked: !!p.hidden }) }
+    f.gender.value = p.gender
+    const save = async () => { const fields = Object.fromEntries(Object.entries(f).map(([k, e]) => [k, k === 'hidden' ? e.checked : ['top', 'heart', 'base'].includes(k) ? e.value.split(',').map(s => s.trim()).filter(Boolean) : e.value])); if (await act('catalog', { product: p.id, fields }, 'Saved. The website shows it now.')) draw() }
+    m.append(title(p.name, 'Product', h('a.btn', { href: '#products' }, 'Back'), h('a.btn', { href: '/product/' + p.id, target: '_blank' }, 'View'), h('button.primary', { onclick: save }, 'Save')),
+      h('div.panel', h('div.form', field('Name', f.name), field('Short line', f.tagline), field('50 ml price (Rs.)', f.price), field('30 ml price (Rs.)', f.price30), field('10 ml tester (Rs.)', f.t10), field('5 ml tester (Rs.)', f.t5), field('Badge', f.badge), field('Family (Fresh, Woody, Oriental, Musk)', f.family), field('For', f.gender),
+        h('label.row', f.hidden, 'Hide from the shop'), field('Description', f.story, true), field('When to wear it', f.wear, true), field('Top notes (commas)', f.top, true), field('Heart notes', f.heart, true), field('Base notes', f.base, true))),
+      h('p.note', 'Photos are changed on the Pictures page: search for ' + p.id + '.'),
+      h('button.danger', { onclick: async () => { if (confirm('Go back to the original details of this perfume?') && await act('catalog', { product: p.id, reset: true }, 'Restored')) draw() } }, 'Restore original'))
+    return
+  }
+  const active = h('input', { type: 'checkbox', checked: !!D.sale.active }), pct = h('input', { type: 'number', value: D.sale.percent, min: 0, max: 90 }), label = h('input', { value: D.sale.label || '' })
+  m.append(title('Products and sale', D.products.length + ' perfumes'),
+    h('div.panel', h('h2', 'Sale on the whole shop'), h('div.form', h('label.row', active, 'Sale is on'), field('Percent off', pct), field('Sale name', label, true)), h('p', h('button.primary', { onclick: () => act('catalog', { sale: { active: active.checked, percent: pct.value, label: label.value } }, 'Sale saved') }, 'Save sale'))),
+    h('div.panel', h('h2', 'Tester packs'), D.boxes.map(b => { const price = h('input', { type: 'number', value: b.price, style: 'width:120px' }); return h('div.tr', h('span', b.name), h('span.row', price, h('button', { onclick: () => act('catalog', { box: b.id, price: price.value }, 'Saved') }, 'Save'))) })),
+    h('div.panel.scroll', h('table', h('thead', h('tr', ['Perfume', 'For', '50 ml', '30 ml', 'Testers', ''].map(t => h('th', t)))), h('tbody', D.products.map(p => h('tr', { onclick: () => location.hash = 'products/' + p.id }, h('td', h('a', { href: '#products/' + p.id }, p.name)), h('td', p.gender), h('td', rs(p.price)), h('td', rs(p.price30)), h('td', `${rs(p.t5)} / ${rs(p.t10)}`), h('td', p.hidden ? tag('cancelled') : '')))))))
+}
+
+// ---- website content: every section of defaults, with the saved changes on top ----
+const SECTIONS = { general: 'Phone, address, footer', payment: 'Payment numbers', ticker: 'Top moving bar', slides: 'Home slider', home: 'Home page', about: 'About page and story', trust: 'Trust block (25 + 25 ml)', making: 'How it is made', steps: 'Buying steps', faq: 'Questions and answers', shop: 'Shop page', reserve: 'Reserve page', testers: 'Testers page', custom: 'Customize page', contact: 'Contact page', product: 'Product page', collections: 'Collection pages', blog: 'Blog articles' }
+const TUPLES = { picks: ['Perfume id', 'Line under it'], perfumes: ['Perfume id', 'Line under it'], steps: ['Title', 'Text'], making: ['Title', 'Text'], faq: ['Question', 'Answer'], points: ['Title', 'Text'], parts: ['Title', 'Text'], body: ['Heading', 'Text'] }
+const LOCKED = ['collections', 'about.seo', 'contact.seo']
+const merged = (base, over) => {
+  if (over === undefined) return structuredClone(base)
+  if (Array.isArray(over)) return over.map((v, i) => Array.isArray(base) && base[i] !== undefined ? merged(base[i], v) : structuredClone(v))
+  if (over && typeof over === 'object') { const o = structuredClone(base || {}); for (const k in over) o[k] = merged(base?.[k], over[k]); return o }
+  return over
+}
+const blank = v => Array.isArray(v) ? v.map(blank) : v && typeof v === 'object' ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, blank(x)])) : typeof v === 'number' ? 0 : ''
+// an editor for any value; `set` writes the new value back into its parent
+function editor(value, set, name, path) {
+  const label = /^\d+$/.test(name) ? '' : nice(name)
+  if (value === null || typeof value !== 'object') {
+    const long = typeof value === 'string' && (value.length > 60 || value.includes('\n'))
+    const e = h(long ? 'textarea' : 'input', { value: value ?? '', type: typeof value === 'number' ? 'number' : 'text', oninput: ev => set(typeof value === 'number' ? Number(ev.target.value) : ev.target.value) })
+    if (!long && typeof value !== 'string' && typeof value !== 'number') e.value = String(value)
+    return h('label.field' + (long ? '.wide' : ''), h('span', label || 'Text'), e)
+  }
+  if (Array.isArray(value)) {
+    const box = h('div.group', label ? h('h3', label) : null), tuple = TUPLES[name]
+    // short fixed pairs, such as a question and its answer
+    if (value.every(x => typeof x === 'string') && /^\d+$/.test(name)) {
+      const names = TUPLES[path.split('.').slice(-2)[0]] || []
+      return h('div.form', value.map((x, i) => editor(x, v => value[i] = v, names[i] || String(i), path + '.' + i)).map((el, i) => { const s = el.querySelector('span'); if (names[i]) s.textContent = names[i]; return el }))
+    }
+    const list = h('div')
+    const fill = () => list.replaceChildren(...value.map((x, i) => h('div.item', h('div.row', h('small', (label || 'Item') + ' ' + (i + 1)), LOCKED.includes(path) ? null : h('span.row',
+      h('button', { type: 'button', title: 'Move up', disabled: !i, onclick: () => { value.splice(i - 1, 0, value.splice(i, 1)[0]); fill() } }, '↑'),
+      h('button.danger', { type: 'button', onclick: () => { value.splice(i, 1); fill() } }, 'Remove'))), editor(x, v => value[i] = v, String(i), path + '.' + i))))
+    fill()
+    box.append(list, LOCKED.includes(path) || !value.length ? '' : h('button', { type: 'button', onclick: () => { value.push(blank(value[value.length - 1])); fill() } }, 'Add ' + (tuple ? tuple[0].toLowerCase() : 'another')))
+    return box
+  }
+  const form = h('div.form', Object.keys(value).map(k => editor(value[k], v => value[k] = v, k, path ? path + '.' + k : k)))
+  return label ? h('div.group', h('h3', label), form) : form
+}
+function content(m, section) {
+  if (!SECTIONS[section]) {
+    m.append(title('Website content', 'Pick a part of the website. Changes show as soon as you save.'),
+      h('div.stats', Object.entries(SECTIONS).map(([k, l]) => h('a.stat', { href: '#content/' + k, style: 'text-decoration:none;color:inherit' }, h('small', D.content[k] ? 'Changed by you' : 'Original'), h('div', h('b', { style: 'font-size:15px' }, l))))))
+    return
+  }
+  const value = merged(defaults[section], D.content[section]), holder = { v: value }
+  const save = async () => { if (await act('content', { section, value: holder.v }, 'Saved. Reload the website to see it.')) draw() }
+  const reset = async () => { if (confirm('Throw away your changes in this section and use the original words?') && await act('content', { section, reset: true }, 'Original restored')) draw() }
+  const wrap = Array.isArray(value) ? editor(value, v => holder.v = v, section, section) : editor(value, v => holder.v = v, '0', section)
+  m.append(title(SECTIONS[section], section === 'blog' ? 'A new article needs its own slug (the end of its web address), for example oud-guide.' : null, h('a.btn', { href: '#content' }, 'Back'), h('button', { onclick: reset }, 'Restore original'), h('button.primary', { onclick: save }, 'Save')),
+    h('div.panel', wrap))
+}
+
+async function pictures(m) {
+  const grid = h('div.pics'), search = h('input', { style: 'width:240px', placeholder: 'Search: banners, slides, creed...' }), pick = h('select', { style: 'width:auto' })
+  m.append(title('Pictures', 'Replace any picture on the website. The new one is cropped to the same shape.', search, pick),
+    h('p.note', 'A banner has two files: name.webp for computers and name-m.webp for phones. Change both. Visitors who saw the old picture may need a refresh.'), grid)
+  let list
+  try { list = (await api('pictures')).pictures } catch (e) { toast(e.message, true); return }
+  const folder = p => p.split('/').length > 2 ? p.split('/')[1] : 'bottles'
+  pick.append(h('option', { value: '' }, 'All folders'), ...[...new Set(list.map(x => folder(x.path)))].sort().map(f => h('option', f)))
+  pick.value = 'banners'
+  const send = async body => { try { list = (await api('picture', body)).pictures; fill(); toast('Picture updated') } catch (e) { toast(e.message, true) } }
+  const fill = () => {
+    const q = search.value.toLowerCase()
+    grid.replaceChildren(...list.filter(x => (!pick.value || folder(x.path) === pick.value) && x.path.toLowerCase().includes(q)).slice(0, 120).map(x => {
+      const file = h('input', { type: 'file', accept: 'image/png,image/jpeg,image/webp', onchange: e => { const f = new FormData(); f.append('path', x.path); f.append('file', e.target.files[0]); send(f) } })
+      return h('div.pic' + (x.changed ? '.changed' : ''), h('img', { loading: 'lazy', alt: x.path, src: (x.changed ? '/uploads/override/' + x.path + '?t=' + x.changed : '/' + x.path) }), h('small', x.path.slice(4)),
+        h('div.row', h('label.btn', 'Replace', file), x.changed ? h('button', { onclick: () => send({ path: x.path, restore: true }) }, 'Original') : null))
+    }))
+  }
+  search.oninput = pick.onchange = fill
+  fill()
+}
+
+function connect(m) {
+  const F = [
+    ['Meta (Facebook and Instagram)', 'Events Manager, then your dataset: copy the Pixel ID. Under Settings you can create a Conversions API access token, so a sale is reported when you mark an order paid.', [['metaPixel', 'Pixel ID'], ['metaCapiToken', D.hasCapiToken ? 'Conversions API token (saved, write only to change it)' : 'Conversions API token'], ['metaTestCode', 'Test event code (only while testing)']]],
+    ['Google', 'Analytics: Admin, Data streams, Measurement ID. Google Ads: the conversion ID and label of your order conversion.', [['ga4', 'Analytics ID (G-...)'], ['gtm', 'Tag Manager ID (GTM-...)'], ['googleAds', 'Google Ads ID (AW-...)'], ['googleAdsLabel', 'Ads conversion label']]],
+    ['TikTok and Microsoft Clarity', 'Clarity is free and records how visitors move around the site.', [['tiktok', 'TikTok pixel ID'], ['clarity', 'Clarity project ID']]],
+  ]
+  const inputs = {}, verify = h('input', { placeholder: 'google1234abcd5678ef90.html' })
+  const save = async body => { if (await act('settings', body, 'Saved')) { if (body.metaCapiToken) D.hasCapiToken = true; draw() } }
+  m.append(title('Connect and tracking', 'Paste the IDs from your own accounts. The website starts sending visits, cart adds and orders to them.', h('button.primary', { onclick: () => {
+      const body = Object.fromEntries(Object.entries(inputs).map(([k, e]) => [k, e.value.trim()]))
+      if (!body.metaCapiToken) delete body.metaCapiToken
+      save({ ...body, verifyFile: verify.value.trim() })
+    } }, 'Save')),
+    F.map(([t, help, list]) => h('div.panel', h('h2', t), h('p.note', help), h('div.form', list.map(([k, l]) => { inputs[k] = h('input', { value: D.settings[k] || '', type: k === 'metaCapiToken' ? 'password' : 'text', autocomplete: 'off' }); return h('label.field', h('span', l), inputs[k]) })))),
+    D.hasCapiToken ? h('p', h('button.danger', { onclick: () => confirm('Remove the saved Meta token?') && save({ metaCapiToken: '' }).then(() => { D.hasCapiToken = false; draw() }) }, 'Remove Meta token')) : null,
+    h('div.panel', h('h2', 'Verify your domain (Google Search Console or Meta)'), h('p.note', 'Choose the "HTML file" method there, then write the file name it shows. The file is created for you; then press Verify on their page.'), verify))
+}
+
+function security(m) {
+  const a = h('input', { type: 'password', autocomplete: 'new-password' }), b = h('input', { type: 'password', autocomplete: 'new-password' })
+  m.append(title('Security'),
+    h('div.panel', h('h2', 'Change password'), h('div.form', h('label.field', h('span', 'New password (10 characters or more)'), a), h('label.field', h('span', 'Write it again'), b)),
+      h('p', h('button.primary', { onclick: async () => { if (a.value !== b.value) return toast('The two do not match', true); try { await api('password', { password: a.value }); a.value = b.value = ''; toast('Password changed') } catch (e) { toast(e.message, true) } } }, 'Change password'))),
+    h('p.note', 'Five wrong tries lock sign-in for 15 minutes. Sign out on shared computers.'))
+}
+
+boot()
