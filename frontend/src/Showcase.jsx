@@ -6,11 +6,12 @@ import { useCart } from './cart.jsx'
 // Home page turntable: the bottles stand on an oval tray and take turns at the front.
 export const SHOWCASE = ['creed-aventus', 'gucci-rush', 'dior-sauvage', 'tuscan-leather', 'miss-dior', 'janan-sports', 'janan-gold']
 
-export default function Showcase({ products }) {
+export default function Showcase({ products, onColor }) {
   const list = SHOWCASE.map(id => products.find(p => p.id === id)).filter(Boolean)
   const [at, setAt] = useState(0), [paused, setPaused] = useState(false), touch = useRef(null)
   const { add, px } = useCart()
   const n = list.length, cur = n ? list[((at % n) + n) % n] : null
+  useEffect(() => { cur && onColor?.(cur.color) }, [cur?.color])
   useEffect(() => {
     if (!n || paused || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
     const t = setInterval(() => setAt(a => a + 1), 3500)

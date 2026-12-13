@@ -19,7 +19,7 @@ const TABS = [['Men', 'For him'], ['Women', 'For her'], ['Unisex', 'Unisex']]
 
 export default function Home() {
   const [ps, setPs] = useState([]); useEffect(() => { getProducts().then(setPs) }, [])
-  const [tab, setTab] = useState('Men'), [open, setOpen] = useState(0), { add, px } = useCart()
+  const [hc, setHc] = useState('#f5bcc4'), [tab, setTab] = useState('Men'), [open, setOpen] = useState(0), { add, px } = useCart()
   useReveal(ps.length)
   useSEO('Mobee Scents: Impression Perfumes in Pakistan from Rs. 350',
     'Long-lasting impression perfumes for men and women, made in Lahore. 5 ml to 50 ml, cash on delivery all over Pakistan.', homeLd(FAQ))
@@ -27,14 +27,16 @@ export default function Home() {
   const picks = PICKS.map(([id, why]) => [ps.find(p => p.id === id), why]).filter(([p]) => p)
   return (<>
     <HeroSlider/>
-    <section className="hero">
+    <section className="hero" style={{ '--hc': hc }}>
       <h1>Wear it like <em>your own</em></h1>
       <p className="lead">Impression perfumes from Lahore, inspired by the scents you already love.</p>
-    <Showcase products={ps}/></section>
+    <Showcase products={ps} onColor={setHc}/></section>
 
     <section className="wrap about">
       <div><h2>{ABOUT.title}</h2>{ABOUT.text.map(t => <p key={t}>{t}</p>)}<Link className="more" to="/shop">See what we make</Link></div>
-      <div className="aimg">{['janan-sports', 'janan-gold'].map(id => <img key={id} src={`/img/${id}.webp`} alt="Mobee Scents perfume bottle" width="800" height="1000" loading="lazy"/>)}</div></section>
+      <img className="aimg" src="/img/banners/about.webp" alt="Janan Sports and Janan Gold perfumes by Mobee Scents" width="1100" height="1000" loading="lazy"/></section>
+
+    <section className="wrap fpromo"><Link className="cpromo" to="/finder"><span><b>Not sure which one is you?</b><em>Answer four questions and get your three perfumes.</em></span><i>Find your scent</i></Link></section>
 
     <section className="wrap" id="products"><div className="head"><h2>Our perfumes</h2>
       <div className="pills">{TABS.map(([g, l]) => <button key={g} className={tab === g ? 'on' : ''} onClick={() => setTab(g)}>{l}</button>)}</div></div>
@@ -68,7 +70,8 @@ export default function Home() {
 
     <section className="wrap"><div className="head"><h2>From the blog</h2><Link className="more" to="/blog">All articles</Link></div><PostCards/></section>
 
-    <section className="wrap faq"><div className="head"><h2>Questions, answered</h2></div>
-      <div className="fq">{FAQ.map(([q, a], i) => <div key={q} className={open === i ? 'open' : ''}><button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}><span>{q}</span><i>+</i></button><div className="ans"><p>{a}</p></div></div>)}</div></section>
+    <section className="wrap faq"><div className="faqside"><h2>Questions, answered</h2><p>Delivery, payment, testers and how long it lasts. If yours is not here, ask us directly.</p>
+        <a className="btn wa-btn" href={waLink('Hi Mobee Scents, I have a question:')} target="_blank" rel="noreferrer">Ask on WhatsApp</a></div>
+      <div className="fq">{FAQ.map(([q, a], i) => <div key={q} className={open === i ? 'open' : ''}><button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}><span>{q}</span><i aria-hidden="true">+</i></button><div className="ans"><p>{a}</p></div></div>)}</div></section>
   </>)
 }

@@ -451,3 +451,61 @@ footer{background:#000;color:#fff;display:grid;grid-template-columns:2fr 1fr 1.3
 @media(max-width:900px){.cgrid{grid-template-columns:1fr}.csum{position:static}}
 /* cards carry their own scene */
 .ph img{mix-blend-mode:normal}
+/* the hero takes the colour of the perfume at the front, and slides from one colour to the next */
+@property --hc{syntax:'<color>';inherits:true;initial-value:#a9484a}
+.hero{position:relative;isolation:isolate;color:#fff;border:0;transition:--hc 1s;background:radial-gradient(60% 48% at 50% 52%,color-mix(in srgb,var(--hc) 55%,#fff) 0,transparent 100%),linear-gradient(135deg,color-mix(in srgb,var(--hc) 82%,#2b0f3a),color-mix(in srgb,var(--hc) 62%,#120d1c) 55%,color-mix(in srgb,var(--hc) 80%,#0d2230));padding-top:26px}
+.hero:before,.hero:after{content:'';position:absolute;z-index:-1;width:46vw;aspect-ratio:1;border-radius:50%;filter:blur(70px);opacity:.55;pointer-events:none;animation:drift 14s ease-in-out infinite alternate}
+.hero:before{left:-14vw;top:-12vw;background:color-mix(in srgb,var(--hc),#ffb347 45%)}
+.hero:after{right:-14vw;bottom:-10vw;background:color-mix(in srgb,var(--hc),#7b5cff 45%);animation-delay:-7s}
+@keyframes drift{to{transform:translate(8vw,5vw) scale(1.15)}}
+.hero h1,.hero .nowt h2,.hero .nowt h2 a,.hero .nowt b{color:#fff;text-shadow:0 2px 14px #0007}.hero .lead,.hero .nowt p,.hero .nowt small{color:#fffd;text-shadow:0 1px 10px #0008}
+.hero .show:before{display:none}
+.hero .tray{border-color:#fff9;background:radial-gradient(ellipse at 50% 55%,#fffd 0,#fff5 45%,#ffffff14 75%);box-shadow:0 9px 0 #ffffff2b,0 34px 44px -12px #0009}
+.hero .bt img{filter:drop-shadow(0 16px 18px #0007)}
+.hero .arw{background:#ffffff1f;border-color:#fff8;color:#fff}.hero .arw:hover{background:#fff;color:#000}
+.hero .nowb .btn{background:#fff;border-color:#fff;color:#000}.hero .nowb .btn.alt{background:transparent;color:#fff}
+/* scent finder */
+.fpromo{padding-bottom:0}.fpromo .cpromo{background:linear-gradient(110deg,#3b1650,#8a2f55 55%,#d9783d)}.fpromo .cpromo em{color:#fffc}
+.finder{min-height:70vh;background:linear-gradient(160deg,#fde7ea,#f1e6fb 45%,#e3f2f8)}.finder .wrap{padding-top:44px;text-align:center}
+.finder h1{font:500 clamp(36px,5vw,60px)/1.1 var(--display);margin:0}.fbar{display:flex;gap:8px;max-width:320px;margin:18px auto 34px}.fbar i{flex:1;height:5px;border-radius:5px;background:#0002;transition:background .4s}.fbar i.on{background:#000}
+.fq1{animation:in .4s}.fq1 h2{font-size:clamp(24px,3vw,34px);margin:0 0 24px}
+.fopts{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}.fopts button{flex:0 1 210px;display:flex;flex-direction:column;align-items:center;gap:14px;background:#fff;border:2px solid transparent;border-radius:24px;padding:24px 16px;font:600 17px var(--text);cursor:pointer;box-shadow:0 18px 34px -24px #0007;transition:transform .25s,border-color .25s}
+.fopts button:hover,.fopts button.on{transform:translateY(-6px);border-color:#000}.fopts span{display:flex;justify-content:center}.fopts img{width:76px;height:76px;border-radius:50%;object-fit:cover;border:3px solid #fff;box-shadow:0 8px 16px -8px #0006}.fopts img+img{margin-left:-22px}
+.fback{margin-top:26px;background:none;border:0;font:400 16px var(--text);cursor:pointer;text-decoration:underline}
+.fres{display:grid;grid-template-columns:repeat(3,minmax(0,300px));justify-content:center;gap:22px}.fwhy{font-size:14px;color:#444;margin:8px 0 0}
+.fact{display:flex;flex-wrap:wrap;justify-content:center;gap:12px;margin:30px 0 16px}
+@media(max-width:700px){.fres{grid-template-columns:minmax(0,320px)}.fopts button{flex-basis:calc(50% - 8px);padding:18px 8px;font-size:15px}.fopts img{width:56px;height:56px}.fact .btn{width:100%}}
+/* about picture */
+img.aimg{display:block;width:100%;height:auto;aspect-ratio:11/10;object-fit:cover;background:#000;border-radius:24px;mix-blend-mode:normal}
+/* step cards: each has its own colour, which fills the card on hover */
+.flow li{--a:#e0567a;--b:#f39a5b}.flow li:nth-child(2){--a:#6a4fd8;--b:#b56be0}.flow li:nth-child(3){--a:#1f8fb8;--b:#44c6a8}.flow li:nth-child(4){--a:#c98a1e;--b:#e9b949}
+.flow li{border-bottom:4px solid var(--a)}.flow .ico{background:color-mix(in srgb,var(--a) 15%,#fff);color:var(--a)}.flow li:before{color:color-mix(in srgb,var(--a) 28%,#fff)}
+.flow li:hover{background:linear-gradient(140deg,var(--a),var(--b));border-color:transparent;box-shadow:0 26px 36px -22px var(--a)}.flow li:hover p{color:#fff}.flow li:hover .ico{color:var(--a)}.flow li:hover:before{color:#ffffff59}
+/* blog cards */
+.posts{gap:26px}.post{background:#fff;border:1px solid var(--line);border-radius:22px;overflow:hidden;gap:0;transition:transform .35s,box-shadow .35s}
+.post:hover{transform:translateY(-8px);box-shadow:0 30px 44px -30px #0008;text-decoration:none}
+.pthumb{position:relative;display:block;aspect-ratio:4/3;overflow:hidden}.post .pthumb img{width:100%;height:100%;object-fit:cover;object-position:50% 62%;border-radius:0;aspect-ratio:auto;transition:transform .7s}.post:hover .pthumb img{transform:scale(1.07)}
+.post .pthumb img.plogo{position:absolute;left:16px;top:14px;width:84px;height:auto;filter:drop-shadow(0 2px 6px #000a);transform:none}
+.pbody{display:flex;flex-direction:column;gap:8px;flex:1;padding:18px 20px 22px}.pbody time{font-size:12px;color:var(--mut)}.pbody h3{margin:0;line-height:1.25}
+.pmore{margin-top:auto;align-self:flex-start;border:1px solid #000;border-radius:30px;padding:8px 18px;font-size:14px;transition:background .25s,color .25s}.post:hover .pmore{background:#000;color:#fff}
+/* FAQ: title and help on the left, questions as cards on the right */
+.wrap.faq{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.9fr);gap:48px;align-items:start}
+.faqside{position:sticky;top:100px;background:linear-gradient(160deg,#2b1240,#7c2d52);color:#fff;border-radius:26px;padding:34px 30px}
+.faqside h2{font-size:clamp(28px,3vw,42px);line-height:1.1;margin:0 0 12px}.faqside p{color:#ffffffd0;margin:0 0 22px}.faqside .btn{display:block}
+.faq .fq{display:flex;flex-direction:column;gap:10px;max-width:none;margin:0}
+.faq .fq>div,.faq .fq>div:last-child{border:1px solid var(--line);border-radius:16px;background:#fff;padding:0 20px;transition:border-color .25s,box-shadow .25s,background .25s}
+.faq .fq>div:hover{border-color:#7c2d52}.faq .fq>div.open{background:#fbf3f6;border-color:#7c2d52;box-shadow:0 18px 30px -24px #7c2d52}
+.faq .fq button{font-size:19px;padding:16px 0}.faq .fq button i{flex:0 0 32px;height:32px;display:grid;place-items:center;border-radius:50%;background:#f3e6ec;color:#7c2d52;font:300 22px/1 var(--text);transition:transform .3s,background .3s,color .3s}.faq .fq>div.open button i{background:#7c2d52;color:#fff}
+.faq .ans p{max-width:none;margin-bottom:18px}
+@media(max-width:900px){.wrap.faq{grid-template-columns:1fr;gap:20px}.faqside{position:static;padding:26px 22px}.faq .fq button{font-size:17px}}
+/* collections menu: round, an icon each, and a hover colour that suits it */
+.ddm{border:1px solid var(--line);border-radius:22px;padding:10px;gap:2px;box-shadow:0 26px 44px -24px #0007}
+.ddm a{--a:#1d3b6e;--b:#2f6fb0;display:flex;align-items:center;gap:12px;border-radius:14px;padding:8px 12px;white-space:nowrap;transition:background .25s,color .25s,padding .25s}
+.ddm a i{flex:0 0 34px;height:34px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--a) 14%,#fff);color:var(--a)}
+.ddm a.m-perfumes-for-women{--a:#c2386b;--b:#ef7f9f}.ddm a.m-office-perfumes{--a:#3d4a5c;--b:#6d7f96}.ddm a.m-summer-perfumes{--a:#e2720c;--b:#f5b512}
+.ddm a.m-winter-perfumes{--a:#2b6c9e;--b:#6fb6d9}.ddm a.m-strong-long-lasting-perfumes{--a:#5a2a14;--b:#a5622c}.ddm a.m-unisex-perfumes{--a:#5b3bb3;--b:#2aa58f}.ddm a.m-perfumes-under-3000{--a:#17734a;--b:#46a86b}
+.ddm a:hover,.ddm a:focus-visible{background:linear-gradient(100deg,var(--a),var(--b));color:#fff;text-decoration:none;padding-left:16px}.ddm a:hover i{background:#fff}
+.post .pthumb img.plogo{background:none}
+.faq .fq{align-items:stretch}
+/* menu hover text stays white */
+.nav .ddm a:hover,.nav .ddm a:focus-visible{color:#fff}

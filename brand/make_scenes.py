@@ -72,6 +72,10 @@ for name, (scene, items) in BAN.items():
     full = out.convert('RGB').crop((0, 170, 1536, 870))
     full.save(f'frontend/public/img/banners/{name}.webp', 'WEBP', quality=84)
     full.crop((560, 0, 1536, 700)).save(f'frontend/public/img/banners/{name}-m.webp', 'WEBP', quality=82)
+# home "About" picture
+ab = bg('mobee-bg-dark').resize((1536, 1024)).convert('RGBA')
+place(ab, 'janan-sports', 915, 770, 430, 8); place(ab, 'janan-gold', 1215, 785, 500, -7)
+ab.convert('RGB').crop((436, 24, 1536, 1024)).save('frontend/public/img/banners/about.webp', 'WEBP', quality=84)
 if len(sys.argv) > 1:
     s = Image.new('RGB', (1600, 1900), 'white')
     for i, p in enumerate(products[:29]): s.paste(Image.open(f"frontend/public/img/card/{p['id']}.webp").resize((200, 250)), ((i % 8) * 200, (i // 8) * 250))

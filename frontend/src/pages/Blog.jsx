@@ -5,7 +5,8 @@ import { postLd } from '../productSeo.js'
 import Banner from '../Banner.jsx'
 
 export const PostCards = () => <div className="posts">{POSTS.map(p => <Link key={p.slug} to={'/blog/' + p.slug} className="post">
-  <img src={`/img/${p.img}.webp`} alt="" width="800" height="1000" loading="lazy"/><h3>{p.title}</h3><p>{p.desc}</p><span>Read the article</span></Link>)}</div>
+  <span className="pthumb"><img src={`/img/card/${p.img}.webp`} alt="" width="800" height="1000" loading="lazy"/><img className="plogo" src="/img/logo-white.png" alt="Mobee Scents"/></span>
+  <span className="pbody"><time dateTime={p.date}>{new Date(p.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time><h3>{p.title}</h3><p>{p.desc}</p><span className="pmore">Read the article</span></span></Link>)}</div>
 
 export default function Blog() {
   const { slug } = useParams(), post = slug && postBy(slug)
