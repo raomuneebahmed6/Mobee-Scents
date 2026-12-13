@@ -35,3 +35,12 @@ for i, n in enumerate(NAMES[0] + NAMES[1]):
     sheet.paste(Image.open(f'frontend/public/img/notes/{n}.webp'), ((i % 10)*180 + 0, (i//10)*180))
 import sys
 if len(sys.argv) > 1: sheet.save(sys.argv[1])
+
+# third sheet: one row of three
+im = Image.open('brand/ai/mobee-ing-3.jpg').convert('RGB')
+for i, n in enumerate(['peony', 'apricot', 'peach']):
+    part = im.crop((im.width * i // 3, 0, im.width * (i + 1) // 3, im.height))
+    part = part.crop(ImageChops.difference(part, Image.new('RGB', part.size, 'white')).convert('L').point(lambda v: 255 if v > 14 else 0).getbbox())
+    side = int(max(part.size) * 1.04); sq = Image.new('RGB', (side, side), 'white')
+    sq.paste(part, ((side - part.width) // 2, (side - part.height) // 2))
+    sq.resize((180, 180), Image.LANCZOS).save(f'frontend/public/img/notes/{n}.webp', 'WEBP', quality=86)

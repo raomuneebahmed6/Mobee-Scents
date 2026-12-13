@@ -4,6 +4,8 @@ path = 'backend/data/products.json'
 S = lambda s: [x.strip() for x in s.split(',') if x.strip()]
 # id: (top, heart, base, story or None to keep)
 N = {
+ 'miss-dior': ('Iris, Peony, Lily of the Valley', 'Rose, Apricot, Peach', 'Vanilla, Musk, Tonka Bean, Sandalwood, Benzoin',
+                'A soft floral bouquet: iris, peony and lily of the valley, a rose, apricot and peach heart, and a warm vanilla and musk base.'),
  'janan-sports': ('Bergamot, Lemon, Pineapple, Blackcurrant, Marine Notes', 'Rose, Geranium, Jasmine, Lily of the Valley', 'Cedarwood, Patchouli, Ambergris, Tonka, Musk', None),
  'creed-aventus': ('Pineapple, Bergamot, Blackcurrant, Apple', 'Birch, Patchouli, Jasmine', 'Musk, Oakmoss, Ambergris, Vanilla', None),
  'janan-gold': ('Red Apple, Bergamot, Blackcurrant, Pineapple', 'Jasmine, Rose, Birch, Patchouli', 'Amber, Vanilla, Musk, Leather, Oakmoss',

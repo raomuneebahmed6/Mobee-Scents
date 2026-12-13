@@ -932,14 +932,26 @@
   "name": "Miss Dior",
   "family": "Musk",
   "gender": "Women",
-  "story": "A soft, sensual floral with a touch of vanilla.",
+  "story": "A soft floral bouquet: iris, peony and lily of the valley, a rose, apricot and peach heart, and a warm vanilla and musk base.",
   "wear": "Every day, whenever you want something soft.",
-  "top": [],
-  "heart": [],
-  "base": [
-   "Vanilla"
+  "top": [
+   "Iris",
+   "Peony",
+   "Lily of the Valley"
   ],
-  "tagline": "Vanilla",
+  "heart": [
+   "Rose",
+   "Apricot",
+   "Peach"
+  ],
+  "base": [
+   "Vanilla",
+   "Musk",
+   "Tonka Bean",
+   "Sandalwood",
+   "Benzoin"
+  ],
+  "tagline": "Iris · Rose · Vanilla",
   "price": 3500,
   "price30": 2000,
   "t10": 650,
