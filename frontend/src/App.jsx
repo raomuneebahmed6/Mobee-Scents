@@ -13,8 +13,8 @@ import Testers from './pages/Testers.jsx'
 import Reserve from './pages/Reserve.jsx'
 import Blog from './pages/Blog.jsx'
 export const Logo = ({ white }) => <Link to="/" className="logo" aria-label="Mobee Scents home"><img src={import.meta.env.BASE_URL + (white ? 'img/logo-white.png' : 'img/logo-black.png')} alt="Mobee Scents"/></Link>
-// add the Instagram and Facebook page addresses here; an icon shows only when its address is filled in
-const SOCIAL = { Instagram: '', Facebook: '', WhatsApp: 'https://wa.me/923006622266' }
+// social pages; an icon shows only when its address is filled in
+const SOCIAL = { Instagram: 'https://www.instagram.com/mobeescents/', Facebook: 'https://www.facebook.com/profile.php?id=61593584866396', WhatsApp: 'https://wa.me/923006622266' }
 const ICON = { Instagram: <><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r=".6" fill="currentColor"/></>,
   Facebook: <path d="M14 21v-7h3l.5-3.5H14V8.5c0-1 .4-1.800 1.900-1.800H17.700V3.600c-.3 0-1.400-.1-2.600-.1-2.600 0-4.300 1.600-4.300 4.400v2.600H8V14h2.800v7z"/>,
   WhatsApp: <><path d="M3 21l1.600-4.700A8.500 8.500 0 1 1 8 19.500z"/><path d="M9 8.500c0 4 2.500 6.500 6.500 6.500l.8-1.600-2.200-1-1 1c-1.200-.5-2.200-1.500-2.700-2.700l1-1-1-2.200z"/></> }

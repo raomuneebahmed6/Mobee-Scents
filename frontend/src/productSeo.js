@@ -30,6 +30,6 @@ export const postLd = p => ({ '@context': 'https://schema.org', '@type': 'BlogPo
   image: `${SITE}/img/${p.img}.webp`, mainEntityOfPage: `${SITE}/blog/${p.slug}`, author: { '@type': 'Organization', name: 'Mobee Scents' }, publisher: { '@type': 'Organization', name: 'Mobee Scents' } })
 
 export const homeLd = faq => ({ '@context': 'https://schema.org', '@graph': [
-  { '@type': 'Organization', name: 'Mobee Scents', url: SITE + '/', logo: SITE + '/img/logo-black.png', telephone: '+923006622266', email: 'support@mobeescents.com', address: { '@type': 'PostalAddress', streetAddress: 'Gulberg III', addressLocality: 'Lahore', addressCountry: 'PK' } },
+  { '@type': 'Organization', name: 'Mobee Scents', url: SITE + '/', sameAs: ['https://www.instagram.com/mobeescents/', 'https://www.facebook.com/profile.php?id=61593584866396'], logo: SITE + '/img/logo-black.png', telephone: '+923006622266', email: 'support@mobeescents.com', address: { '@type': 'PostalAddress', streetAddress: 'Gulberg III', addressLocality: 'Lahore', addressCountry: 'PK' } },
   { '@type': 'WebSite', name: 'Mobee Scents', url: SITE + '/' },
   { '@type': 'FAQPage', mainEntity: faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] })
