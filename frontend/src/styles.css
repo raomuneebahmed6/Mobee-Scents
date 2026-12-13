@@ -594,3 +594,5 @@ body:has(.mnav) .wafab,body:has(.mnav) .totop{display:none}
 @media(max-width:900px){
   .posts .post:nth-child(3):last-child{grid-column:1/-1;flex-direction:row;align-items:center}.posts .post:nth-child(3):last-child .pthumb{flex:0 0 46%}
 }
+.ban.quizart{background:#0b1a3a}.ban.blendart{background:#0d2b2e}
+.custom>.ban,.finder>.ban{max-width:1300px;margin:18px clamp(14px,4vw,48px) 0}@media(min-width:1400px){.custom>.ban,.finder>.ban{margin-inline:auto}}

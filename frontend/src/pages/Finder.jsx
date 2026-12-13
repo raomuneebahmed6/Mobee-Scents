@@ -1,3 +1,4 @@
+import Banner from '../Banner.jsx'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { getProducts, waLink, inr } from '../api.js'
@@ -46,8 +47,8 @@ export default function Finder() {
   const choose = v => { setAnswers({ ...answers, [key]: v }); setStep(step + 1) }
   const total = results.reduce((s, p) => s + px(p.t5), 0)
   return (<div className={'finder' + (done ? ' done' : '')}>
+    <Banner name="quizart" title="Find your scent" text="Answer four quick questions and we will suggest a perfume."/>
     <section className="wrap">
-      <h1>Find your scent</h1>
       <div className="fbar" role="progressbar" aria-valuemin="0" aria-valuemax="4" aria-valuenow={Math.min(step, 4)}>{QUESTIONS.map((q, i) => <i key={q[0]} className={i < step ? 'on' : ''}/>)}</div>
       {!done ? <div className="fq1" key={step}>
         <h2>{question}</h2>

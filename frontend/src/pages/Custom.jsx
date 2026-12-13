@@ -1,3 +1,4 @@
+import Banner from '../Banner.jsx'
 import { useEffect, useState } from 'react'
 import { getProducts, waLink } from '../api.js'
 import { useSEO } from '../seo.js'
@@ -23,7 +24,7 @@ export default function Custom() {
     ...Object.entries(notes).map(([r, v]) => [r + ' notes', v.map(label).join(', ') || 'You choose']), ['Name on bottle', name || 'None'], ['Other wishes', wish || 'None']]
   const message = 'Hi Mobee Scents, I want a custom perfume (I will pay in advance).\n' + rows.map(([a, b]) => `${a}: ${b}`).join('\n')
   return (<div className="custom">
-    <section className="wrap chead"><h1>Make your own perfume</h1><p>Choose what goes in it. We will confirm the price and time on WhatsApp before we make it.</p></section>
+    <Banner name="blendart" title="Make your own perfume" text="Choose what goes in it. We will confirm the price and time on WhatsApp before we make it."/>
     <section className="wrap cgrid">
       <div className="csteps">
         <fieldset><legend>Bottle size</legend><div className="chipset">{[30, 50, 100].map(s => <button type="button" key={s} className={size === s ? 'on' : ''} aria-pressed={size === s} onClick={() => setSize(s)}>{s} ml</button>)}</div></fieldset>
