@@ -3,6 +3,7 @@ import { useParams, Link } from 'react-router-dom'
 import { getProducts, inr } from '../api.js'
 import { Card } from '../components.jsx'
 import Banner, { COLLECTION_BANNER } from '../Banner.jsx'
+import CollectionTiles from '../CollectionTiles.jsx'
 import { COLLECTIONS, bySlug } from '../collections.js'
 import { useSEO, useReveal } from '../seo.js'
 import { useCart } from '../cart.jsx'
@@ -24,5 +25,5 @@ export default function Collection() {
     <div className="grid">{list.map((p, i) => <Card key={p.id} p={p} i={i}/>)}</div></section>
     <section className="wrap seo"><h2>{c.body[0]}</h2><p>{c.body[1]}</p></section>
     <section className="wrap faq" style={{ paddingTop: 0 }}><div className="head"><h2>Questions</h2></div><div className="fq">{c.faq.map(([q, a], i) => <div key={q} className={open === i ? 'open' : ''}><button onClick={() => setOpen(open === i ? -1 : i)} aria-expanded={open === i}><span>{q}</span><i>+</i></button><div className="ans"><p>{a}</p></div></div>)}</div></section>
-    <section className="wrap seo"><h2>More collections</h2><div className="needg">{COLLECTIONS.filter(x => x.slug !== slug).map(x => <Link key={x.slug} to={'/collection/' + x.slug}>{x.name}<i>→</i></Link>)}</div></section></>)
+    <section className="wrap seo"><h2>More collections</h2><CollectionTiles skip={slug}/></section></>)
 }
