@@ -197,3 +197,18 @@ footer{background:#000;color:#fff;display:grid;grid-template-columns:2fr 1fr 1.3
 .sw{position:absolute;top:50%;margin-top:-22px;z-index:5;width:38px;height:44px;border:0;background:#0003;border-radius:4px;color:#fff;font:300 34px/1 var(--text);cursor:pointer}.sw.l{left:2px}.sw.r{right:2px}
 @media(max-width:600px){.bubbles li{width:72px}.bubbles i{width:42px;height:42px;font-size:19px}.bubbles span{font-size:10px;padding:2px 7px}.hint{top:4%;right:4%;padding:6px 12px;font-size:12px}}
 @media(prefers-reduced-motion:reduce){.mist{display:none}}
+/* notes: drift out of the mist one by one, then float */
+.hint{top:17%;right:6%}.hint i{position:absolute;left:-18px;bottom:-22px;font-style:normal;font-size:22px;text-shadow:0 1px 4px #0006}
+.bubbles li{width:104px;gap:6px;animation:bub .7s cubic-bezier(.2,1.3,.4,1) var(--t) both}
+.bubbles i{position:relative;width:70px;height:70px;font-size:32px;background:#2b3a5273;border:0;animation:float 4s ease-in-out var(--t) infinite}
+.bubbles i:before{content:'';position:absolute;inset:-3px;border-radius:50%;border:2px solid transparent;border-top-color:#fff;border-right-color:#ffffff80;animation:arc .9s ease-out var(--t) both}
+.bubbles span{background:#141d2fdd;font-size:12px;padding:4px 11px}
+@keyframes bub{0%{opacity:0;transform:translate(-50%,0) scale(.2);filter:blur(8px)}100%{opacity:1;filter:blur(0)}}
+@keyframes float{50%{translate:0 -6px}}
+@keyframes arc{from{transform:rotate(-200deg)}}
+.mist i{animation-duration:2.2s}.mist:after{content:'';position:absolute;left:-10px;top:-40px;width:220px;height:130px;border-radius:50%;background:radial-gradient(closest-side,#fffc,#fff4 55%,#fff0);opacity:0;animation:puff 1.8s ease-out}
+@keyframes puff{0%{opacity:0;transform:translate(0,30px) scale(.1)}25%{opacity:.9}100%{opacity:0;transform:translate(30px,-60px) scale(1.8)}}
+.flask{height:70%}.flask.s30{height:58%}
+@media(max-width:600px){.hint{top:8%;right:4%}.bubbles li{width:74px}.bubbles i{width:46px;height:46px;font-size:21px}.bubbles span{font-size:10px;padding:2px 7px}}
+/* review cards */
+.revs blockquote p{margin:0 0 10px}.sample{display:inline-block;border:1px dashed #b00020;color:#b00020;font-size:12px;padding:1px 8px;margin-bottom:10px}

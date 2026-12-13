@@ -17,3 +17,9 @@ export const STEPS = [
 ]
 // Only real customer reviews go here: { name, city, perfume, text }
 export const REVIEWS = []
+// Layout preview only: shown on localhost, never on the live site, and always marked as a sample.
+export const SAMPLE_REVIEWS = [
+  { name: 'Customer name', city: 'Lahore', perfume: 'Creed Aventus', text: 'A short line about how long it lasted and when you wore it.' },
+  { name: 'Customer name', city: 'Karachi', perfume: 'Gucci Rush', text: 'A short line about the smell and the compliments it got.' },
+  { name: 'Customer name', city: 'Islamabad', perfume: 'Tuscan Leather', text: 'A short line about the bottle, packing and delivery.' },
+]

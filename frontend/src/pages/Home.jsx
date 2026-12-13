@@ -6,7 +6,7 @@ import Showcase from '../Showcase.jsx'
 import { PostCards } from './Blog.jsx'
 import { COLLECTIONS } from '../collections.js'
 import { useSEO, useReveal, FAQ } from '../seo.js'
-import { ABOUT, MAKING, STEPS, REVIEWS } from '../content.js'
+import { ABOUT, MAKING, STEPS, REVIEWS, SAMPLE_REVIEWS } from '../content.js'
 import { useCart } from '../cart.jsx'
 import { homeLd } from '../productSeo.js'
 
@@ -19,6 +19,7 @@ export default function Home() {
   useReveal(ps.length)
   useSEO('Mobee Scents: Impression Perfumes in Pakistan from Rs. 350',
     'Long-lasting impression perfumes for men and women, made in Lahore. 5 ml to 50 ml, cash on delivery all over Pakistan.', homeLd(FAQ))
+  const samples = !REVIEWS.length && window.location.hostname === 'localhost', reviews = samples ? SAMPLE_REVIEWS : REVIEWS
   const picks = PICKS.map(([id, why]) => [ps.find(p => p.id === id), why]).filter(([p]) => p)
   return (<>
     <section className="hero">
@@ -49,7 +50,7 @@ export default function Home() {
       <ol className="flow">{STEPS.map(([t, d]) => <li key={t}><h3>{t}</h3><p>{d}</p></li>)}</ol></div></section>
 
     <section className="wrap reviews"><div className="head"><h2>Customer reviews</h2></div>
-      {REVIEWS.length ? <div className="revs">{REVIEWS.map(r => <blockquote key={r.name + r.text}><p>{r.text}</p><footer>{r.name}, {r.city} · {r.perfume}</footer></blockquote>)}</div>
+      {reviews.length ? <div className="revs">{reviews.map(r => <blockquote key={r.city + r.text}>{samples && <span className="sample">Sample, not a real review</span>}<p>{r.text}</p><footer>{r.name}, {r.city} · {r.perfume}</footer></blockquote>)}</div>
         : <div className="norev"><p>Worn a Mobee perfume? Tell us how it lasted and how it smells, and we will share it here.</p>
           <a className="btn alt" href={waLink('Hi Mobee Scents, here is my review:')} target="_blank" rel="noreferrer">Send your review on WhatsApp</a></div>}</section>
 

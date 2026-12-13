@@ -1,6 +1,6 @@
 # Perfume notes and photo colours
 
-Checked by web search on 2026-12-13. "Original" = concentration of the fragrance being impersonated, from retailer/brand pages.
+Checked by web search on 2026-12-13. The notes the site uses are in `apply_notes.py` (rechecked, wins over this table). "Original" = concentration of the fragrance being impersonated, from retailer/brand pages.
 Retailer note lists differ; rows marked ⚠ need the owner to confirm which perfume is meant.
 
 | id | Original | Top | Heart | Base | Liquid / cap |

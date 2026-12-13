@@ -84,3 +84,4 @@ for row in R.split('\n'):
     out.append(p)
 json.dump(out, open(path,'w',encoding='utf-8'), indent=1, ensure_ascii=False)
 print(len(out), 'products')
+exec(open('brand/apply_notes.py', encoding='utf-8').read())   # verified notes win over the rows above

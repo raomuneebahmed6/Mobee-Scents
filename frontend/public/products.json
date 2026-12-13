@@ -8,18 +8,15 @@
   "price30": 2000,
   "badge": "Everyday Fresh",
   "img": "img/janan-sports.webp",
-  "tagline": "Bergamot · Pineapple · Marine",
+  "tagline": "Bergamot · Rose · Cedarwood",
   "story": "A fresh, vibrant fragrance for the modern, active man — bright citrus and fruit over a clean floral-marine heart. Zesty citrus and juicy fruits open into a delicate floral bouquet, settling into a clean musky base that never feels heavy.",
   "wear": "Ideal for daytime, workouts, summer, and anyone who wants a low-effort everyday fresh scent.",
   "top": [
    "Bergamot",
    "Lemon",
    "Pineapple",
-   "Pink Pepper",
    "Blackcurrant",
-   "Plum",
-   "Mandarin",
-   "Marine Accord"
+   "Marine Notes"
   ],
   "heart": [
    "Rose",
@@ -28,8 +25,11 @@
    "Lily of the Valley"
   ],
   "base": [
-   "Musk",
-   "Woods"
+   "Cedarwood",
+   "Patchouli",
+   "Ambergris",
+   "Tonka",
+   "Musk"
   ],
   "longevity": 6,
   "sillage": 6,
@@ -49,24 +49,25 @@
   "price30": 2000,
   "badge": "Niche",
   "img": "img/creed-aventus.webp",
-  "tagline": "Pineapple · Birch · Ambergris",
+  "tagline": "Pineapple · Birch · Musk",
   "story": "Our take on the world's most iconic niche fragrance — smoky pineapple and blackcurrant over a sophisticated woody-ambergris base. A tantalising citrus-fruit opening leads into a fresh, smoky birch heart, settling into oakmoss, vanilla and ambergris for a confident, versatile finish.",
   "wear": "Suited to almost any occasion — a sophisticated everyday signature with serious longevity and projection.",
   "top": [
-   "Apple",
-   "Blackcurrant",
    "Pineapple",
-   "Bergamot"
+   "Bergamot",
+   "Blackcurrant",
+   "Apple"
   ],
   "heart": [
-   "Jasmine",
    "Birch",
-   "Juniper Berries"
+   "Patchouli",
+   "Jasmine"
   ],
   "base": [
+   "Musk",
    "Oakmoss",
-   "Vanilla",
-   "Ambergris"
+   "Ambergris",
+   "Vanilla"
   ],
   "longevity": 9,
   "sillage": 8,
@@ -86,19 +87,27 @@
   "price30": 2000,
   "badge": "Oriental",
   "img": "img/janan-gold.webp",
-  "tagline": "Spice · Amber · Musk",
-  "story": "A luxurious, oriental fragrance from the celebrated Janan line — rich, long-lasting and made for gifting. Opens with warm sweet spice, blooms into a floral-amber heart, and settles into a smooth, long-lasting musk base.",
+  "tagline": "Red Apple · Jasmine · Amber",
+  "story": "A woody aromatic with a fruity opening of red apple and pineapple, a birch and patchouli heart, and a warm base of amber, leather and oakmoss.",
   "wear": "Best for evenings, formal occasions and gifting — a rich scent that lingers for hours.",
   "top": [
-   "Sweet Spices"
+   "Red Apple",
+   "Bergamot",
+   "Blackcurrant",
+   "Pineapple"
   ],
   "heart": [
-   "Amber",
-   "Florals"
+   "Jasmine",
+   "Rose",
+   "Birch",
+   "Patchouli"
   ],
   "base": [
+   "Amber",
+   "Vanilla",
    "Musk",
-   "Woods"
+   "Leather",
+   "Oakmoss"
   ],
   "longevity": 8,
   "sillage": 7,
@@ -118,20 +127,22 @@
   "price30": 2000,
   "badge": "Popular",
   "img": "img/dior-sauvage.webp",
-  "tagline": "Bergamot · Pepper · Ambroxan",
+  "tagline": "Calabrian Bergamot · Sichuan Pepper · Ambroxan",
   "story": "Our most requested designer icon — fresh peppery bergamot over a radiant, smoky ambroxan-vanilla base. Instantly recognizable, endlessly versatile. Bright Calabrian bergamot opens into a spicy pepper-lavender heart with a touch of star anise, drying down to a warm vanilla-ambroxan trail with real staying power.",
   "wear": "Works year-round for almost any occasion — office, dates, everyday wear.",
   "top": [
-   "Calabrian Bergamot"
+   "Calabrian Bergamot",
+   "Pepper"
   ],
   "heart": [
    "Sichuan Pepper",
    "Lavender",
-   "Star Anise"
+   "Star Anise",
+   "Nutmeg"
   ],
   "base": [
-   "Vanilla",
-   "Ambroxan"
+   "Ambroxan",
+   "Vanilla"
   ],
   "longevity": 9,
   "sillage": 8,
@@ -182,22 +193,23 @@
   "price30": 2000,
   "badge": "Niche",
   "img": "img/tuscan-leather.webp",
-  "tagline": "Raspberry · Suede · Leather",
-  "story": "A raw yet refined leather composition — jammy raspberry meets rugged black suede, wrapped in night-blooming jasmine. Opens with a bold, almost jammy raspberry burst over black suede, moves into night-blooming jasmine and violet leaf, and settles into warm olibanum and smooth ambroxan.",
+  "tagline": "Saffron · Olibanum · Leather",
+  "story": "A rich leather scent: saffron, raspberry and thyme up top, olibanum and jasmine in the heart, and leather, black suede and amber in the base.",
   "wear": "Best for evenings, colder months, and anyone who wants a distinctive scent that leaves a lasting impression.",
   "top": [
-   "Raspberry",
    "Saffron",
-   "Black Suede"
+   "Raspberry",
+   "Thyme"
   ],
   "heart": [
-   "Violet Leaf",
-   "Jasmine Sambac",
-   "Tobacco Flower"
+   "Olibanum",
+   "Jasmine"
   ],
   "base": [
-   "Olibanum",
-   "Ambroxan"
+   "Leather",
+   "Black Suede",
+   "Amber",
+   "Woods"
   ],
   "longevity": 9,
   "sillage": 8,
@@ -217,20 +229,21 @@
   "price30": 2000,
   "badge": "Everyday Musk",
   "img": "img/silk-musk.webp",
-  "tagline": "Rose · Sandalwood · Musk",
-  "story": "A soft, comforting musk built around silky rose and creamy sandalwood — easy to wear daily, on anyone. Opens light and silky, blooms into a gentle rose-violet heart, and settles into a warm, powdery sandalwood-musk base that sits close to the skin.",
+  "tagline": "Aldehydes · Iris · Sandalwood",
+  "story": "A soft, skin-close musk: clean aldehydes and neroli, powdery iris and white musk, resting on sandalwood and benzoin.",
   "wear": "Great for daily wear, layering, and anyone who prefers soft, clean musks over heavy scents.",
   "top": [
-   "Silk Accord",
-   "Bergamot"
+   "Aldehydes",
+   "Neroli"
   ],
   "heart": [
-   "Rose",
-   "Violet"
+   "Iris",
+   "White Musk",
+   "Cashmeran"
   ],
   "base": [
    "Sandalwood",
-   "White Musk"
+   "Benzoin"
   ],
   "longevity": 7,
   "sillage": 5,
@@ -314,19 +327,19 @@
   "price30": 2000,
   "badge": "Classic",
   "img": "img/dunhill-desire.webp",
-  "tagline": "Bergamot · Rose · Teak Wood",
+  "tagline": "Apple · Rose · Vanilla",
   "story": "A distinctive, sensual amber-woody classic — sharp citrus up top with a warm, seductive dry down. Crisp bergamot, lime and apple open into a woody rose-patchouli heart, finishing on warm vanilla, musk and labdanum.",
   "wear": "Versatile year-round wear; equally suited to the office and evening occasions.",
   "top": [
-   "Bergamot",
-   "Lime",
+   "Apple",
    "Neroli",
-   "Apple"
+   "Bergamot",
+   "Lemon"
   ],
   "heart": [
-   "Patchouli",
    "Rose",
-   "Teak Wood"
+   "Teak Wood",
+   "Patchouli"
   ],
   "base": [
    "Vanilla",
@@ -568,24 +581,24 @@
   "name": "David Beckham",
   "family": "Fresh",
   "gender": "Men",
-  "story": "Citrus and spice over vetiver.",
+  "story": "Grapefruit and bergamot over cardamom and star anise, finishing on vetiver and white amber.",
   "wear": "Daytime, office and warm weather.",
   "top": [
-   "Bergamot",
    "Grapefruit",
+   "Bergamot",
    "Mandarin Leaf"
   ],
   "heart": [
-   "Pimento",
+   "Cardamom",
    "Star Anise",
-   "Cardamom"
+   "Red Pimento"
   ],
   "base": [
    "Vetiver",
-   "Patchouli",
-   "White Amber"
+   "White Amber",
+   "Patchouli"
   ],
-  "tagline": "Bergamot · Pimento · Vetiver",
+  "tagline": "Grapefruit · Cardamom · Vetiver",
   "price": 3500,
   "price30": 2000,
   "t10": 650,
@@ -601,16 +614,23 @@
   "name": "Black Ice",
   "family": "Fresh",
   "gender": "Men",
-  "story": "A cool scent that dries down to vanilla, tonka and musk.",
+  "story": "Cool cardamom and bergamot, a vetiver and nutmeg heart, and a smooth vanilla, tonka and musk dry down.",
   "wear": "Daytime, office and warm weather.",
-  "top": [],
-  "heart": [],
+  "top": [
+   "Cardamom",
+   "Bergamot"
+  ],
+  "heart": [
+   "Vetiver",
+   "Nutmeg",
+   "Cashmeran"
+  ],
   "base": [
    "Vanilla",
-   "Tonka",
+   "Tonka Bean",
    "Musk"
   ],
-  "tagline": "Vanilla",
+  "tagline": "Cardamom · Vetiver · Vanilla",
   "price": 3500,
   "price30": 2000,
   "t10": 650,
@@ -753,12 +773,23 @@
   "name": "Romantic Coffee",
   "family": "Oriental",
   "gender": "Unisex",
-  "story": "A warm, coffee-inspired scent.",
+  "story": "A warm coffee scent with apple and nutmeg up top and vanilla and musk underneath.",
   "wear": "Dinners, weddings and winter nights.",
-  "top": [],
-  "heart": [],
-  "base": [],
-  "tagline": "Coffee · Warm · Sweet",
+  "top": [
+   "Nutmeg",
+   "Apple",
+   "Cassis"
+  ],
+  "heart": [
+   "Jasmine",
+   "Sandalwood"
+  ],
+  "base": [
+   "Coffee",
+   "Vanilla",
+   "Musk"
+  ],
+  "tagline": "Nutmeg · Jasmine · Coffee",
   "price": 3500,
   "price30": 2000,
   "t10": 650,
@@ -778,26 +809,25 @@
   "price30": 2000,
   "badge": "Niche",
   "img": "img/red-tobacco.webp",
-  "tagline": "Saffron · Oud · Vanilla",
-  "story": "A rich, smoky-sweet composition — warm spice and agarwood over a plush vanilla-amber base. Opens with warm saffron, cinnamon and a hint of Nepalese oud, moves into a soft patchouli-jasmine heart, and finishes on plush vanilla, amber and white musk.",
+  "tagline": "Saffron · Patchouli · Tobacco",
+  "story": "Warm saffron and cinnamon, a patchouli and jasmine heart, and a smoky tobacco, amber and vanilla base.",
   "wear": "Perfect for cold evenings, celebrations, and anyone who loves a smoky, oud-forward gourmand.",
   "top": [
    "Saffron",
    "Cinnamon",
-   "Incense",
    "Nutmeg",
-   "White Peach",
-   "Green Apple",
-   "Nepalese Oud"
+   "Incense",
+   "Green Apple"
   ],
   "heart": [
    "Patchouli",
    "Jasmine"
   ],
   "base": [
+   "Tobacco",
    "Amber",
+   "Vanilla",
    "Vetiver",
-   "Vanilla Pods",
    "White Musk"
   ],
   "longevity": 9,
