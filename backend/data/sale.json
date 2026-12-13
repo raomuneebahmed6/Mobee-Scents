@@ -1,5 +1,1 @@
-{
- "active": true,
- "percent": 10,
- "label": "Winter Sale"
-}
+{ "active": false, "percent": 10, "label": "Winter Sale" }

@@ -12,7 +12,7 @@ export default function Home() {
     'Impression perfumes inspired by designer and niche scents. Fresh, woody, oriental and musk fragrances in 5 ml, 10 ml, 30 ml and 50 ml, shipped from Lahore with cash on delivery nationwide.',
     { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: FAQ.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) })
   const hero = ps.find(p => p.id === 'tuscan-leather') || ps[0]
-  const avg = useMemo(() => ps.length ? (ps.reduce((a, p) => a + p.rating, 0) / ps.length).toFixed(1) : '4.7', [ps])
+  const avg = useMemo(() => { const r = ps.filter(p => p.rating); return r.length ? (r.reduce((a, p) => a + p.rating, 0) / r.length).toFixed(1) : '4.7' }, [ps])
   const [open, setOpen] = useState(0)
   const low30 = ps.length ? Math.min(...ps.map(p => p.price30)) : 2000, low50 = ps.length ? Math.min(...ps.map(p => p.price)) : 3500
   return (<>

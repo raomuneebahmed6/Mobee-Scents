@@ -5,7 +5,7 @@ import { Card } from '../components.jsx'
 import { useSEO, useReveal } from '../seo.js'
 import { COLLECTIONS } from '../collections.js'
 import { Link } from 'react-router-dom'
-const FAM = ['All', 'Fresh', 'Woody', 'Oriental', 'Musk'], GEN = ['All', 'Men', 'Unisex']
+const FAM = ['All', 'Fresh', 'Woody', 'Oriental', 'Musk'], GEN = ['All', 'Men', 'Women', 'Unisex']
 export default function Shop() {
   const [q] = useSearchParams(), [ps, setPs] = useState([]), [fam, setFam] = useState(q.get('f') || 'All'), [gen, setGen] = useState('All'), [sort, setSort] = useState('')
   useEffect(() => { getProducts().then(setPs) }, []); useEffect(() => { setFam(q.get('f') || 'All') }, [q])

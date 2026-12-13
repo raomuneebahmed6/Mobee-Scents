@@ -1,76 +1,5 @@
 [
  {
-  "id": "tuscan-leather",
-  "name": "Tuscan Leather",
-  "family": "Woody",
-  "gender": "Unisex",
-  "price": 3500,
-  "price30": 2000,
-  "badge": "Niche",
-  "img": "img/tuscan-leather.png",
-  "tagline": "Raspberry · Suede · Leather",
-  "rating": 4.7,
-  "reviews": 58,
-  "story": "A raw yet refined leather composition — jammy raspberry meets rugged black suede, wrapped in night-blooming jasmine. Opens with a bold, almost jammy raspberry burst over black suede, moves into night-blooming jasmine and violet leaf, and settles into warm olibanum and smooth ambroxan.",
-  "wear": "Best for evenings, colder months, and anyone who wants a distinctive scent that leaves a lasting impression.",
-  "top": [
-   "Raspberry",
-   "Saffron",
-   "Black Suede"
-  ],
-  "heart": [
-   "Violet Leaf",
-   "Jasmine Sambac",
-   "Tobacco Flower"
-  ],
-  "base": [
-   "Olibanum",
-   "Ambroxan"
-  ],
-  "longevity": 9,
-  "sillage": 8,
-  "t5": 450,
-  "t10": 700
- },
- {
-  "id": "red-tobacco",
-  "name": "Red Tobacco",
-  "family": "Woody",
-  "gender": "Unisex",
-  "price": 3500,
-  "price30": 2000,
-  "badge": "Niche",
-  "img": "img/red-tobacco.png",
-  "tagline": "Saffron · Oud · Vanilla",
-  "rating": 4.6,
-  "reviews": 47,
-  "story": "A rich, smoky-sweet composition — warm spice and agarwood over a plush vanilla-amber base. Opens with warm saffron, cinnamon and a hint of Nepalese oud, moves into a soft patchouli-jasmine heart, and finishes on plush vanilla, amber and white musk.",
-  "wear": "Perfect for cold evenings, celebrations, and anyone who loves a smoky, oud-forward gourmand.",
-  "top": [
-   "Saffron",
-   "Cinnamon",
-   "Incense",
-   "Nutmeg",
-   "White Peach",
-   "Green Apple",
-   "Nepalese Oud"
-  ],
-  "heart": [
-   "Patchouli",
-   "Jasmine"
-  ],
-  "base": [
-   "Amber",
-   "Vetiver",
-   "Vanilla Pods",
-   "White Musk"
-  ],
-  "longevity": 9,
-  "sillage": 7,
-  "t5": 400,
-  "t10": 630
- },
- {
   "id": "janan-sports",
   "name": "Janan Sports",
   "family": "Fresh",
@@ -78,7 +7,7 @@
   "price": 3500,
   "price30": 2000,
   "badge": "Everyday Fresh",
-  "img": "img/janan-sports.png",
+  "img": "img/janan-sports.webp",
   "tagline": "Bergamot · Pineapple · Marine",
   "rating": 4.5,
   "reviews": 39,
@@ -106,104 +35,10 @@
   ],
   "longevity": 6,
   "sillage": 6,
-  "t5": 300,
-  "t10": 470
- },
- {
-  "id": "dior-sauvage",
-  "name": "Dior Sauvage",
-  "family": "Fresh",
-  "gender": "Men",
-  "price": 3500,
-  "price30": 2000,
-  "badge": "Popular",
-  "img": "img/dior-sauvage.png",
-  "tagline": "Bergamot · Pepper · Ambroxan",
-  "rating": 4.8,
-  "reviews": 220,
-  "story": "Our most requested designer icon — fresh peppery bergamot over a radiant, smoky ambroxan-vanilla base. Instantly recognizable, endlessly versatile. Bright Calabrian bergamot opens into a spicy pepper-lavender heart with a touch of star anise, drying down to a warm vanilla-ambroxan trail with real staying power.",
-  "wear": "Works year-round for almost any occasion — office, dates, everyday wear.",
-  "top": [
-   "Calabrian Bergamot"
-  ],
-  "heart": [
-   "Sichuan Pepper",
-   "Lavender",
-   "Star Anise"
-  ],
-  "base": [
-   "Vanilla",
-   "Ambroxan"
-  ],
-  "longevity": 9,
-  "sillage": 8,
-  "t5": 400,
-  "t10": 620
- },
- {
-  "id": "janan-gold",
-  "name": "Janan Gold",
-  "family": "Oriental",
-  "gender": "Men",
-  "price": 3500,
-  "price30": 2000,
-  "badge": "Oriental",
-  "img": "img/janan-gold.png",
-  "tagline": "Spice · Amber · Musk",
-  "rating": 4.6,
-  "reviews": 33,
-  "story": "A luxurious, oriental fragrance from the celebrated Janan line — rich, long-lasting and made for gifting. Opens with warm sweet spice, blooms into a floral-amber heart, and settles into a smooth, long-lasting musk base.",
-  "wear": "Best for evenings, formal occasions and gifting — a rich scent that lingers for hours.",
-  "top": [
-   "Sweet Spices"
-  ],
-  "heart": [
-   "Amber",
-   "Florals"
-  ],
-  "base": [
-   "Musk",
-   "Woods"
-  ],
-  "longevity": 8,
-  "sillage": 7,
-  "t5": 330,
-  "t10": 520
- },
- {
-  "id": "dunhill-desire",
-  "name": "Dunhill Desire",
-  "family": "Woody",
-  "gender": "Men",
-  "price": 3500,
-  "price30": 2000,
-  "badge": "Classic",
-  "img": "img/dunhill-desire.png",
-  "tagline": "Bergamot · Rose · Teak Wood",
-  "rating": 4.5,
-  "reviews": 28,
-  "story": "A distinctive, sensual amber-woody classic — sharp citrus up top with a warm, seductive dry down. Crisp bergamot, lime and apple open into a woody rose-patchouli heart, finishing on warm vanilla, musk and labdanum.",
-  "wear": "Versatile year-round wear; equally suited to the office and evening occasions.",
-  "top": [
-   "Bergamot",
-   "Lime",
-   "Neroli",
-   "Apple"
-  ],
-  "heart": [
-   "Patchouli",
-   "Rose",
-   "Teak Wood"
-  ],
-  "base": [
-   "Vanilla",
-   "Musk",
-   "Labdanum"
-  ],
-  "longevity": 8,
-  "sillage": 6,
-  "t5": 440,
-  "t10": 690
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/janan-sports-5ml.webp",
+  "img10": "img/janan-sports-10ml.webp"
  },
  {
   "id": "creed-aventus",
@@ -213,7 +48,7 @@
   "price": 3500,
   "price30": 2000,
   "badge": "Niche",
-  "img": "img/creed-aventus.png",
+  "img": "img/creed-aventus.webp",
   "tagline": "Pineapple · Birch · Ambergris",
   "rating": 4.9,
   "reviews": 65,
@@ -237,8 +72,139 @@
   ],
   "longevity": 9,
   "sillage": 8,
-  "t5": 490,
-  "t10": 770
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/creed-aventus-5ml.webp",
+  "img10": "img/creed-aventus-10ml.webp"
+ },
+ {
+  "id": "janan-gold",
+  "name": "Janan Gold",
+  "family": "Oriental",
+  "gender": "Men",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "Oriental",
+  "img": "img/janan-gold.webp",
+  "tagline": "Spice · Amber · Musk",
+  "rating": 4.6,
+  "reviews": 33,
+  "story": "A luxurious, oriental fragrance from the celebrated Janan line — rich, long-lasting and made for gifting. Opens with warm sweet spice, blooms into a floral-amber heart, and settles into a smooth, long-lasting musk base.",
+  "wear": "Best for evenings, formal occasions and gifting — a rich scent that lingers for hours.",
+  "top": [
+   "Sweet Spices"
+  ],
+  "heart": [
+   "Amber",
+   "Florals"
+  ],
+  "base": [
+   "Musk",
+   "Woods"
+  ],
+  "longevity": 8,
+  "sillage": 7,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/janan-gold-5ml.webp",
+  "img10": "img/janan-gold-10ml.webp"
+ },
+ {
+  "id": "dior-sauvage",
+  "name": "Dior Sauvage",
+  "family": "Fresh",
+  "gender": "Men",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "Popular",
+  "img": "img/dior-sauvage.webp",
+  "tagline": "Bergamot · Pepper · Ambroxan",
+  "rating": 4.8,
+  "reviews": 220,
+  "story": "Our most requested designer icon — fresh peppery bergamot over a radiant, smoky ambroxan-vanilla base. Instantly recognizable, endlessly versatile. Bright Calabrian bergamot opens into a spicy pepper-lavender heart with a touch of star anise, drying down to a warm vanilla-ambroxan trail with real staying power.",
+  "wear": "Works year-round for almost any occasion — office, dates, everyday wear.",
+  "top": [
+   "Calabrian Bergamot"
+  ],
+  "heart": [
+   "Sichuan Pepper",
+   "Lavender",
+   "Star Anise"
+  ],
+  "base": [
+   "Vanilla",
+   "Ambroxan"
+  ],
+  "longevity": 9,
+  "sillage": 8,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/dior-sauvage-5ml.webp",
+  "img10": "img/dior-sauvage-10ml.webp"
+ },
+ {
+  "id": "office-for-men",
+  "name": "Office for Men",
+  "family": "Fresh",
+  "gender": "Men",
+  "story": "A clean, quiet scent made for long working days.",
+  "wear": "Daytime, office and warm weather.",
+  "top": [
+   "Bergamot",
+   "Orris"
+  ],
+  "heart": [
+   "Jasmine",
+   "Ambroxan"
+  ],
+  "base": [
+   "Woods",
+   "Musk",
+   "Patchouli"
+  ],
+  "tagline": "Bergamot · Jasmine · Woods",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/office-for-men.webp",
+  "img5": "img/office-for-men-5ml.webp",
+  "img10": "img/office-for-men-10ml.webp"
+ },
+ {
+  "id": "tuscan-leather",
+  "name": "Tuscan Leather",
+  "family": "Woody",
+  "gender": "Unisex",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "Niche",
+  "img": "img/tuscan-leather.webp",
+  "tagline": "Raspberry · Suede · Leather",
+  "rating": 4.7,
+  "reviews": 58,
+  "story": "A raw yet refined leather composition — jammy raspberry meets rugged black suede, wrapped in night-blooming jasmine. Opens with a bold, almost jammy raspberry burst over black suede, moves into night-blooming jasmine and violet leaf, and settles into warm olibanum and smooth ambroxan.",
+  "wear": "Best for evenings, colder months, and anyone who wants a distinctive scent that leaves a lasting impression.",
+  "top": [
+   "Raspberry",
+   "Saffron",
+   "Black Suede"
+  ],
+  "heart": [
+   "Violet Leaf",
+   "Jasmine Sambac",
+   "Tobacco Flower"
+  ],
+  "base": [
+   "Olibanum",
+   "Ambroxan"
+  ],
+  "longevity": 9,
+  "sillage": 8,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/tuscan-leather-5ml.webp",
+  "img10": "img/tuscan-leather-10ml.webp"
  },
  {
   "id": "silk-musk",
@@ -248,7 +214,7 @@
   "price": 3500,
   "price30": 2000,
   "badge": "Everyday Musk",
-  "img": "img/silk-musk.png",
+  "img": "img/silk-musk.webp",
   "tagline": "Rose · Sandalwood · Musk",
   "rating": 4.4,
   "reviews": 21,
@@ -268,7 +234,648 @@
   ],
   "longevity": 7,
   "sillage": 5,
-  "t5": 280,
-  "t10": 440
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/silk-musk-5ml.webp",
+  "img10": "img/silk-musk-10ml.webp"
+ },
+ {
+  "id": "one-million",
+  "name": "One Million",
+  "family": "Oriental",
+  "gender": "Men",
+  "story": "Spicy, sweet and warm, with cinnamon over amber leather.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [
+   "Blood Mandarin",
+   "Peppermint"
+  ],
+  "heart": [
+   "Cinnamon",
+   "Rose"
+  ],
+  "base": [
+   "Leather",
+   "Amber"
+  ],
+  "tagline": "Blood Mandarin · Cinnamon · Leather",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/one-million.webp",
+  "img5": "img/one-million-5ml.webp",
+  "img10": "img/one-million-10ml.webp"
+ },
+ {
+  "id": "afnan-9pm",
+  "name": "Afnan 9PM",
+  "family": "Oriental",
+  "gender": "Men",
+  "story": "A sweet night-time scent of apple, cinnamon and vanilla.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [
+   "Apple",
+   "Cinnamon",
+   "Lavender",
+   "Bergamot"
+  ],
+  "heart": [
+   "Orange Blossom",
+   "Lily of the Valley"
+  ],
+  "base": [
+   "Vanilla",
+   "Tonka",
+   "Amber",
+   "Patchouli"
+  ],
+  "tagline": "Apple · Orange Blossom · Vanilla",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/afnan-9pm.webp",
+  "img5": "img/afnan-9pm-5ml.webp",
+  "img10": "img/afnan-9pm-10ml.webp"
+ },
+ {
+  "id": "dunhill-desire",
+  "name": "Dunhill Desire",
+  "family": "Woody",
+  "gender": "Men",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "Classic",
+  "img": "img/dunhill-desire.webp",
+  "tagline": "Bergamot · Rose · Teak Wood",
+  "rating": 4.5,
+  "reviews": 28,
+  "story": "A distinctive, sensual amber-woody classic — sharp citrus up top with a warm, seductive dry down. Crisp bergamot, lime and apple open into a woody rose-patchouli heart, finishing on warm vanilla, musk and labdanum.",
+  "wear": "Versatile year-round wear; equally suited to the office and evening occasions.",
+  "top": [
+   "Bergamot",
+   "Lime",
+   "Neroli",
+   "Apple"
+  ],
+  "heart": [
+   "Patchouli",
+   "Rose",
+   "Teak Wood"
+  ],
+  "base": [
+   "Vanilla",
+   "Musk",
+   "Labdanum"
+  ],
+  "longevity": 8,
+  "sillage": 6,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/dunhill-desire-5ml.webp",
+  "img10": "img/dunhill-desire-10ml.webp"
+ },
+ {
+  "id": "oud-ispahan",
+  "name": "Oud Ispahan",
+  "family": "Oriental",
+  "gender": "Unisex",
+  "story": "Damask rose wrapped in smoky oud.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [
+   "Labdanum"
+  ],
+  "heart": [
+   "Damask Rose"
+  ],
+  "base": [
+   "Oud",
+   "Sandalwood",
+   "Patchouli"
+  ],
+  "tagline": "Labdanum · Damask Rose · Oud",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/oud-ispahan.webp",
+  "img5": "img/oud-ispahan-5ml.webp",
+  "img10": "img/oud-ispahan-10ml.webp"
+ },
+ {
+  "id": "reef-33",
+  "name": "Reef 33",
+  "family": "Woody",
+  "gender": "Unisex",
+  "story": "A bold saffron and oud blend with a green rosemary heart.",
+  "wear": "Evenings and cooler months.",
+  "top": [
+   "Saffron"
+  ],
+  "heart": [
+   "Rosemary"
+  ],
+  "base": [
+   "Oud"
+  ],
+  "tagline": "Saffron · Rosemary · Oud",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/reef-33.webp",
+  "img5": "img/reef-33-5ml.webp",
+  "img10": "img/reef-33-10ml.webp"
+ },
+ {
+  "id": "arabian-tonka",
+  "name": "Arabian Tonka",
+  "family": "Oriental",
+  "gender": "Unisex",
+  "story": "Sweet tonka and brown sugar over oud and rose.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [
+   "Saffron",
+   "Bergamot"
+  ],
+  "heart": [
+   "Bulgarian Rose",
+   "Oud"
+  ],
+  "base": [
+   "Tonka Bean",
+   "Brown Sugar",
+   "Amber",
+   "White Musk"
+  ],
+  "tagline": "Saffron · Bulgarian Rose · Tonka Bean",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/arabian-tonka.webp",
+  "img5": "img/arabian-tonka-5ml.webp",
+  "img10": "img/arabian-tonka-10ml.webp"
+ },
+ {
+  "id": "santal-33",
+  "name": "Santal 33",
+  "family": "Woody",
+  "gender": "Unisex",
+  "story": "Smoky sandalwood with cardamom, iris and leather.",
+  "wear": "Evenings and cooler months.",
+  "top": [
+   "Cardamom",
+   "Violet"
+  ],
+  "heart": [
+   "Iris",
+   "Papyrus",
+   "Ambrox"
+  ],
+  "base": [
+   "Sandalwood",
+   "Cedarwood",
+   "Leather"
+  ],
+  "tagline": "Cardamom · Iris · Sandalwood",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/santal-33.webp",
+  "img5": "img/santal-33-5ml.webp",
+  "img10": "img/santal-33-10ml.webp"
+ },
+ {
+  "id": "black-oud",
+  "name": "Black Oud",
+  "family": "Woody",
+  "gender": "Unisex",
+  "story": "A dry, leathery oud with rose and saffron.",
+  "wear": "Evenings and cooler months.",
+  "top": [
+   "Lemon",
+   "Mandarin",
+   "Oud",
+   "Saffron"
+  ],
+  "heart": [
+   "Rose",
+   "Patchouli"
+  ],
+  "base": [
+   "Leather",
+   "Guaiac Wood",
+   "Sandalwood",
+   "White Musk"
+  ],
+  "tagline": "Lemon · Rose · Leather",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/black-oud.webp",
+  "img5": "img/black-oud-5ml.webp",
+  "img10": "img/black-oud-10ml.webp"
+ },
+ {
+  "id": "white-oud",
+  "name": "White Oud",
+  "family": "Oriental",
+  "gender": "Unisex",
+  "story": "A creamy, softer oud with vanilla and amber.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [
+   "Bergamot",
+   "Lemon",
+   "Cardamom",
+   "Lavender"
+  ],
+  "heart": [
+   "Oud",
+   "Rose",
+   "Jasmine"
+  ],
+  "base": [
+   "Amber",
+   "Vanilla",
+   "Sandalwood",
+   "White Musk"
+  ],
+  "tagline": "Bergamot · Oud · Amber",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/white-oud.webp",
+  "img5": "img/white-oud-5ml.webp",
+  "img10": "img/white-oud-10ml.webp"
+ },
+ {
+  "id": "pacific-chill",
+  "name": "Pacific Chill",
+  "family": "Fresh",
+  "gender": "Unisex",
+  "story": "A cool citrus and herb refresher built around blackcurrant.",
+  "wear": "Daytime, office and warm weather.",
+  "top": [
+   "Blackcurrant",
+   "Citron",
+   "Lemon",
+   "Mint"
+  ],
+  "heart": [
+   "Basil",
+   "Coriander",
+   "Carrot Seed"
+  ],
+  "base": [
+   "Ambrette"
+  ],
+  "tagline": "Blackcurrant · Basil · Ambrette",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/pacific-chill.webp",
+  "img5": "img/pacific-chill-5ml.webp",
+  "img10": "img/pacific-chill-10ml.webp"
+ },
+ {
+  "id": "david-beckham",
+  "name": "David Beckham",
+  "family": "Fresh",
+  "gender": "Men",
+  "story": "Citrus and spice over vetiver.",
+  "wear": "Daytime, office and warm weather.",
+  "top": [
+   "Bergamot",
+   "Grapefruit",
+   "Mandarin Leaf"
+  ],
+  "heart": [
+   "Pimento",
+   "Star Anise",
+   "Cardamom"
+  ],
+  "base": [
+   "Vetiver",
+   "Patchouli",
+   "White Amber"
+  ],
+  "tagline": "Bergamot · Pimento · Vetiver",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/david-beckham.webp",
+  "img5": "img/david-beckham-5ml.webp",
+  "img10": "img/david-beckham-10ml.webp"
+ },
+ {
+  "id": "black-ice",
+  "name": "Black Ice",
+  "family": "Fresh",
+  "gender": "Men",
+  "story": "A cool scent that dries down to vanilla, tonka and musk.",
+  "wear": "Daytime, office and warm weather.",
+  "top": [],
+  "heart": [],
+  "base": [
+   "Vanilla",
+   "Tonka",
+   "Musk"
+  ],
+  "tagline": "Vanilla",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/black-ice.webp",
+  "img5": "img/black-ice-5ml.webp",
+  "img10": "img/black-ice-10ml.webp"
+ },
+ {
+  "id": "cartier-pasha",
+  "name": "Cartier Pasha",
+  "family": "Fresh",
+  "gender": "Men",
+  "story": "A classic aromatic of mint and lavender over woods.",
+  "wear": "Daytime, office and warm weather.",
+  "top": [
+   "Mint",
+   "Mandarin",
+   "Anise",
+   "Lavender"
+  ],
+  "heart": [
+   "Oakmoss",
+   "Clary Sage"
+  ],
+  "base": [
+   "Sandalwood",
+   "Cedarwood",
+   "Patchouli",
+   "Amber"
+  ],
+  "tagline": "Mint · Oakmoss · Sandalwood",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/cartier-pasha.webp",
+  "img5": "img/cartier-pasha-5ml.webp",
+  "img10": "img/cartier-pasha-10ml.webp"
+ },
+ {
+  "id": "ombre-leather",
+  "name": "Ombre Leather",
+  "family": "Woody",
+  "gender": "Unisex",
+  "story": "Supple leather with cardamom, jasmine and moss.",
+  "wear": "Evenings and cooler months.",
+  "top": [
+   "Cardamom"
+  ],
+  "heart": [
+   "Black Leather",
+   "Jasmine Sambac"
+  ],
+  "base": [
+   "Patchouli",
+   "White Moss",
+   "Amber"
+  ],
+  "tagline": "Cardamom · Black Leather · Patchouli",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/ombre-leather.webp",
+  "img5": "img/ombre-leather-5ml.webp",
+  "img10": "img/ombre-leather-10ml.webp"
+ },
+ {
+  "id": "thomas-kosmala-4",
+  "name": "Thomas Kosmala No. 4",
+  "family": "Oriental",
+  "gender": "Unisex",
+  "story": "Orange blossom and lemon over warm amber.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [
+   "Bitter Orange Blossom",
+   "Lemon Zest"
+  ],
+  "heart": [
+   "Aromatic Spices"
+  ],
+  "base": [
+   "Woods",
+   "Amber",
+   "Musk",
+   "Vanilla"
+  ],
+  "tagline": "Bitter Orange Blossom · Aromatic Spices · Woods",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/thomas-kosmala-4.webp",
+  "img5": "img/thomas-kosmala-4-5ml.webp",
+  "img10": "img/thomas-kosmala-4-10ml.webp"
+ },
+ {
+  "id": "acqua-profondo",
+  "name": "Acqua Profondo",
+  "family": "Fresh",
+  "gender": "Men",
+  "story": "A deep marine scent with aromatic herbs.",
+  "wear": "Daytime, office and warm weather.",
+  "top": [
+   "Marine Notes",
+   "Green Mandarin"
+  ],
+  "heart": [
+   "Lavender",
+   "Rosemary",
+   "Cypress"
+  ],
+  "base": [
+   "Patchouli",
+   "Musk",
+   "Amber"
+  ],
+  "tagline": "Marine Notes · Lavender · Patchouli",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/acqua-profondo.webp",
+  "img5": "img/acqua-profondo-5ml.webp",
+  "img10": "img/acqua-profondo-10ml.webp"
+ },
+ {
+  "id": "romantic-coffee",
+  "name": "Romantic Coffee",
+  "family": "Oriental",
+  "gender": "Unisex",
+  "story": "A warm, coffee-inspired scent.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [],
+  "heart": [],
+  "base": [],
+  "tagline": "Coffee · Warm · Sweet",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/romantic-coffee.webp",
+  "img5": "img/romantic-coffee-5ml.webp",
+  "img10": "img/romantic-coffee-10ml.webp"
+ },
+ {
+  "id": "red-tobacco",
+  "name": "Red Tobacco",
+  "family": "Woody",
+  "gender": "Unisex",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "Niche",
+  "img": "img/red-tobacco.webp",
+  "tagline": "Saffron · Oud · Vanilla",
+  "rating": 4.6,
+  "reviews": 47,
+  "story": "A rich, smoky-sweet composition — warm spice and agarwood over a plush vanilla-amber base. Opens with warm saffron, cinnamon and a hint of Nepalese oud, moves into a soft patchouli-jasmine heart, and finishes on plush vanilla, amber and white musk.",
+  "wear": "Perfect for cold evenings, celebrations, and anyone who loves a smoky, oud-forward gourmand.",
+  "top": [
+   "Saffron",
+   "Cinnamon",
+   "Incense",
+   "Nutmeg",
+   "White Peach",
+   "Green Apple",
+   "Nepalese Oud"
+  ],
+  "heart": [
+   "Patchouli",
+   "Jasmine"
+  ],
+  "base": [
+   "Amber",
+   "Vetiver",
+   "Vanilla Pods",
+   "White Musk"
+  ],
+  "longevity": 9,
+  "sillage": 7,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/red-tobacco-5ml.webp",
+  "img10": "img/red-tobacco-10ml.webp"
+ },
+ {
+  "id": "gucci-rush",
+  "name": "Gucci Rush",
+  "family": "Oriental",
+  "gender": "Women",
+  "story": "Bright florals on a sweet vanilla and patchouli base.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [
+   "Gardenia",
+   "Freesia"
+  ],
+  "heart": [
+   "Jasmine",
+   "Turkish Rose"
+  ],
+  "base": [
+   "Vanilla",
+   "Patchouli",
+   "Vetiver"
+  ],
+  "tagline": "Gardenia · Jasmine · Vanilla",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/gucci-rush.webp",
+  "img5": "img/gucci-rush-5ml.webp",
+  "img10": "img/gucci-rush-10ml.webp"
+ },
+ {
+  "id": "gucci-flora",
+  "name": "Gucci Flora",
+  "family": "Musk",
+  "gender": "Women",
+  "story": "A sweet white floral led by gardenia.",
+  "wear": "Every day, whenever you want something soft.",
+  "top": [
+   "Pear Blossom"
+  ],
+  "heart": [
+   "White Gardenia",
+   "Jasmine"
+  ],
+  "base": [
+   "Brown Sugar",
+   "Patchouli"
+  ],
+  "tagline": "Pear Blossom · White Gardenia · Brown Sugar",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/gucci-flora.webp",
+  "img5": "img/gucci-flora-5ml.webp",
+  "img10": "img/gucci-flora-10ml.webp"
+ },
+ {
+  "id": "jadore",
+  "name": "J'adore",
+  "family": "Fresh",
+  "gender": "Women",
+  "story": "A radiant floral bouquet of ylang-ylang, rose and jasmine.",
+  "wear": "Daytime, office and warm weather.",
+  "top": [
+   "Ylang-Ylang"
+  ],
+  "heart": [
+   "Damask Rose",
+   "Jasmine"
+  ],
+  "base": [
+   "Tuberose"
+  ],
+  "tagline": "Ylang-Ylang · Damask Rose · Tuberose",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/jadore.webp",
+  "img5": "img/jadore-5ml.webp",
+  "img10": "img/jadore-10ml.webp"
+ },
+ {
+  "id": "miss-dior",
+  "name": "Miss Dior",
+  "family": "Musk",
+  "gender": "Women",
+  "story": "A soft, sensual floral with a touch of vanilla.",
+  "wear": "Every day, whenever you want something soft.",
+  "top": [],
+  "heart": [],
+  "base": [
+   "Vanilla"
+  ],
+  "tagline": "Vanilla",
+  "price": 3500,
+  "price30": 2000,
+  "t10": 650,
+  "t5": 350,
+  "img": "img/miss-dior.webp",
+  "img5": "img/miss-dior-5ml.webp",
+  "img10": "img/miss-dior-10ml.webp"
  }
 ]

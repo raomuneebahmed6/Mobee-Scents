@@ -4,7 +4,7 @@ export const WA = '923006622266', FREE_SHIP = 3500
 export const waLink = t => `https://wa.me/${WA}?text=${encodeURIComponent(t)}`
 const get = async urls => { for (const u of urls) { try { const r = await fetch(B + u); if (r.ok) return await r.json() } catch {} } return null }
 let pc, cc
-export async function getProducts() { if (pc) return pc; const d = await get(['api/products.php', 'products.json']); return Array.isArray(d) ? (pc = d.map(p => ({ ...p, img: B + p.img }))) : [] }
+export async function getProducts() { if (pc) return pc; const d = await get(['api/products.php', 'products.json']); return Array.isArray(d) ? (pc = d.map(p => ({ ...p, img: B + p.img, img5: p.img5 && B + p.img5, img10: p.img10 && B + p.img10 }))) : [] }
 export async function getConfig() { return cc || (cc = (await get(['api/config.php', 'config.json'])) || { sale: { active: false }, boxes: [] }) }
 export async function placeOrder(payload) {
   const r = await fetch(B + 'api/order.php', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload) })

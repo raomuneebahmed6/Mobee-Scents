@@ -15,6 +15,6 @@ export default function Testers() {
       <h3>{b.name}</h3><p>{b.includes.map(id => ps.find(p => p.id === id)?.name).filter(Boolean).join(' · ')}</p>
       <div className="brow"><Price list={b.price}/><button className="btn" onClick={() => addBox(b, img(b.includes[0]))}>Add box</button></div></article>)}</div></section>
     <section className="wrap seo"><h2>Single testers</h2>
-      <div className="trows">{ps.map(p => <div className="trow rv" key={p.id}><img src={p.img} alt=""/><div><b>{p.name}</b><small>{p.tagline}</small></div>
+      <div className="trows">{ps.map(p => <div className="trow rv" key={p.id}><img src={p.img10 || p.img} alt=""/><div><b>{p.name}</b><small>{p.tagline}</small></div>
         <button onClick={() => add(p, 5, p.t5)}>5 ml · {inr(p.t5)}</button><button onClick={() => add(p, 10, p.t10)}>10 ml · {inr(p.t10)}</button></div>)}</div></section></>)
 }
