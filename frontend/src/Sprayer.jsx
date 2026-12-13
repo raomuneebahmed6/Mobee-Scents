@@ -11,7 +11,7 @@ const SPOTS = [[18, 17], [40, 9], [68, 20], [86, 10], [24, 41], [82, 49], [11, 6
 export default function Sprayer({ p, size }) {
   const [shots, setShots] = useState(0), open = shots > 0
   useEffect(() => setShots(0), [p.id])
-  const src = p.img.replace('.webp', size === 30 ? '-30ml-cut.webp' : '-cut.webp')
+  const src = p.img.replace('.webp', size === 50 ? '-cut.webp' : `-${size}ml-cut.webp`)
   const notes = [...new Set([...p.top, ...p.heart, ...p.base])].slice(0, SPOTS.length)
   const spray = () => { spraySound(); setShots(s => s + 1) }
   return (

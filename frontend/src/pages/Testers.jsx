@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { getProducts, inr } from '../api.js'
 import { useCart } from '../cart.jsx'
@@ -16,6 +17,6 @@ export default function Testers() {
       <h3>{b.name}</h3><p>{b.includes.map(id => ps.find(p => p.id === id)?.name).filter(Boolean).join(' · ')}</p>
       <div className="brow"><Price list={b.price}/><button className="btn" onClick={() => addBox(b, img(b.includes[0]))}>Add box</button></div></article>)}</div></section>
     <section className="wrap seo"><h2>Single testers</h2>
-      <div className="trows">{ps.map(p => <div className="trow rv" key={p.id}><img className="tscene" src={`/img/scene/${p.id}-10ml.webp`} alt={p.name + ' 10 ml tester'} width="800" height="1000" loading="lazy"/><div><b>{p.name}</b><small>{p.tagline}</small></div>
+      <div className="trows">{ps.map(p => <div className="trow rv" key={p.id}><Link to={`/product/${p.id}?size=10`} aria-label={'Open the ' + p.name + ' tester and press the sprayer'}><img className="tscene" src={`/img/scene/${p.id}-10ml.webp`} alt={p.name + ' 10 ml tester'} width="800" height="1000" loading="lazy"/></Link><div><b>{p.name}</b><small>{p.tagline}</small></div>
         <button onClick={() => add(p, 5, p.t5)}>5 ml · {inr(p.t5)}</button><button onClick={() => add(p, 10, p.t10)}>10 ml · {inr(p.t10)}</button></div>)}</div></section></>)
 }

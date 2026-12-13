@@ -317,3 +317,26 @@ footer{background:#000;color:#fff;display:grid;grid-template-columns:2fr 1fr 1.3
 .previews li{border:1px solid var(--line);border-radius:18px;padding:18px 20px}.previews li small{display:block;color:var(--mut)}.previews li .stars em{display:none}
 .revdone{margin-top:22px;font-size:18px}
 @media(max-width:600px){.revform{grid-template-columns:1fr}.revform>*{grid-column:1/-1}.revform>.btn{justify-self:stretch}}
+/* testers get the same press-the-sprayer bottle */
+.flask.s10{height:62%;aspect-ratio:94/640}.flask.s5{height:49%;aspect-ratio:101/500}
+.flask.s10 .body{clip-path:inset(27.2% 0 0 0)}.flask.s10 .cap{clip-path:inset(0 0 72.8% 0)}
+.flask.s5 .body{clip-path:inset(42.8% 0 0 0)}.flask.s5 .cap{clip-path:inset(0 0 57.2% 0)}
+.flask.s10 .nozzle,.flask.s5 .nozzle{left:30%;width:40%}.flask.s10 .nozzle{top:22%;height:5.4%}.flask.s5 .nozzle{top:35.6%;height:7.4%}
+.flask.s10 .nozzle i,.flask.s5 .nozzle i{width:3px;height:3px}
+.flask.s10 .press,.flask.s5 .press{left:-80%;width:260%;top:0;height:44%}
+.spr.on .flask.s10 .cap,.spr.on .flask.s5 .cap{transform:translate(190%,-30%) rotate(28deg)}
+.flask.s10 .spraycv,.flask.s5 .spraycv{left:-340%;width:780%}.flask.s5 .spraycv{top:-41%}
+/* gallery thumbnails: one shape, the picture clipped to it, no scrollbar */
+.thumbs{flex-wrap:wrap;justify-content:center;overflow:visible;gap:8px;padding:4px 0}
+.thumbs button{flex:0 0 58px;height:73px;border:2px solid transparent;border-radius:12px;overflow:hidden;background:var(--soft);outline:0;transition:border-color .2s,transform .2s}
+.thumbs button:hover{transform:translateY(-3px)}.thumbs button.on{border-color:#000;outline:0}.thumbs button img{display:block;border-radius:10px}
+.trow a{display:block}
+/* product facts written out, no dropdowns */
+.pfacts>div{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-top:22px}
+.pfacts article{border:1px solid var(--line);border-top:3px solid var(--c);border-radius:18px;padding:22px 24px;background:#fff}
+.pfacts h3{font:600 20px/1.25 var(--display);margin:0 0 8px}.pfacts p{margin:0;color:#333;font-size:15px;line-height:1.65}
+@media(max-width:1000px){.pfacts>div{grid-template-columns:1fr 1fr}}@media(max-width:640px){.pfacts>div{grid-template-columns:1fr}}
+/* thumbnails: one even row on wide screens, an even five-column grid on phones */
+.pdp .thumbs{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,62px);justify-content:center;gap:6px}
+.pdp .thumbs button{width:100%;height:auto;aspect-ratio:4/5}
+@media(max-width:700px){.pdp .thumbs{grid-auto-flow:row;grid-template-columns:repeat(5,minmax(0,1fr))}}

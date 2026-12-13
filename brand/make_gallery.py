@@ -1,4 +1,4 @@
-# Box shots (every perfume, on our plain black/white boxes) and the two model photos. Run from repo root.
+# Box shots (every perfume, on our plain black/white boxes) and the model photo. Run from repo root.
 import json
 from PIL import Image, ImageDraw, ImageFont, ImageFilter
 P = json.load(open('backend/data/products.json', encoding='utf-8'))
@@ -28,9 +28,6 @@ for p in P:
     im.paste((10, 8, 6, 255), (0, 0), sh.filter(ImageFilter.GaussianBlur(12)))
     im.alpha_composite(b, (bx - b.width // 2, base - h))
     im.convert('RGB').resize((1000, 1250), Image.LANCZOS).save(f"{OUT}box-{p['id']}.webp", 'WEBP', quality=82)
-for n in ('him', 'her'):
+for n in ('her',):   # the man's photo was dropped: it looked generated
     im = Image.open(f'brand/ai/mobee-model-{n}.jpg').convert('RGB')
-    if n == 'him':  # hide the dark strip the generator left across the label
-        col = im.getpixel((262, 838))
-        ImageDraw.Draw(im).rectangle((256, 842, 409, 882), fill=col)
     im.resize((1000, 1250), Image.LANCZOS).save(f'{OUT}model-{n}.webp', 'WEBP', quality=84)
