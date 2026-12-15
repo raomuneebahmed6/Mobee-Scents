@@ -28,7 +28,7 @@ export default function Product() {
   if (!all.length) return <p className="wrap">Loading…</p>; if (!p) return <p className="wrap">Perfume not found. <Link to="/shop">Back to shop</Link></p>
   const notes = [['Top notes', p.top], ['Heart notes', p.heart], ['Base notes', p.base]].filter(([, v]) => v.length)
   const sections = [...productFaq(p).map(([q, a]) => [q, <p>{a}</p>]), ['Delivery and returns', <p>{S.product.delivery}</p>]]
-  const shots = [[`/img/photo/${p.id}.webp`, `${p.name} impression perfume, Mobee Scents 50 ml bottle`], [`/img/gallery/box-${p.id}.webp`, `${p.name} with its box`], [`/img/cards/${p.id}.webp`, `${p.name} fragrance notes`], [`/img/${p.id}.webp`, `${p.name} 50 ml bottle on white`]]
+  const shots = [[`/img/photo/${p.id}.webp?v=2`, `${p.name} impression perfume, Mobee Scents 50 ml bottle`], [`/img/gallery/box-${p.id}.webp`, `${p.name} with its box`], [`/img/cards/${p.id}.webp`, `${p.name} fragrance notes`], [`/img/${p.id}.webp`, `${p.name} 50 ml bottle on white`]]
   const views = [...SIZES.map(([sz]) => sz), ...shots.map(([src]) => src)]
   const show = v => typeof v === 'number' ? (setSize(v), setShot(null)) : setShot(v)
   const step = d => show(views[(views.indexOf(shot ?? size) + d + views.length) % views.length])

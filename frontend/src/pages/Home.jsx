@@ -53,7 +53,7 @@ export default function Home() {
 
     <section className="band"><div className="wrap"><div className="head"><h2>{h.picksTitle}</h2></div>
       <div className="picks">{picks.map(([p, why]) => <article key={p.id} style={{ '--c': p.color }}>
-        <Link to={'/product/' + p.id} className="pimg2"><img src={`/img/card/${p.id}.webp`} alt={`${p.name} impression perfume`} loading="lazy"/></Link>
+        <Link to={'/product/' + p.id} className="pimg2"><img src={`/img/card/${p.id}.webp?v=2`} alt={`${p.name} impression perfume`} loading="lazy"/></Link>
         <h3>{p.name}</h3><p className="why1">{why}</p><p>{p.story}</p>
         <button className="btn" onClick={() => add(p, 50, p.price)}>Add 50 ml, {inr(px(p.price))}</button></article>)}</div></div></section>
 

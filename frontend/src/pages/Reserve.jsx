@@ -18,7 +18,7 @@ export default function Reserve() {
       <Banner name="premium" title={S.reserve.bannerTitle} text={S.reserve.bannerText}/>
       <div className="rgrid">{list.map(([p, line]) => (
         <article className="rcard rv" key={p.id}>
-          <Link className="rpic" to={'/product/' + p.id}><img src={`/img/reserve/${p.id}.webp`} alt={`${p.name} impression perfume by Mobee Scents`} width="800" height="1200" loading="lazy"/></Link>
+          <Link className="rpic" to={'/product/' + p.id}><img src={`/img/reserve/${p.id}.webp?v=2`} alt={`${p.name} impression perfume by Mobee Scents`} width="800" height="1200" loading="lazy"/></Link>
           <h2>{p.name}</h2><p className="rline">{line}</p>
           <p className="rnotes">{[...p.top.slice(0, 2), ...p.heart.slice(0, 1), ...p.base.slice(0, 2)].join(', ')}</p>
           <div className="rbtns">{[50, 30].map(s => <button key={s} onClick={() => add(p, s, listPrice(p, s))}><b>{inr(px(listPrice(p, s)))}</b><span>Add {s} ml</span></button>)}</div>
