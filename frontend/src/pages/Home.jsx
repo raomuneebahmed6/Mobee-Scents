@@ -31,7 +31,7 @@ export default function Home() {
     <HeroSlider/>
     <section className="wrap about">
       <div><h2>{ABOUT.title}</h2>{ABOUT.text.map(t => <p key={t}>{t}</p>)}<Link className="more" to="/shop">See what we make</Link></div>
-      <img className="aimg" src="/img/banners/about.webp?v=2" alt="Twelve Mobee Scents perfumes displayed on a walnut and gold rack" width="1200" height="900" loading="lazy"/></section>
+      <img className="aimg" src="/img/banners/about.webp?v=3" alt="Mobee Scents impression perfumes, Creed Aventus, Gucci Flora and Dior Sauvage, in natural light" width="1200" height="900" loading="lazy"/></section>
 
     <section className="hero" style={{ '--hc': hc }}>
       <h1>{h.heroTitle} <em>{h.heroAccent}</em></h1>
