@@ -131,6 +131,41 @@ function results() {
       c.campaigns?.length ? [h('h3', { style: 'margin-top:14px' }, 'Campaigns, last 7 days'), c.campaigns.map(x => h('div.tr', h('span', x.name), h('small', 'Rs. ' + Math.round(x.spend).toLocaleString('en-IN') + ' · reach ' + x.reach.toLocaleString('en-IN') + ' · ' + x.clicks + ' clicks')))] : null),
     h('small', 'Updated ' + ago(c.at))]
 }
+
+// Simple review page: what is ready to post, what the team made, what is done.
+const READY_TABS = [['ready', 'Ready to post'], ['made', 'Made by the team'], ['done', 'Done']]
+const tagsOf = t => [...new Set((t || '').match(/#[\p{L}\p{N}_]+/gu) || [])]
+function readyCard(it) {
+  const w = lintOf(it).filter(([, t]) => !/posting time/.test(t)), blocked = w.some(([l]) => l === 'block'), tags = tagsOf(it.caption), plats = (it.platforms || []).map(p => PF[p]).join(' and ') || 'nowhere yet'
+  const go = async () => { if (!confirm('Post this now on ' + plats + '?')) return; const d = await tact('decide', { id: it.id, do: 'now' }); if (d) { const r = T.items.find(i => i.id === it.id); toast(r?.status === 'published' ? 'Posted' : 'Tried to post, see the message on the card'); draw() } }
+  const back = async () => { const n = prompt('What should the team change?'); if (n !== null && await tact('decide', { id: it.id, do: 'reject', note: n })) draw() }
+  const edit = () => { document.querySelector('main').replaceChildren(title('Edit', null, h('a.btn', { href: '#ready' }, 'Back')), itemForm(it)) }
+  return h('div.panel.rcard',
+    h('div.rmedia', it.media?.length ? mediaEl(it.media[0]) : h('div.nomedia', ic('pictures'), h('small', 'No picture')), it.media?.length > 1 ? h('b.more', '+' + (it.media.length - 1)) : null),
+    h('div.rinfo', h('div.row', h('b', it.title), h('small', nice(it.type))),
+      h('div.rline', h('small', 'Posts on'), h('b', plats)),
+      h('div.rline', h('small', 'When'), h('b', it.scheduledAt ? when(it.scheduledAt) : 'Right away when you press Post')),
+      h('small', 'Caption'), h('p.cap.full', it.caption || h('i', 'No caption yet')),
+      tags.length ? h('div.tags', tags.map(t => h('span.chip', t))) : h('small', 'No hashtags in the caption'),
+      w.length ? h('ul.lint', w.map(([l, t]) => h('li.' + l, t))) : null, it.error ? h('p.bad', it.error) : null,
+      h('small', 'Made by ' + (T.agents.find(a => a.id === it.agent)?.name || 'the team') + ', ' + ago(it.updated)),
+      h('div.row', h('button.primary.big', { disabled: blocked || !it.media?.length && (it.platforms || []).includes('instagram'), title: blocked ? 'Fix the red problems first' : '', onclick: go }, 'Post'), h('button', { onclick: back }, 'Send back'), h('button', { onclick: edit }, 'Edit'))))
+}
+async function ready(m, sub) {
+  const tab = READY_TABS.some(([k]) => k === sub) ? sub : 'ready'
+  if (!T) { try { T = await tapi('state') } catch (e) { toast(e.message, true); return } } else tapi('state').then(d => { T = d; if (location.hash.startsWith('#ready')) paint() }).catch(() => 0)
+  const by = (...st) => T.items.filter(i => st.includes(i.status)), body = h('div')
+  const paint = () => {
+    const lists = { ready: by('review'), made: by('idea', 'draft', 'rendering', 'rejected', 'failed'), done: by('scheduled', 'posting', 'published') }
+    const short = it => h('div.panel.dcard', h('div.dmedia', it.media?.length ? mediaEl(it.media[0]) : h('div.nomedia', ic('pictures'))), h('div', h('div.row', h('b', it.title), statTag(it.status), (it.platforms || []).map(p => h('span.chip', PF[p]))), h('p.cap', (it.caption || '').slice(0, 160)), it.error ? h('p.bad', it.error) : null,
+      h('small', it.status === 'published' ? 'Posted ' + (it.publishedAt ? when(it.publishedAt) : '') : it.scheduledAt ? 'Goes out ' + when(it.scheduledAt) : 'Updated ' + ago(it.updated))))
+    m.replaceChildren(title('Ready to post', 'Look at each post, then press Post. The team does the rest.'),
+      h('div.tabs', READY_TABS.map(([k, l]) => h('a' + (k === tab ? '.on' : ''), { href: '#ready/' + k }, l, lists[k].length ? h('b', String(lists[k].length)) : null))), body)
+    const L = lists[tab]
+    body.replaceChildren(...(L.length ? (tab === 'ready' ? L.map(readyCard) : L.sort((a, b) => new Date(b.updated || 0) - new Date(a.updated || 0)).map(short)) : [h('div.panel', empty(tab === 'ready' ? 'Nothing to approve right now. New posts from the team appear here.' : tab === 'made' ? 'No drafts at the moment.' : 'Nothing posted or scheduled yet.', 'chat'))]))
+  }
+  paint()
+}
 let ADS = null, adsRange = 'last_7d', adsOpen = {}
 const RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['last_7d', '7 days'], ['last_30d', '30 days'], ['maximum', 'All time']]
 function ads() {
