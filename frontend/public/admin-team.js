@@ -131,7 +131,8 @@ function results() {
   if (!c.at) return [h('div.panel', empty(T.meta.connected ? 'No results yet. Press "Refresh Meta results" at the top.' : 'Connect Meta first (Meta setup page).', 'connect'))]
   const pr = (a, b) => h('div.tr', h('span', a), h('b', String(b)))
   const post = (p, k) => h('div.tr', h('span', h('a', { href: p.url, target: '_blank', rel: 'noreferrer' }, p.text || '(no text)'), h('br'), h('small', when(p.at))), h('small', k.map(([n, v]) => v + ' ' + n).join(' · ')))
-  return [c.errors?.length ? h('div.panel', h('b', 'Meta said:'), c.errors.map(e => h('p.bad', e))) : null,
+  const dead = (c.errors || []).some(e => /code 190|access token|session has expired/i.test(e))
+  return [dead ? h('div.panel', h('b.bad', 'The Meta token has expired, so Meta will not give any results.'), h('p', 'Make a new long token and save it on the ', h('a', { href: '#metasetup' }, 'Meta setup page'), '. Posts will not go out until then.'), h('details', h('summary', 'What Meta said'), c.errors.map(e => h('p.bad', e)))) : c.errors?.length ? h('div.panel', h('b', 'Meta said:'), c.errors.map(e => h('p.bad', e))) : null,
     h('div.cols',
       h('div.panel', panelTitle('chat', 'Facebook page'), c.page ? [pr('Page', c.page.name), pr('Followers', (c.page.followers_count ?? c.page.fan_count ?? 0).toLocaleString('en-IN'))] : h('small', 'No data'), (c.fbPosts || []).map(p => post(p, [['reactions', p.reactions], ['comments', p.comments], ['shares', p.shares]]))),
       h('div.panel', panelTitle('pictures', 'Instagram'), c.ig ? [pr('Account', '@' + c.ig.username), pr('Followers', (c.ig.followers_count || 0).toLocaleString('en-IN')), pr('Posts', c.ig.media_count || 0)] : h('small', 'No data'), (c.igPosts || []).map(p => post(p, [['likes', p.likes], ['comments', p.comments]])))),

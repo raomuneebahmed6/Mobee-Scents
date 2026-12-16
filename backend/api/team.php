@@ -61,7 +61,7 @@ function notifyOwner($subject, $body) { // email to the owner; the address is se
 function refreshTokenInfo() { // asks Meta when the saved token stops working, so the window can warn in time
   $m = metaCfg(); if (empty($m['token'])) return;
   $d = graph('GET', 'debug_token', ['input_token' => $m['token']], $m['token']);
-  $info = isset($d['error']) ? ['at' => date('c'), 'error' => $d['error']] : ['at' => date('c'), 'valid' => (bool)($d['data']['is_valid'] ?? false), 'expires' => (int)($d['data']['expires_at'] ?? 0), 'scopes' => $d['data']['scopes'] ?? []];
+  $info = isset($d['error']) ? (preg_match('/code 190|expired|validating access token/i', (string)$d['error']) ? ['at' => date('c'), 'valid' => false, 'expires' => 0, 'scopes' => []] : ['at' => date('c'), 'error' => $d['error']]) : ['at' => date('c'), 'valid' => (bool)($d['data']['is_valid'] ?? false), 'expires' => (int)($d['data']['expires_at'] ?? 0), 'scopes' => $d['data']['scopes'] ?? []];
   change('team-meta', function (&$m) use ($info) { $m['tokenInfo'] = $info; });
 }
 function publicState($t, $owner) {
@@ -346,6 +346,7 @@ switch ($act) {
       $c['ads'] = $ads;
     }
     tchange(function (&$t) use ($c) { $t['cache'] = $c; logline($t, 'ads', 'Meta results refreshed' . ($c['errors'] ? ' (' . count($c['errors']) . ' problems)' : '')); });
+    if (preg_grep('/code 190/', $c['errors'] ?? [])) refreshTokenInfo(); // so the red "token expired" banner shows up
     out(publicState(team(), true));
   }
 
