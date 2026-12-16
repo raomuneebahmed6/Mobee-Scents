@@ -152,6 +152,13 @@ function order(m, o) {
     h('button.danger', { onclick: async () => { if (confirm('Delete order ' + o.id + ' for good?')) { if (await act('order', { id: o.id, delete: true }, 'Order deleted')) location.hash = 'orders' } } }, 'Delete this order'))
 }
 
+function editReview(panel, r, field, send) {
+  const name = h('input', { value: r.name }), city = h('input', { value: r.city || '' }), text = h('textarea', { rows: 4 }), rating = h('select', [5, 4, 3, 2, 1].map(n => h('option', { value: n }, n + ' stars')))
+  const prod = h('select', D.products.map(p => h('option', { value: p.id }, p.name)))
+  text.value = r.text; rating.value = String(r.rating); prod.value = r.product
+  panel.replaceChildren(panelTitle('chat', 'Edit review'), h('div.form', field('Customer name', name), field('City', city), field('Perfume', prod), field('Stars', rating), field('Their words', text, true)),
+    h('p.row', h('button.primary', { onclick: () => send({ do: 'edit', key: r.key, name: name.value, city: city.value, product: prod.value, rating: rating.value, text: text.value }) }, 'Save changes'), h('button', { onclick: () => draw() }, 'Cancel')))
+}
 function reviews(m) {
   const field = (l, el, wide) => h('label.field' + (wide ? '.wide' : ''), h('span', l), el)
   const prod = h('select', h('option', { value: '' }, 'Choose perfume'), D.products.map(p => h('option', { value: p.id }, p.name)))
@@ -162,7 +169,7 @@ function reviews(m) {
       h('div.form', field('Customer name', name), field('City', city), field('Perfume', prod), field('Stars', rating), field('Their words', text, true)),
       h('p', h('button.primary', { onclick: () => send({ do: 'add', name: name.value, city: city.value, product: prod.value, rating: rating.value, text: text.value }) }, 'Publish review'))),
     D.reviews.length ? D.reviews.map(r => h('div.panel', h('div.row', h('b', r.name), h('span.stars', '★'.repeat(r.rating)), h('small', [r.city, r.product, when(r.created)].filter(Boolean).join('  |  ')), tag(r.status === 'approved' ? 'approved' : 'pending')),
-      h('p', r.text), h('div.row', r.status === 'approved' ? h('button', { onclick: () => send({ do: 'hide', key: r.key }) }, 'Hide') : h('button.primary', { onclick: () => send({ do: 'approve', key: r.key }) }, 'Approve'),
+      h('p', r.text), h('div.row', h('button', { onclick: ev => editReview(ev.target.closest('.panel'), r, field, send) }, 'Edit'), r.status === 'approved' ? h('button', { onclick: () => send({ do: 'hide', key: r.key }) }, 'Hide') : h('button.primary', { onclick: () => send({ do: 'approve', key: r.key }) }, 'Approve'),
         h('button.danger', { onclick: () => confirm('Delete this review?') && send({ do: 'delete', key: r.key }) }, 'Delete')))) : h('div.panel', empty('No reviews yet.', 'reviews')))
 }
 

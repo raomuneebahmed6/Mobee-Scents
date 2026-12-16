@@ -97,6 +97,12 @@ switch ($act) {
         return;
       }
       foreach ($all as $i => $r) if ($r['key'] === ($in['key'] ?? '')) {
+        if ($in['do'] === 'edit') {
+          $name = clean($in['name'] ?? '', 40); $text = clean($in['text'] ?? '', 600); $rating = (int)($in['rating'] ?? 0);
+          if (mb_strlen($name) < 2 || mb_strlen($text) < 5 || $rating < 1 || $rating > 5) fail('Fill in the name, the stars and the words');
+          if (!in_array($in['product'] ?? '', array_column(products(true), 'id'), true)) fail('Choose the perfume');
+          $all[$i] = array_merge($r, ['name' => $name, 'city' => clean($in['city'] ?? '', 40), 'product' => $in['product'], 'rating' => $rating, 'text' => $text, 'edited' => date('c')]);
+        }
         if ($in['do'] === 'approve') $all[$i]['status'] = 'approved';
         if ($in['do'] === 'hide') $all[$i]['status'] = 'pending';
         if ($in['do'] === 'delete') array_splice($all, $i, 1);
