@@ -56,7 +56,7 @@ function logline(&$t, $who, $text) { array_unshift($t['log'], ['t' => date('c'),
 function metaCfg() { return read('team-meta', []); }
 function notifyOwner($subject, $body) { // email to the owner; the address is set in the Meta setup tab
   $to = metaCfg()['notifyEmail'] ?? ''; if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return;
-  $body .= "\n\nOpen the portal: https://mobeescents.com/admin.html#ready\n";
+  $body .= "\n\nOpen the portal: https://mobeescents.com/admin#ready\n";
   @mail($to, '=?UTF-8?B?' . base64_encode('Mobee: ' . $subject) . '?=', $body, "From: Mobee Team <noreply@mobeescents.com>\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0");
 }
 function refreshTokenInfo() { // asks Meta when the saved token stops working, so the window can warn in time
