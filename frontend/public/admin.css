@@ -50,7 +50,7 @@ main{margin-left:250px;padding:30px 34px 80px;max-width:1260px}
 .panel>h2 .ic{color:var(--gold)}
 .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:18px}
 .stat{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px;box-shadow:0 14px 34px -28px #5a431a66}
-.stat b{display:block;font:600 34px/1.2 var(--display);margin:6px 0 0}
+.stat b{display:block;font:600 32px/1.2 var(--text);font-variant-numeric:lining-nums tabular-nums;letter-spacing:-.01em;margin:6px 0 0}
 .badge{display:grid;place-items:center;width:46px;height:46px;border-radius:50%;margin-bottom:10px;background:var(--b,#f7ecd8);color:var(--a,#9a6f22)}
 .badge .ic{width:23px;height:23px}
 .stats>:nth-child(4n+2) .badge{--b:#fbe4ea;--a:#c4466a}

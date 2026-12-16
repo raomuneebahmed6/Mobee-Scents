@@ -99,17 +99,19 @@ function publishItem(&$it) {
   $m = metaCfg(); if (empty($m['token'])) return ['_all' => 'Meta is not connected yet.'];
   $res = []; $media = array_map('absUrl', $it['media'] ?? []); $cap = $it['caption'] ?? '';
   $video = $media && isVideo($media[0]);
+  $pt = $m['token']; // Facebook wants the Page's own token, which Meta gives to the owner's user token
+  if (!empty($m['pageId'])) { $g = graph('GET', $m['pageId'], ['fields' => 'access_token'], $m['token']); if (!empty($g['access_token'])) $pt = $g['access_token']; }
   foreach ($it['platforms'] ?? [] as $pf) {
     if (!empty($it['posted'][$pf])) continue; // already out; a retry must never post twice
     if ($pf === 'facebook') {
       if (empty($m['pageId'])) { $res[$pf] = ['error' => 'Page ID missing']; continue; }
-      if (!$media) $r = graph('POST', "{$m['pageId']}/feed", ['message' => $cap], $m['token']);
-      elseif ($video) $r = graph('POST', "{$m['pageId']}/videos", ['file_url' => $media[0], 'description' => $cap], $m['token']);
-      elseif (count($media) === 1) $r = graph('POST', "{$m['pageId']}/photos", ['url' => $media[0], 'message' => $cap], $m['token']);
+      if (!$media) $r = graph('POST', "{$m['pageId']}/feed", ['message' => $cap], $pt);
+      elseif ($video) $r = graph('POST', "{$m['pageId']}/videos", ['file_url' => $media[0], 'description' => $cap], $pt);
+      elseif (count($media) === 1) $r = graph('POST', "{$m['pageId']}/photos", ['url' => $media[0], 'message' => $cap], $pt);
       else {
         $ids = []; $r = [];
-        foreach ($media as $u) { $p = graph('POST', "{$m['pageId']}/photos", ['url' => $u, 'published' => 'false'], $m['token']); if (isset($p['error'])) { $r = $p; break; } $ids[] = $p['id']; }
-        if (!$r) { $params = ['message' => $cap]; foreach ($ids as $i => $id) $params["attached_media[$i]"] = json_encode(['media_fbid' => $id]); $r = graph('POST', "{$m['pageId']}/feed", $params, $m['token']); }
+        foreach ($media as $u) { $p = graph('POST', "{$m['pageId']}/photos", ['url' => $u, 'published' => 'false'], $pt); if (isset($p['error'])) { $r = $p; break; } $ids[] = $p['id']; }
+        if (!$r) { $params = ['message' => $cap]; foreach ($ids as $i => $id) $params["attached_media[$i]"] = json_encode(['media_fbid' => $id]); $r = graph('POST', "{$m['pageId']}/feed", $params, $pt); }
       }
       $res[$pf] = isset($r['error']) ? $r : ['id' => $r['post_id'] ?? $r['id'] ?? ''];
     } elseif ($pf === 'instagram') {
