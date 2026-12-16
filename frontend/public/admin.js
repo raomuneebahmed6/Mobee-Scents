@@ -13,6 +13,7 @@ function h(sel, attrs, ...kids) {
 }
 // line icons, drawn like the ones on the shop
 const ICONS = {
+  eyeoff: '<path d="M3 3l18 18M10.600 6.200A9.600 9.600 0 0 1 12 6c6 0 9.500 6 9.500 6a16 16 0 0 1-3.200 3.800M6.600 7.600A16 16 0 0 0 2.500 12S6 18 12 18c1.300 0 2.500-.3 3.600-.7M9.900 9.900a3 3 0 0 0 4.200 4.200"/>',
   menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   dashboard: '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z"/>',
   orders: '<path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/>',
@@ -38,6 +39,7 @@ function ic(n) { const e = document.createElement('span'); e.innerHTML = `<svg c
 const badge = n => h('span.badge', ic(n))
 const empty = (text, n = 'bottle') => h('div.empty', ic(n), h('div', text))
 const thumb = id => h('img.thumb', { src: `/img/card/${id}.webp`, alt: '', loading: 'lazy' })
+const withEye = inp => { const b = h('button.eye', { type: 'button', 'aria-label': 'Show password', onclick: () => { const show = inp.type === 'password'; inp.type = show ? 'text' : 'password'; b.replaceChildren(ic(show ? 'eyeoff' : 'eye')); b.setAttribute('aria-label', show ? 'Hide password' : 'Show password') } }, ic('eye')); return h('div.pw', inp, b) }
 const logo = f => h('img', { src: `/img/logo-${f}.png`, alt: 'Mobee Scents' })
 const panelTitle = (n, t) => h('h2', ic(n), t)
 const rs = n => 'Rs. ' + Number(n || 0).toLocaleString('en-IN')
@@ -67,7 +69,7 @@ function login(ready) {
   const pass = h('input', { type: 'password', required: true, autocomplete: 'current-password', placeholder: 'Password' }), err = h('small.bad')
   app.replaceChildren(h('div.login', h('div.art', { role: 'img', 'aria-label': 'Mobee Scents perfume bottles' }), h('form', { onsubmit: async e => { e.preventDefault(); err.textContent = ''; try { const d = await api('login', { password: pass.value }); csrf = d.csrf; boot() } catch (x) { err.textContent = x.message } } },
     logo('black'), h('h1', 'Welcome back'), h('small', 'Sign in to run your perfume shop'),
-    ready ? [pass, h('button.primary', 'Sign in'), err, h('small', 'Forgot it? In the Hostinger file manager delete data/admin.json and the password in data/admin-key.txt works again.')]
+    ready ? [withEye(pass), h('button.primary', 'Sign in'), err, h('small', 'Forgot it? In the Hostinger file manager delete data/admin.json and the password in data/admin-key.txt works again.')]
       : h('p', 'The password is not set yet. In the Hostinger file manager, open public_html/data, create a file named admin-key.txt, write your own password in it (8 characters or more) and save. Then reload this page.'))))
   pass.focus?.()
 }
@@ -297,7 +299,7 @@ function connect(m) {
 function security(m) {
   const a = h('input', { type: 'password', autocomplete: 'new-password' }), b = h('input', { type: 'password', autocomplete: 'new-password' })
   m.append(title('Security'),
-    h('div.panel', panelTitle('security', 'Change password'), h('div.form', h('label.field', h('span', 'New password (10 characters or more)'), a), h('label.field', h('span', 'Write it again'), b)),
+    h('div.panel', panelTitle('security', 'Change password'), h('div.form', h('label.field', h('span', 'New password (10 characters or more)'), withEye(a)), h('label.field', h('span', 'Write it again'), withEye(b))),
       h('p', h('button.primary', { onclick: async () => { if (a.value !== b.value) return toast('The two do not match', true); try { await api('password', { password: a.value }); a.value = b.value = ''; toast('Password changed') } catch (e) { toast(e.message, true) } } }, 'Change password'))),
     h('p.note', 'Five wrong tries lock sign-in for 15 minutes. Sign out on shared computers.'))
 }

@@ -191,3 +191,5 @@ button.big{font-size:17px;padding:12px 38px;background:var(--green);border-color
   .toast{z-index:60;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom))}
 }
 @media(max-width:480px){.stats{grid-template-columns:1fr 1fr;gap:10px}.stat b{font-size:26px}.agents{grid-template-columns:1fr}}
+
+.pw{position:relative;width:100%}.pw input{padding-right:52px}.pw button.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);min-height:0;width:40px;height:40px;padding:0;border:0;background:transparent;color:var(--mut);box-shadow:none}.pw button.eye:hover{background:transparent;color:#000}
