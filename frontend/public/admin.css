@@ -148,3 +148,9 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--cream)}
 .kcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px;display:grid;gap:4px;margin-top:10px}.kcard video,.kcard img{width:100%;aspect-ratio:4/5;object-fit:cover;border-radius:8px}
 .keybox{display:grid;gap:8px;margin-top:12px}.keybox code{word-break:break-all;background:var(--cream);padding:10px;border-radius:10px;font-size:13px}
 @media(max-width:700px){.item2{grid-template-columns:1fr}.item2 .media{max-width:200px}}
+/* Ads on and off (v6) */
+.adrow{padding:10px 0;border-bottom:1px solid var(--line,#e8e2d6)}.adrow:last-child{border-bottom:0}
+.adrow .dot{display:inline-block;width:10px;height:10px;border-radius:50%;background:#c9c2b4;vertical-align:middle}
+.adrow .dot.on{background:var(--green,#1f9d55);box-shadow:0 0 0 4px #1f9d5522}
+.adrow button.on{border-color:var(--green,#1f9d55);color:var(--green,#1f9d55)}
+.adrow .row{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}

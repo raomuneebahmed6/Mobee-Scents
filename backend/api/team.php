@@ -298,6 +298,37 @@ switch ($act) {
     out(publicState(team(), true));
   }
 
+  case 'ads_list': { // every campaign, ad set and ad with its status and results
+    if (!$owner) fail('Only the owner', 403);
+    $m = metaCfg(); $tk = $m['adsToken'] ?? ($m['token'] ?? ''); if (!$tk || empty($m['adAccount'])) fail('Connect Meta and add the ad account number first (Meta setup tab)');
+    $range = in_array($in['range'] ?? $_GET['range'] ?? '', ['today', 'yesterday', 'last_7d', 'last_30d', 'maximum'], true) ? ($in['range'] ?? $_GET['range']) : 'last_7d';
+    $acc = 'act_' . $m['adAccount']; $err = [];
+    $ins = "insights.date_preset($range){spend,reach,impressions,clicks,ctr,cpc,actions}";
+    $shape = function ($x) {
+      $d = $x['insights']['data'][0] ?? []; $res = 0; $chats = 0;
+      foreach ($d['actions'] ?? [] as $a) { if (str_starts_with($a['action_type'], 'onsite_conversion.messaging_conversation_started')) $chats += (int)$a['value']; if (in_array($a['action_type'], ['purchase', 'omni_purchase', 'lead'], true)) $res += (int)$a['value']; }
+      return ['id' => $x['id'], 'name' => $x['name'] ?? '', 'status' => $x['status'] ?? '', 'effective' => $x['effective_status'] ?? '', 'objective' => $x['objective'] ?? '', 'daily' => isset($x['daily_budget']) ? (int)$x['daily_budget'] / 100 : null, 'lifetime' => isset($x['lifetime_budget']) ? (int)$x['lifetime_budget'] / 100 : null,
+        'parent' => $x['campaign_id'] ?? ($x['adset_id'] ?? null), 'spend' => (float)($d['spend'] ?? 0), 'reach' => (int)($d['reach'] ?? 0), 'impressions' => (int)($d['impressions'] ?? 0), 'clicks' => (int)($d['clicks'] ?? 0), 'ctr' => round((float)($d['ctr'] ?? 0), 2), 'cpc' => round((float)($d['cpc'] ?? 0), 2), 'chats' => $chats, 'results' => $res];
+    };
+    $get = function ($edge, $fields) use ($acc, $tk, &$err) { $r = graph('GET', "$acc/$edge", ['fields' => $fields, 'limit' => 100], $tk); if (isset($r['error'])) { $err[] = "$edge: " . $r['error']; return []; } return $r['data'] ?? []; };
+    $acct = graph('GET', $acc, ['fields' => 'name,currency,account_status,amount_spent,balance'], $tk);
+    $camp = array_map($shape, $get('campaigns', "name,status,effective_status,objective,daily_budget,lifetime_budget,$ins"));
+    $sets = array_map($shape, $get('adsets', "name,status,effective_status,campaign_id,daily_budget,lifetime_budget,$ins"));
+    $ads = array_map($shape, $get('ads', "name,status,effective_status,adset_id,$ins"));
+    out(['account' => isset($acct['error']) ? ['error' => $acct['error']] : $acct, 'range' => $range, 'campaigns' => $camp, 'adsets' => $sets, 'ads' => $ads, 'errors' => $err, 'at' => date('c')]);
+  }
+
+  case 'ads_toggle': { // turn a campaign, ad set or ad on or off
+    if (!$owner) fail('Only the owner', 403);
+    $m = metaCfg(); $tk = $m['adsToken'] ?? ($m['token'] ?? ''); if (!$tk || empty($m['adAccount'])) fail('Connect Meta first');
+    $id = (string)($in['id'] ?? ''); $st = $in['status'] ?? ''; if (!preg_match('/^\d{5,25}$/', $id) || !in_array($st, ['ACTIVE', 'PAUSED'], true)) fail('Bad request');
+    $o = graph('GET', $id, ['fields' => 'account_id,name'], $tk); if (isset($o['error'])) fail($o['error']);
+    if (($o['account_id'] ?? '') !== $m['adAccount']) fail('That is not in your ad account', 403);
+    $r = graph('POST', $id, ['status' => $st], $tk); if (isset($r['error'])) fail($r['error']);
+    tchange(function (&$t) use ($o, $st) { logline($t, 'ads', ($st === 'ACTIVE' ? 'Turned ON: ' : 'Turned OFF: ') . ($o['name'] ?? '')); });
+    out(['ok' => true, 'id' => $id, 'status' => $st]);
+  }
+
   case 'keys': { // new agent token and cron key; shown once
     if (!$owner) fail('Only the owner', 403);
     $kind = $in['kind'] ?? ''; if (!in_array($kind, ['token', 'cron'], true)) fail('Unknown key');

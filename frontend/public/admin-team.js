@@ -10,7 +10,7 @@ async function tapi(a, body) {
 }
 async function tact(a, body, done) { try { const d = await tapi(a, body); if (d.agents) T = d; else if (d.state) T = d.state; if (done) toast(done); return d } catch (e) { toast(e.message, true) } }
 
-const TEAM_TABS = [['approve', 'Waiting for you'], ['queue', 'Schedule'], ['reels', 'Reels and videos'], ['results', 'Meta results'], ['activity', 'Team activity'], ['setup', 'Meta setup']]
+const TEAM_TABS = [['approve', 'Waiting for you'], ['queue', 'Schedule'], ['reels', 'Reels and videos'], ['ads', 'Ads on and off'], ['results', 'Meta results'], ['activity', 'Team activity'], ['setup', 'Meta setup']]
 const STATUS_LABEL = { idea: 'Idea', draft: 'Draft', rendering: 'Being made', review: 'Needs your OK', scheduled: 'Scheduled', posting: 'Posting now', published: 'Posted', failed: 'Failed', rejected: 'Sent back' }
 const PF = { facebook: 'Facebook', instagram: 'Instagram' }
 const ago = d => { if (!d) return 'never'; const s = (Date.now() - new Date(d)) / 1000; return s < 90 ? 'just now' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 129600 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago' }
@@ -47,7 +47,7 @@ async function team(m, sub) {
       h('div.agents', T.agents.map(a => h('div.agent.' + a.status, h('i.dot'), h('b', a.name), h('small', a.role), h('p', a.note || (a.status === 'idle' ? 'Idle' : nice(a.status))), h('small', 'seen ' + ago(a.seen))))),
       h('div.tabs', TEAM_TABS.map(([k, l]) => h('a' + (k === tab ? '.on' : ''), { href: '#team/' + k }, l, k === 'approve' && waiting.length ? h('b', String(waiting.length)) : null))),
       body)
-    body.replaceChildren(...[{ approve, queue, reels, results, activity, setup }[tab]()].flat(6).filter(x => x !== null && x !== undefined && x !== false))
+    body.replaceChildren(...[{ approve, queue, reels, ads, results, activity, setup }[tab]()].flat(6).filter(x => x !== null && x !== undefined && x !== false))
 
   }
   paint()
@@ -128,6 +128,29 @@ function results() {
     h('div.panel', panelTitle('money', 'Meta ads'), c.ads && Object.keys(c.ads).length ? h('div.cols', Object.values(c.ads).map(a => h('div', h('h3', 'Last ' + a.label), pr('Spent', 'Rs. ' + Math.round(a.spend).toLocaleString('en-IN')), pr('Reach', a.reach.toLocaleString('en-IN')), pr('Clicks', a.clicks.toLocaleString('en-IN')), pr('Click rate', a.ctr + '%'), pr('Results (chats, leads, orders)', a.results)))) : h('small', 'No ads data. Add the ad account number in Meta setup.'),
       c.campaigns?.length ? [h('h3', { style: 'margin-top:14px' }, 'Campaigns, last 7 days'), c.campaigns.map(x => h('div.tr', h('span', x.name), h('small', 'Rs. ' + Math.round(x.spend).toLocaleString('en-IN') + ' · reach ' + x.reach.toLocaleString('en-IN') + ' · ' + x.clicks + ' clicks')))] : null),
     h('small', 'Updated ' + ago(c.at))]
+}
+let ADS = null, adsRange = 'last_7d', adsOpen = {}
+const RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['last_7d', '7 days'], ['last_30d', '30 days'], ['maximum', 'All time']]
+const rs = n => 'Rs. ' + Math.round(n).toLocaleString('en-IN')
+function ads() {
+  const box = h('div'), load = async () => { box.replaceChildren(h('div.panel', h('small', 'Asking Meta...'))); const d = await tact('ads_list', { range: adsRange }); if (d) { ADS = d; draw() } else box.replaceChildren(h('div.panel', empty('Could not read the ads. Check the Meta setup tab.', 'connect'))) }
+  const live = x => x.effective === 'ACTIVE', label = x => ({ ACTIVE: 'Running', PAUSED: 'Off', CAMPAIGN_PAUSED: 'Off (campaign)', ADSET_PAUSED: 'Off (ad set)', IN_PROCESS: 'Being reviewed', PENDING_REVIEW: 'Being reviewed', DISAPPROVED: 'Rejected by Meta', WITH_ISSUES: 'Has problems', ARCHIVED: 'Archived', DELETED: 'Deleted' }[x.effective] || nice(x.effective || x.status))
+  const toggle = x => h('button' + (x.status === 'ACTIVE' ? '.on' : ''), { disabled: ['ARCHIVED', 'DELETED'].includes(x.effective), onclick: async () => { const to = x.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE'; if (!confirm((to === 'PAUSED' ? 'Turn OFF "' : 'Turn ON "') + x.name + '"?' + (to === 'ACTIVE' ? '\nMeta will start spending your budget.' : ''))) return; if (await tact('ads_toggle', { id: x.id, status: to }, to === 'ACTIVE' ? 'Turned on' : 'Turned off')) load() } }, x.status === 'ACTIVE' ? 'Turn off' : 'Turn on')
+  const nums = x => h('small', rs(x.spend) + ' spent · reach ' + x.reach.toLocaleString('en-IN') + ' · ' + x.clicks + ' clicks · ' + x.ctr + '% click rate' + (x.cpc ? ' · Rs. ' + x.cpc + ' per click' : '') + ' · ' + x.chats + ' chats' + (x.results ? ' · ' + x.results + ' orders/leads' : ''))
+  const budget = x => x.daily ? 'Rs. ' + x.daily.toLocaleString('en-IN') + ' a day' : x.lifetime ? 'Rs. ' + x.lifetime.toLocaleString('en-IN') + ' in total' : null
+  const row = (x, kids, kind) => h('div.adrow', h('div.tr', h('span', h('i.dot' + (live(x) ? '.on' : '')), ' ', h('b', x.name || '(no name)'), h('br'), h('small', [label(x), budget(x), x.objective && nice(x.objective.replace(/^OUTCOME_/, '').toLowerCase())].filter(Boolean).join(' · '))), h('span.row', kids.length ? h('button', { onclick: () => { adsOpen[x.id] = !adsOpen[x.id]; draw() } }, adsOpen[x.id] ? 'Hide ' + kind : 'Show ' + kids.length + ' ' + kind) : null, toggle(x))), nums(x), adsOpen[x.id] ? h('div', { style: 'margin:8px 0 0 18px' }, kids) : null)
+  const draw = () => {
+    const A = ADS, tot = A.campaigns.reduce((s, c) => ({ spend: s.spend + c.spend, reach: s.reach + c.reach, clicks: s.clicks + c.clicks, chats: s.chats + c.chats }), { spend: 0, reach: 0, clicks: 0, chats: 0 })
+    box.replaceChildren(
+      A.errors?.length ? h('div.panel', h('b', 'Meta said:'), A.errors.map(e => h('p.bad', e))) : null,
+      h('div.panel', h('div.tr', h('span', h('b', A.account?.name || 'Ad account'), h('br'), h('small', A.account?.error || ('Spent so far ' + rs((A.account?.amount_spent || 0) / 100) + ' · ' + (A.account?.account_status === 1 ? 'account active' : 'check account status in Meta')))), h('span.row', RANGES.map(([k, l]) => h('button' + (k === adsRange ? '.primary' : ''), { onclick: () => { adsRange = k; load() } }, l)))),
+        h('div.tr', h('b', 'All campaigns, ' + RANGES.find(r => r[0] === A.range)[1].toLowerCase()), h('small', rs(tot.spend) + ' spent · reach ' + tot.reach.toLocaleString('en-IN') + ' · ' + tot.clicks + ' clicks · ' + tot.chats + ' chats'))),
+      A.campaigns.length ? h('div.panel', panelTitle('money', 'Campaigns'), A.campaigns.map(c => row(c, A.adsets.filter(s => s.parent === c.id).map(s => row(s, A.ads.filter(a => a.parent === s.id).map(a => row(a, [], '')), 'ads')), 'ad sets'))) : (A.errors?.length ? null : h('div.panel', empty('No campaigns in this ad account yet.', 'money'))),
+      h('small', 'Updated ' + ago(A.at) + '. Turning something off stops it right away in Meta. Turning it on starts spending.'))
+  }
+  if (ADS) draw(); else load()
+  const top = h('div', h('p.row', h('button', { onclick: load }, 'Refresh from Meta')))
+  return [top, box]
 }
 function activity() {
   return [h('div.panel', T.log.length ? T.log.map(l => h('div.tr', h('span', h('b', T.agents.find(a => a.id === l.who)?.name || nice(l.who)), ' ' + l.text), h('small', ago(l.t)))) : empty('Nothing yet.', 'clock'))]
