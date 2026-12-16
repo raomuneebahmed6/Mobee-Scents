@@ -28,6 +28,7 @@ const AGENTS = [
   'video'     => ['Reel Editor', 'Reels and videos'],
   'publisher' => ['Meta Publisher', 'Schedules and posts on Facebook and Instagram'],
   'ads'       => ['Ads Analyst', 'Reads Meta ads results, suggests changes'],
+  'web'       => ['Website Agent', 'Builds and fixes the website and this portal'],
 ];
 const STATUSES = ['idea', 'draft', 'rendering', 'review', 'scheduled', 'published', 'failed', 'rejected'];
 const AGENT_STATUSES = ['idea', 'draft', 'rendering', 'review', 'failed'];
@@ -255,7 +256,7 @@ switch ($act) {
     if (!$post) fail('POST only', 405);
     $text = clean($in['text'] ?? '', 2000); if ($text === '') fail('Write a message first');
     $from = $owner ? 'owner' : ($in['from'] ?? '');
-    if (!isset(AGENTS[$from]) && !($owner && $from === 'owner')) fail('Say which agent you are (from: manager, planner, designer, video, publisher or ads)');
+    if (!isset(AGENTS[$from]) && !($owner && $from === 'owner')) fail('Say which agent you are (from: manager, planner, designer, video, publisher, ads or web)');
     $to = $in['to'] ?? 'owner';
     if ($to !== 'owner' && $to !== 'all' && !isset(AGENTS[$to])) fail('Unknown receiver');
     if ($to === $from) fail('Pick someone else to talk to');
