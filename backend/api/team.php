@@ -49,6 +49,11 @@ function tchange(callable $fn) { return change('team', $fn, ['agents' => [], 'it
 function team() { $t = read('team', []); $t += ['agents' => [], 'items' => [], 'log' => [], 'cache' => []]; return $t; }
 function logline(&$t, $who, $text) { array_unshift($t['log'], ['t' => date('c'), 'who' => $who, 'text' => clean($text, 300)]); $t['log'] = array_slice($t['log'], 0, 150); }
 function metaCfg() { return read('team-meta', []); }
+function notifyOwner($subject, $body) { // email to the owner; the address is set in the Meta setup tab
+  $to = metaCfg()['notifyEmail'] ?? ''; if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return;
+  $body .= "\n\nOpen the portal: https://mobeescents.com/admin.html#ready\n";
+  @mail($to, '=?UTF-8?B?' . base64_encode('Mobee: ' . $subject) . '?=', $body, "From: Mobee Team <noreply@mobeescents.com>\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0");
+}
 function refreshTokenInfo() { // asks Meta when the saved token stops working, so the window can warn in time
   $m = metaCfg(); if (empty($m['token'])) return;
   $d = graph('GET', 'debug_token', ['input_token' => $m['token']], $m['token']);
@@ -60,7 +65,7 @@ function publicState($t, $owner) {
   $agents = [];
   foreach (AGENTS as $id => [$name, $role]) $agents[] = ['id' => $id, 'name' => $name, 'role' => $role] + ($t['agents'][$id] ?? ['status' => 'idle', 'note' => '', 'seen' => null]);
   return ['agents' => $agents, 'items' => $t['items'], 'log' => $t['log'], 'cache' => (object)$t['cache'],
-    'meta' => ['connected' => !empty($m['token']) && !empty($m['pageId']), 'pageId' => $m['pageId'] ?? '', 'igId' => $m['igId'] ?? '', 'adAccount' => $m['adAccount'] ?? '', 'hasAdsToken' => !empty($m['adsToken']), 'checked' => $m['checked'] ?? null, 'tokenInfo' => $m['tokenInfo'] ?? null],
+    'meta' => ['connected' => !empty($m['token']) && !empty($m['pageId']), 'pageId' => $m['pageId'] ?? '', 'igId' => $m['igId'] ?? '', 'adAccount' => $m['adAccount'] ?? '', 'hasAdsToken' => !empty($m['adsToken']), 'checked' => $m['checked'] ?? null, 'tokenInfo' => $m['tokenInfo'] ?? null, 'notifyEmail' => $m['notifyEmail'] ?? ''],
     'hasAgentToken' => !empty($a['token']), 'hasCronKey' => !empty($a['cron']), 'owner' => $owner, 'now' => date('c')];
 }
 
@@ -143,6 +148,7 @@ function applyResult(&$t, $id, $res) {
     $all = $it['platforms'] ?? []; $done = $all && !array_diff($all, array_keys($it['posted'] ?? []));
     $it['status'] = $done ? 'published' : 'failed'; $it['error'] = $errs ? implode(' | ', $errs) : ''; if ($done) $it['publishedAt'] = date('c');
     logline($t, 'publisher', ($done ? 'Posted: ' : 'Could not post: ') . $it['title'] . ($errs ? ' - ' . $it['error'] : ''));
+    notifyOwner(($done ? 'Posted: ' : 'Could not post: ') . $it['title'], ($done ? 'It is live on ' . implode(' and ', array_keys($it['posted'] ?? [])) . '.' : 'Meta said: ' . $it['error']));
     return;
   }
 }
@@ -183,8 +189,8 @@ switch ($act) {
       $f['status'] = $in['status'];
     }
     $who = $owner ? 'owner' : clean($in['by'] ?? ($f['agent'] ?? 'agent'), 20);
-    $saved = null;
-    tchange(function (&$t) use ($id, $new, $f, $owner, $who, &$saved) {
+    $saved = null; $wasReview = false;
+    tchange(function (&$t) use ($id, $new, $f, $owner, $who, &$saved, &$wasReview) {
       if ($new) {
         if (empty($f['title'])) fail('Give it a title');
         $it = ['id' => bin2hex(random_bytes(5)), 'type' => 'post', 'title' => '', 'caption' => '', 'media' => [], 'platforms' => ['facebook', 'instagram'], 'scheduledAt' => '', 'status' => 'draft', 'agent' => 'planner', 'note' => '', 'created' => date('c'), 'posted' => (object)[]];
@@ -194,12 +200,14 @@ switch ($act) {
         if (in_array($it['status'], ['scheduled', 'published', 'posting'], true) && !$owner) fail('This one is already approved. Ask the owner to change it.', 403);
         if (!$owner && ($it['status'] ?? '') === 'review' && !isset($f['status'])) $f['status'] = 'draft'; // an edited item must be approved again
         if ($owner && in_array($it['status'], ['scheduled'], true) && array_intersect_key($f, array_flip(['caption', 'media', 'platforms', 'title'])) && !isset($f['status'])) $f['status'] = 'review';
+        $wasReview = ($it['status'] ?? '') === 'review';
         $t['items'][$i] = array_merge($it, $f, ['updated' => date('c')]);
         if (isset($f['status']) && $f['status'] !== $it['status']) logline($t, $who, ucfirst($f['status']) . ': ' . $t['items'][$i]['title']);
         $saved = $t['items'][$i]; return;
       }
       fail('Item not found', 404);
     });
+    if (!$owner && $saved && ($saved['status'] ?? '') === 'review' && !$wasReview) notifyOwner(($saved['type'] === 'reel' || (!empty($saved['media'][0]) && isVideo($saved['media'][0])) ? 'Video ready to post: ' : 'Post ready to review: ') . $saved['title'], 'On ' . implode(' and ', $saved['platforms'] ?? []) . ($saved['scheduledAt'] ? ', planned for ' . $saved['scheduledAt'] : '') . "\n\n" . mb_substr($saved['caption'] ?? '', 0, 500));
     out(['item' => $saved, 'warnings' => lint($saved)]);
   }
 
@@ -257,7 +265,7 @@ switch ($act) {
   case 'meta_save': {
     if (!$owner) fail('Only the owner can connect Meta', 403);
     change('team-meta', function (&$m) use ($in) {
-      foreach (['pageId' => '/^\d{5,25}$/', 'igId' => '/^\d{5,25}$/', 'adAccount' => '/^(act_)?\d{5,25}$/', 'token' => '/^[A-Za-z0-9_\-]{30,600}$/', 'adsToken' => '/^[A-Za-z0-9_\-]{30,600}$/'] as $k => $re) {
+      foreach (['pageId' => '/^\d{5,25}$/', 'igId' => '/^\d{5,25}$/', 'adAccount' => '/^(act_)?\d{5,25}$/', 'token' => '/^[A-Za-z0-9_\-]{30,600}$/', 'adsToken' => '/^[A-Za-z0-9_\-]{30,600}$/', 'notifyEmail' => '/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/'] as $k => $re) {
         if (!array_key_exists($k, $in)) continue; $v = trim((string)$in[$k]);
         if ($v === '') { if ($k !== 'token') unset($m[$k]); } elseif (preg_match($re, $v)) $m[$k] = $k === 'adAccount' ? preg_replace('/^act_/', '', $v) : $v; else fail("That does not look like a correct $k");
       }
@@ -269,7 +277,7 @@ switch ($act) {
   case 'meta_check': {
     if (!$owner) fail('Only the owner', 403);
     $m = metaCfg(); if (empty($m['token'])) fail('Paste the access token first');
-    refreshTokenInfo(); $rep = [];
+    refreshTokenInfo(); notifyOwner('Test email', 'Meta is connected and this email address will get a message when a post or video is ready and when it is posted.'); $rep = [];
     if (!empty($m['pageId'])) { $r = graph('GET', $m['pageId'], ['fields' => 'name,followers_count'], $m['token']); $rep['page'] = $r; }
     if (!empty($m['igId'])) { $r = graph('GET', $m['igId'], ['fields' => 'username,followers_count'], $m['token']); $rep['instagram'] = $r; }
     if (!empty($m['adAccount'])) { $r = graph('GET', 'act_' . $m['adAccount'], ['fields' => 'name,currency,account_status'], $m['adsToken'] ?? $m['token']); $rep['ads'] = $r; }
