@@ -10,7 +10,13 @@ async function tapi(a, body) {
 }
 async function tact(a, body, done) { try { const d = await tapi(a, body); if (d.agents) T = d; else if (d.state) T = d.state; if (done) toast(done); return d } catch (e) { toast(e.message, true) } }
 
-const TEAM_TABS = [['approve', 'Waiting for you'], ['queue', 'Schedule'], ['reels', 'Reels and videos'], ['chat', 'Team chat'], ['ads', 'Ads on and off'], ['results', 'Meta results'], ['activity', 'Team activity'], ['setup', 'Meta setup']]
+// each sidebar entry is its own page; they all share one data object (T)
+const TEAM_GROUPS = {
+  team: { title: 'Team and social', sub: 'Your content team in one window. They prepare, you approve, Meta posts.', tabs: [['approve', 'Waiting for you'], ['queue', 'Schedule'], ['reels', 'Reels and videos'], ['activity', 'Team activity']], showTabs: true, overview: true },
+  teamchat: { title: 'Team chat', sub: 'Ask your team something and read what they asked each other.', tabs: [['chat', 'Team chat']] },
+  metaads: { title: 'Meta Ads', sub: 'Your ads on Facebook and Instagram: turn them on or off and see the results.', tabs: [['ads', 'Ads on and off'], ['results', 'Meta results']], showTabs: true, refresh: true },
+  metasetup: { title: 'Meta setup', sub: 'Connect Facebook, Instagram and your ad account.', tabs: [['setup', 'Meta setup']] }
+}
 const STATUS_LABEL = { idea: 'Idea', draft: 'Draft', rendering: 'Being made', review: 'Needs your OK', scheduled: 'Scheduled', posting: 'Posting now', published: 'Posted', failed: 'Failed', rejected: 'Sent back' }
 const PF = { facebook: 'Facebook', instagram: 'Instagram' }
 const ago = d => { if (!d) return 'never'; const s = (Date.now() - new Date(d)) / 1000; return s < 90 ? 'just now' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 129600 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago' }
@@ -28,10 +34,12 @@ const lintOf = it => { // same rules as the server, so the warning shows before 
 const isVid = u => /\.(mp4|mov)(\?|$)/i.test(u)
 const mediaEl = (u, cls) => isVid(u) ? h('video' + (cls || ''), { src: u, muted: true, controls: true, preload: 'metadata' }) : h('img' + (cls || ''), { src: u, alt: '', loading: 'lazy' })
 
-const tokenLeft = () => { const ti = T.meta?.tokenInfo; if (!ti || ti.error || ti.valid === undefined) return null; if (!ti.valid) return { days: -1, text: 'The Meta token no longer works. Make a new one in the Meta setup tab.', bad: true }; if (!ti.expires) return { days: 9999, text: 'The Meta token does not expire.' }; const days = Math.ceil((ti.expires * 1000 - Date.now()) / 864e5), on = new Date(ti.expires * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); return { days, bad: days <= 10, text: days <= 0 ? 'The Meta token has expired (' + on + '). Make a new one in the Meta setup tab.' : 'Meta token works until ' + on + ' (' + days + ' days left).' + (days <= 10 ? ' Make a new one soon.' : '') } }
-async function team(m, sub) {
-  const tab = TEAM_TABS.some(([k]) => k === sub) ? sub : 'approve'
-  if (!T) { try { T = await tapi('state') } catch (e) { toast(e.message, true); return } } else tapi('state').then(d => { T = d; if (location.hash.startsWith('#team')) paint() }).catch(() => 0)
+const tokenLeft = () => { const ti = T.meta?.tokenInfo; if (!ti || ti.error || ti.valid === undefined) return null; if (!ti.valid) return { days: -1, text: 'The Meta token no longer works. Make a new one in the Meta setup page.', bad: true }; if (!ti.expires) return { days: 9999, text: 'The Meta token does not expire.' }; const days = Math.ceil((ti.expires * 1000 - Date.now()) / 864e5), on = new Date(ti.expires * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); return { days, bad: days <= 10, text: days <= 0 ? 'The Meta token has expired (' + on + '). Make a new one in the Meta setup page.' : 'Meta token works until ' + on + ' (' + days + ' days left).' + (days <= 10 ? ' Make a new one soon.' : '') } }
+const teamchat = (m, sub) => team(m, sub, 'teamchat'), metaads = (m, sub) => team(m, sub, 'metaads'), metasetup = (m, sub) => team(m, sub, 'metasetup')
+async function team(m, sub, g = 'team') {
+  const G = TEAM_GROUPS[g], mine = () => location.hash.split('/')[0] === '#' + g
+  const tab = G.tabs.some(([k]) => k === sub) ? sub : G.tabs[0][0]
+  if (!T) { try { T = await tapi('state') } catch (e) { toast(e.message, true); return } } else tapi('state').then(d => { T = d; if (mine()) paint() }).catch(() => 0)
   const body = h('div')
   const paint = () => {
     const waiting = T.items.filter(i => i.status === 'review'), sched = T.items.filter(i => i.status === 'scheduled')
@@ -39,15 +47,15 @@ async function team(m, sub) {
     const ad = T.cache?.ads?.last_7d, tl = tokenLeft()
     const stat = (i, l, v, n) => h('div.stat', badge(i), h('small', l), h('b', String(v)), h('small', n))
     m.replaceChildren(
-      title('Team and social', 'Your content team in one window. They prepare, you approve, Meta posts.', h('button', { onclick: async () => { await tact('meta_sync', {}, 'Meta results refreshed') ; paint() } }, 'Refresh Meta results')),
+      title(G.title, G.sub, G.overview || G.refresh ? h('button', { onclick: async () => { await tact('meta_sync', {}, 'Meta results refreshed'); paint() } }, 'Refresh Meta results') : null),
       tl && tl.bad ? h('div.panel', h('b.bad', tl.text)) : '',
-      h('div.stats',
+      G.overview ? h('div.stats',
         stat('chat', 'Waiting for your OK', waiting.length, waiting.length ? 'open the first tab' : 'nothing to approve'),
         stat('clock', 'Scheduled', sched.length, sched[0] ? 'next: ' + when(sched.sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))[0].scheduledAt) : 'nothing queued'),
         stat('eye', 'Posted, last 7 days', out7.length, T.items.filter(i => i.status === 'failed').length + ' failed'),
-        stat('money', 'Ad spend, 7 days', ad ? 'Rs. ' + Math.round(ad.spend).toLocaleString('en-IN') : '-', ad ? ad.results + ' results, ' + ad.reach.toLocaleString('en-IN') + ' reach' : 'connect Meta Ads')),
-      h('div.agents', T.agents.map(a => h('div.agent.' + a.status, h('i.dot'), h('b', a.name), h('small', a.role), h('p', a.note || (a.status === 'idle' ? 'Idle' : nice(a.status))), h('small', 'seen ' + ago(a.seen))))),
-      h('div.tabs', TEAM_TABS.map(([k, l]) => h('a' + (k === tab ? '.on' : ''), { href: '#team/' + k }, l, k === 'approve' && waiting.length ? h('b', String(waiting.length)) : null, k === 'chat' && chatWaiting() ? h('b', String(chatWaiting())) : null))),
+        stat('money', 'Ad spend, 7 days', ad ? 'Rs. ' + Math.round(ad.spend).toLocaleString('en-IN') : '-', ad ? ad.results + ' results, ' + ad.reach.toLocaleString('en-IN') + ' reach' : 'connect Meta Ads')) : '',
+      G.overview ? h('div.agents', T.agents.map(a => h('div.agent.' + a.status, h('i.dot'), h('b', a.name), h('small', a.role), h('p', a.note || (a.status === 'idle' ? 'Idle' : nice(a.status))), h('small', 'seen ' + ago(a.seen))))) : '',
+      G.showTabs ? h('div.tabs', G.tabs.map(([k, l]) => h('a' + (k === tab ? '.on' : ''), { href: '#' + g + '/' + k }, l, k === 'approve' && waiting.length ? h('b', String(waiting.length)) : null))) : '',
       body)
     body.replaceChildren(...[{ approve, queue, reels, chat, ads, results, activity, setup }[tab]()].flat(6).filter(x => x !== null && x !== undefined && x !== false))
 
@@ -109,7 +117,7 @@ function queue() {
   const s = T.items.filter(i => ['scheduled', 'posting'].includes(i.status)).sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt)), d = T.items.filter(i => i.status === 'published')
   return [s.length ? s.map(i => itemCard(i, 'queue')) : h('div.panel', empty('Nothing scheduled. Approve a post and it waits here for its time.', 'clock')),
     d.length ? h('div', h('h3', { style: 'margin:22px 0 10px' }, 'Already posted'), d.slice(0, 15).map(i => itemCard(i, 'queue'))) : null,
-    h('p.note', T.hasCronKey ? 'Posts go out at their time through the hosting timer (cron). If a time passes and nothing posts, check the Meta setup tab.' : 'Set up the timer in the Meta setup tab, otherwise scheduled posts only go out when you open this page.')]
+    h('p.note', T.hasCronKey ? 'Posts go out at their time through the hosting timer (cron). If a time passes and nothing posts, check the Meta setup page.' : 'Set up the timer in the Meta setup page, otherwise scheduled posts only go out when you open this page.')]
 }
 function reels() {
   const cols = [['idea', 'Ideas'], ['rendering', 'Being made'], ['review', 'Needs your OK'], ['scheduled', 'Scheduled'], ['published', 'Posted']]
@@ -120,7 +128,7 @@ function reels() {
 }
 function results() {
   const c = T.cache || {}
-  if (!c.at) return [h('div.panel', empty(T.meta.connected ? 'No results yet. Press "Refresh Meta results" at the top.' : 'Connect Meta first (Meta setup tab).', 'connect'))]
+  if (!c.at) return [h('div.panel', empty(T.meta.connected ? 'No results yet. Press "Refresh Meta results" at the top.' : 'Connect Meta first (Meta setup page).', 'connect'))]
   const pr = (a, b) => h('div.tr', h('span', a), h('b', String(b)))
   const post = (p, k) => h('div.tr', h('span', h('a', { href: p.url, target: '_blank', rel: 'noreferrer' }, p.text || '(no text)'), h('br'), h('small', when(p.at))), h('small', k.map(([n, v]) => v + ' ' + n).join(' · ')))
   return [c.errors?.length ? h('div.panel', h('b', 'Meta said:'), c.errors.map(e => h('p.bad', e))) : null,
@@ -169,7 +177,7 @@ async function ready(m, sub) {
 let ADS = null, adsRange = 'last_7d', adsOpen = {}
 const RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['last_7d', '7 days'], ['last_30d', '30 days'], ['maximum', 'All time']]
 function ads() {
-  const box = h('div'), load = async () => { box.replaceChildren(h('div.panel', h('small', 'Asking Meta...'))); const d = await tact('ads_list', { range: adsRange }); if (d) { ADS = d; draw() } else box.replaceChildren(h('div.panel', empty('Could not read the ads. Check the Meta setup tab.', 'connect'))) }
+  const box = h('div'), load = async () => { box.replaceChildren(h('div.panel', h('small', 'Asking Meta...'))); const d = await tact('ads_list', { range: adsRange }); if (d) { ADS = d; draw() } else box.replaceChildren(h('div.panel', empty('Could not read the ads. Check the Meta setup page.', 'connect'))) }
   const live = x => x.effective === 'ACTIVE', label = x => ({ ACTIVE: 'Running', PAUSED: 'Off', CAMPAIGN_PAUSED: 'Off (campaign)', ADSET_PAUSED: 'Off (ad set)', IN_PROCESS: 'Being reviewed', PENDING_REVIEW: 'Being reviewed', DISAPPROVED: 'Rejected by Meta', WITH_ISSUES: 'Has problems', ARCHIVED: 'Archived', DELETED: 'Deleted' }[x.effective] || nice(x.effective || x.status))
   const toggle = x => h('button' + (x.status === 'ACTIVE' ? '.on' : ''), { disabled: ['ARCHIVED', 'DELETED'].includes(x.effective), onclick: async () => { const to = x.status === 'ACTIVE' ? 'PAUSED' : 'ACTIVE'; if (!confirm((to === 'PAUSED' ? 'Turn OFF "' : 'Turn ON "') + x.name + '"?' + (to === 'ACTIVE' ? '\nMeta will start spending your budget.' : ''))) return; if (await tact('ads_toggle', { id: x.id, status: to }, to === 'ACTIVE' ? 'Turned on' : 'Turned off')) load() } }, x.status === 'ACTIVE' ? 'Turn off' : 'Turn on')
   const nums = x => h('small', rs(x.spend) + ' spent · reach ' + x.reach.toLocaleString('en-IN') + ' · ' + x.clicks + ' clicks · ' + x.ctr + '% click rate' + (x.cpc ? ' · Rs. ' + x.cpc + ' per click' : '') + ' · ' + x.chats + ' chats' + (x.results ? ' · ' + x.results + ' orders/leads' : ''))
