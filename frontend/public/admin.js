@@ -13,6 +13,7 @@ function h(sel, attrs, ...kids) {
 }
 // line icons, drawn like the ones on the shop
 const ICONS = {
+  menu: '<path d="M4 7h16M4 12h16M4 17h16"/>',
   dashboard: '<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 8h6V4h-6z"/>',
   orders: '<path d="M6 8h12l1 12H5zM9 8V6a3 3 0 0 1 6 0v2"/>',
   reviews: '<path d="m12 3.500 2.600 5.300 5.900.9-4.3 4.100 1 5.800L12 16.900l-5.200 2.700 1-5.800-4.300-4.100 5.900-.9z"/>',
@@ -79,7 +80,11 @@ function draw() {
   const main = h('main')
   // pages pass lists and empty slots; flatten them before they reach the page
   main.append = (...k) => Element.prototype.append.apply(main, k.flat(3).filter(x => x !== null && x !== undefined && x !== false))
+  document.body.classList.remove('navopen')
+  const here = PAGES.find(p => p[0] === page)
   app.replaceChildren(
+    h('header.topbar', h('button.menu', { 'aria-label': 'Menu', onclick: () => document.body.classList.toggle('navopen') }, ic('menu')), h('b', here ? here[1] : 'Mobee Admin'), logo('white')),
+    h('div.scrim', { onclick: () => document.body.classList.remove('navopen') }),
     h('nav.side', { 'aria-label': 'Admin' }, h('div.brand', logo('white'), h('span', 'Shop admin')),
       PAGES.map(([k, l, i]) => h('a.nav' + (k === page ? '.on' : ''), { href: '#' + k }, ic(i), h('span', l), count[k] ? h('b', String(count[k])) : null)),
       h('div.foot', h('a.btn', { href: '/', target: '_blank', rel: 'noreferrer' }, ic('view'), 'View website'), h('button', { onclick: async () => { await api('logout', {}); D = null; boot() } }, ic('out'), 'Sign out'))),
