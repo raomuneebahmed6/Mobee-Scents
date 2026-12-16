@@ -1,0 +1,309 @@
+<?php
+// Team hub: one window for the content team (planner, designer, reel editor, Meta publisher, ads analyst).
+// The owner signs in with the admin password. The agents (Claude sessions) use a bearer token the owner creates
+// in the panel; a token can add drafts and report status but can never approve or publish anything.
+require __DIR__ . '/lib.php';
+header('X-Robots-Tag: noindex');
+
+$https = !empty($_SERVER['HTTPS']) || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
+session_name('mobee_admin');
+session_set_cookie_params(['httponly' => true, 'samesite' => 'Strict', 'secure' => $https, 'path' => '/']);
+session_start();
+
+$act = $_GET['a'] ?? '';
+$post = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
+$in = $post && !isset($_FILES['file']) ? body() : $_POST;
+$hash = read('admin')['hash'] ?? '';
+$key = is_file(DATA . 'admin-key.txt') ? trim(file_get_contents(DATA . 'admin-key.txt')) : '';
+$authed = !empty($_SESSION['ok']) && $_SESSION['ok'] === md5($hash . $key);
+
+const AGENTS = [
+  'manager'   => ['Mobee Manager', 'Plans the week, keeps everyone in step'],
+  'planner'   => ['Content Planner', 'Captions, grids and the posting calendar'],
+  'designer'  => ['Photo Designer', 'Product photos and post designs'],
+  'video'     => ['Reel Editor', 'Reels and videos'],
+  'publisher' => ['Meta Publisher', 'Schedules and posts on Facebook and Instagram'],
+  'ads'       => ['Ads Analyst', 'Reads Meta ads results, suggests changes'],
+];
+const STATUSES = ['idea', 'draft', 'rendering', 'review', 'scheduled', 'published', 'failed', 'rejected'];
+const AGENT_STATUSES = ['idea', 'draft', 'rendering', 'review', 'failed'];
+
+// ---- who is calling ----
+$agent = false; $bearer = '';
+if (preg_match('/^Bearer\s+(\S+)$/', $_SERVER['HTTP_AUTHORIZATION'] ?? ($_SERVER['REDIRECT_HTTP_AUTHORIZATION'] ?? ($_SERVER['HTTP_X_TEAM_TOKEN'] ?? '')), $mm)) $bearer = $mm[1];
+elseif (!empty($_SERVER['HTTP_X_TEAM_TOKEN'])) $bearer = $_SERVER['HTTP_X_TEAM_TOKEN'];
+$tokHash = read('team-auth')['token'] ?? '';
+if ($bearer !== '' && $tokHash !== '' && hash_equals($tokHash, hash('sha256', $bearer))) $agent = true;
+
+if ($act === 'cron') { // the hosting cron job calls this every few minutes
+  $ck = read('team-auth')['cron'] ?? '';
+  if ($ck === '' || !hash_equals($ck, (string)($_GET['key'] ?? ''))) fail('Not allowed', 403);
+  out(['published' => runDue()]);
+}
+if (!$authed && !$agent) fail('Please sign in', 401);
+if ($post && $authed && !$agent && !hash_equals($_SESSION['csrf'] ?? '', $_SERVER['HTTP_X_CSRF'] ?? '')) fail('Session expired, reload the page', 403);
+$owner = $authed && !$agent;
+
+// ---- storage ----
+function tchange(callable $fn) { return change('team', $fn, ['agents' => [], 'items' => [], 'log' => [], 'cache' => []]); }
+function team() { $t = read('team', []); $t += ['agents' => [], 'items' => [], 'log' => [], 'cache' => []]; return $t; }
+function logline(&$t, $who, $text) { array_unshift($t['log'], ['t' => date('c'), 'who' => $who, 'text' => clean($text, 300)]); $t['log'] = array_slice($t['log'], 0, 150); }
+function metaCfg() { return read('team-meta', []); }
+function publicState($t, $owner) {
+  $m = metaCfg(); $a = read('team-auth');
+  $agents = [];
+  foreach (AGENTS as $id => [$name, $role]) $agents[] = ['id' => $id, 'name' => $name, 'role' => $role] + ($t['agents'][$id] ?? ['status' => 'idle', 'note' => '', 'seen' => null]);
+  return ['agents' => $agents, 'items' => $t['items'], 'log' => $t['log'], 'cache' => (object)$t['cache'],
+    'meta' => ['connected' => !empty($m['token']) && !empty($m['pageId']), 'pageId' => $m['pageId'] ?? '', 'igId' => $m['igId'] ?? '', 'adAccount' => $m['adAccount'] ?? '', 'hasAdsToken' => !empty($m['adsToken']), 'checked' => $m['checked'] ?? null],
+    'hasAgentToken' => !empty($a['token']), 'hasCronKey' => !empty($a['cron']), 'owner' => $owner, 'now' => date('c')];
+}
+
+// ---- the brand rules, checked on every caption ----
+function lint($it) {
+  $c = ($it['title'] ?? '') . "\n" . ($it['caption'] ?? ''); $w = [];
+  if (preg_match('/\b(rs\.?|pkr|rupees?)\s*\.?\s*\d|\d[\d,]*\s*(rs\b|rupees?|pkr)|\bprice\b|\bsasta\b/i', $c)) $w[] = ['block', 'Shows a price. Mobee posts never show prices.'];
+  if (preg_match('/cash on delivery|\bcod\b/i', $c)) $w[] = ['block', 'Mentions cash on delivery. Payment is advance only.'];
+  if (mb_strlen($it['caption'] ?? '') > 2200) $w[] = ['block', 'Caption is over 2200 characters (Instagram limit).'];
+  if (in_array('instagram', $it['platforms'] ?? [], true) && empty($it['media'])) $w[] = ['block', 'Instagram needs a picture or a video.'];
+  if (empty($it['media'])) $w[] = ['warn', 'No picture or video attached yet.'];
+  if (preg_match('/https?:\/\/|www\./i', $it['caption'] ?? '') && in_array('facebook', $it['platforms'] ?? [], true)) $w[] = ['warn', 'Has a web link. The Facebook page limits link posts.'];
+  if (preg_match('/customers? (say|love|rated)|\d+\s*(happy|5.?star)|testimonial/i', $c)) $w[] = ['warn', 'Sounds like a customer review. Use only real reviews you hold.'];
+  if (empty($it['scheduledAt'])) $w[] = ['warn', 'No posting time set.'];
+  return $w;
+}
+function mediaUrl($u) { $u = trim((string)$u); if (preg_match('#^/uploads/team/[A-Za-z0-9_\-]+\.(jpg|jpeg|png|webp|mp4|mov)$#', $u) || preg_match('#^/img/[A-Za-z0-9_\-/]+\.(webp|png)$#', $u)) return $u; if (preg_match('#^https://[^\s]+$#', $u) && mb_strlen($u) < 500) return $u; return null; }
+function absUrl($u) { return str_starts_with($u, 'http') ? $u : 'https://mobeescents.com' . $u; }
+function isVideo($u) { return (bool)preg_match('/\.(mp4|mov)(\?|$)/i', $u); }
+
+// ---- Meta Graph API ----
+function graph($method, $path, $params, $token) {
+  if (!function_exists('curl_init')) return ['error' => 'The server has no cURL'];
+  $url = 'https://graph.facebook.com/v21.0/' . ltrim($path, '/'); $params['access_token'] = $token;
+  $c = curl_init($method === 'GET' ? $url . '?' . http_build_query($params) : $url);
+  curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60]);
+  if ($method === 'POST') { curl_setopt($c, CURLOPT_POST, true); curl_setopt($c, CURLOPT_POSTFIELDS, http_build_query($params)); }
+  $r = curl_exec($c); $err = curl_error($c); curl_close($c);
+  if ($r === false) return ['error' => $err ?: 'No answer from Meta'];
+  $d = json_decode($r, true); if (!is_array($d)) return ['error' => 'Meta sent an unreadable answer'];
+  if (isset($d['error'])) return ['error' => ($d['error']['message'] ?? 'Meta error') . (isset($d['error']['code']) ? ' (code ' . $d['error']['code'] . ')' : '')];
+  return $d;
+}
+
+function publishItem(&$it) {
+  $m = metaCfg(); if (empty($m['token'])) return ['_all' => 'Meta is not connected yet.'];
+  $res = []; $media = array_map('absUrl', $it['media'] ?? []); $cap = $it['caption'] ?? '';
+  $video = $media && isVideo($media[0]);
+  foreach ($it['platforms'] ?? [] as $pf) {
+    if (!empty($it['posted'][$pf])) continue; // already out; a retry must never post twice
+    if ($pf === 'facebook') {
+      if (empty($m['pageId'])) { $res[$pf] = ['error' => 'Page ID missing']; continue; }
+      if (!$media) $r = graph('POST', "{$m['pageId']}/feed", ['message' => $cap], $m['token']);
+      elseif ($video) $r = graph('POST', "{$m['pageId']}/videos", ['file_url' => $media[0], 'description' => $cap], $m['token']);
+      elseif (count($media) === 1) $r = graph('POST', "{$m['pageId']}/photos", ['url' => $media[0], 'message' => $cap], $m['token']);
+      else {
+        $ids = []; $r = [];
+        foreach ($media as $u) { $p = graph('POST', "{$m['pageId']}/photos", ['url' => $u, 'published' => 'false'], $m['token']); if (isset($p['error'])) { $r = $p; break; } $ids[] = $p['id']; }
+        if (!$r) { $params = ['message' => $cap]; foreach ($ids as $i => $id) $params["attached_media[$i]"] = json_encode(['media_fbid' => $id]); $r = graph('POST', "{$m['pageId']}/feed", $params, $m['token']); }
+      }
+      $res[$pf] = isset($r['error']) ? $r : ['id' => $r['post_id'] ?? $r['id'] ?? ''];
+    } elseif ($pf === 'instagram') {
+      if (empty($m['igId'])) { $res[$pf] = ['error' => 'Instagram account ID missing']; continue; }
+      if (!$media) { $res[$pf] = ['error' => 'Instagram needs a picture or video']; continue; }
+      if ($video) $c = graph('POST', "{$m['igId']}/media", ['media_type' => 'REELS', 'video_url' => $media[0], 'caption' => $cap, 'share_to_feed' => 'true'], $m['token']);
+      elseif (count($media) === 1) $c = graph('POST', "{$m['igId']}/media", ['image_url' => $media[0], 'caption' => $cap], $m['token']);
+      else {
+        $kids = []; $c = [];
+        foreach (array_slice($media, 0, 10) as $u) { $k = graph('POST', "{$m['igId']}/media", ['image_url' => $u, 'is_carousel_item' => 'true'], $m['token']); if (isset($k['error'])) { $c = $k; break; } $kids[] = $k['id']; }
+        if (!$c) $c = graph('POST', "{$m['igId']}/media", ['media_type' => 'CAROUSEL', 'children' => implode(',', $kids), 'caption' => $cap], $m['token']);
+      }
+      if (isset($c['error'])) { $res[$pf] = $c; continue; }
+      for ($i = 0; $i < 20 && ($video || count($media) > 1); $i++) { // videos are processed first
+        $s = graph('GET', $c['id'], ['fields' => 'status_code'], $m['token']);
+        if (($s['status_code'] ?? '') === 'FINISHED') break; if (($s['status_code'] ?? '') === 'ERROR') { $c = ['error' => 'Instagram could not process the file']; break; } sleep(3);
+      }
+      if (isset($c['error'])) { $res[$pf] = $c; continue; }
+      $r = graph('POST', "{$m['igId']}/media_publish", ['creation_id' => $c['id']], $m['token']);
+      $res[$pf] = isset($r['error']) ? $r : ['id' => $r['id'] ?? ''];
+    }
+  }
+  return $res;
+}
+function applyResult(&$t, $id, $res) {
+  foreach ($t['items'] as &$it) if ($it['id'] === $id) {
+    $errs = [];
+    foreach ($res as $pf => $r) { if ($pf === '_all') { $errs[] = $r; continue; } if (isset($r['error'])) $errs[] = "$pf: " . $r['error']; else $it['posted'][$pf] = $r['id'] ?: true; }
+    $all = $it['platforms'] ?? []; $done = $all && !array_diff($all, array_keys($it['posted'] ?? []));
+    $it['status'] = $done ? 'published' : 'failed'; $it['error'] = $errs ? implode(' | ', $errs) : ''; if ($done) $it['publishedAt'] = date('c');
+    logline($t, 'publisher', ($done ? 'Posted: ' : 'Could not post: ') . $it['title'] . ($errs ? ' - ' . $it['error'] : ''));
+    return;
+  }
+}
+function runDue() {
+  $t = team(); $due = [];
+  foreach ($t['items'] as $it) if ($it['status'] === 'scheduled' && !empty($it['scheduledAt']) && strtotime($it['scheduledAt']) <= time()) $due[] = $it['id'];
+  $n = 0;
+  foreach (array_slice($due, 0, 3) as $id) {
+    tchange(function (&$t) use ($id) { foreach ($t['items'] as &$x) if ($x['id'] === $id && $x['status'] === 'scheduled') $x['status'] = 'posting'; });
+    $t = team(); $it = null; foreach ($t['items'] as $x) if ($x['id'] === $id) $it = $x;
+    if (!$it || $it['status'] !== 'posting') continue;
+    $res = publishItem($it);
+    tchange(function (&$t) use ($id, $res) { applyResult($t, $id, $res); }); $n++;
+  }
+  return $n;
+}
+
+// ---- requests ----
+switch ($act) {
+  case 'state': if ($owner) runDue(); out(publicState(team(), $owner));
+
+  case 'item': {
+    if (!$post) fail('POST only', 405);
+    $id = clean($in['id'] ?? '', 20); $new = $id === '';
+    $f = [];
+    if (isset($in['type'])) { if (!in_array($in['type'], ['post', 'reel', 'story', 'carousel'], true)) fail('Unknown type'); $f['type'] = $in['type']; }
+    if (isset($in['title'])) $f['title'] = clean($in['title'], 120);
+    if (isset($in['caption'])) $f['caption'] = mb_substr(trim(strip_tags((string)$in['caption'])), 0, 2600);
+    if (isset($in['note'])) $f['note'] = clean($in['note'], 400);
+    if (isset($in['agent'])) $f['agent'] = isset(AGENTS[$in['agent']]) ? $in['agent'] : 'planner';
+    if (isset($in['platforms'])) $f['platforms'] = array_values(array_intersect((array)$in['platforms'], ['facebook', 'instagram']));
+    if (isset($in['media'])) $f['media'] = array_values(array_filter(array_map('mediaUrl', array_slice((array)$in['media'], 0, 10))));
+    if (isset($in['scheduledAt'])) { $ts = $in['scheduledAt'] === '' ? 0 : strtotime((string)$in['scheduledAt']); if ($in['scheduledAt'] !== '' && !$ts) fail('The posting time is not a valid date'); $f['scheduledAt'] = $ts ? date('c', $ts) : ''; }
+    if (isset($in['status'])) {
+      if (!in_array($in['status'], STATUSES, true)) fail('Unknown status');
+      if (!$owner && !in_array($in['status'], AGENT_STATUSES, true)) fail('Only the owner can approve, schedule or publish', 403);
+      if (in_array($in['status'], ['scheduled', 'published'], true)) fail('Use Approve to schedule a post');
+      $f['status'] = $in['status'];
+    }
+    $who = $owner ? 'owner' : clean($in['by'] ?? ($f['agent'] ?? 'agent'), 20);
+    $saved = null;
+    tchange(function (&$t) use ($id, $new, $f, $owner, $who, &$saved) {
+      if ($new) {
+        if (empty($f['title'])) fail('Give it a title');
+        $it = ['id' => bin2hex(random_bytes(5)), 'type' => 'post', 'title' => '', 'caption' => '', 'media' => [], 'platforms' => ['facebook', 'instagram'], 'scheduledAt' => '', 'status' => 'draft', 'agent' => 'planner', 'note' => '', 'created' => date('c'), 'posted' => (object)[]];
+        $it = array_merge($it, $f); $it['updated'] = date('c'); array_unshift($t['items'], $it); logline($t, $who, 'New ' . $it['type'] . ': ' . $it['title']); $saved = $it; return;
+      }
+      foreach ($t['items'] as $i => $it) if ($it['id'] === $id) {
+        if (in_array($it['status'], ['scheduled', 'published', 'posting'], true) && !$owner) fail('This one is already approved. Ask the owner to change it.', 403);
+        if (!$owner && ($it['status'] ?? '') === 'review' && !isset($f['status'])) $f['status'] = 'draft'; // an edited item must be approved again
+        if ($owner && in_array($it['status'], ['scheduled'], true) && array_intersect_key($f, array_flip(['caption', 'media', 'platforms', 'title'])) && !isset($f['status'])) $f['status'] = 'review';
+        $t['items'][$i] = array_merge($it, $f, ['updated' => date('c')]);
+        if (isset($f['status']) && $f['status'] !== $it['status']) logline($t, $who, ucfirst($f['status']) . ': ' . $t['items'][$i]['title']);
+        $saved = $t['items'][$i]; return;
+      }
+      fail('Item not found', 404);
+    });
+    out(['item' => $saved, 'warnings' => lint($saved)]);
+  }
+
+  case 'decide': {
+    if (!$owner) fail('Only the owner can approve', 403);
+    $id = clean($in['id'] ?? '', 20); $do = $in['do'] ?? ''; $now = false; $resMsg = null;
+    $t = team(); $it = null; foreach ($t['items'] as $x) if ($x['id'] === $id) $it = $x;
+    if (!$it) fail('Item not found', 404);
+    if ($do === 'approve' || $do === 'now') {
+      foreach (lint($it) as [$lvl, $msg]) if ($lvl === 'block') fail($msg);
+      if (empty(metaCfg()['token'])) fail('Connect Meta first (Meta setup tab)');
+    }
+    if ($do === 'now') {
+      if (!in_array($it['status'], ['review', 'scheduled', 'failed'], true)) fail('Send it to review first');
+      tchange(function (&$t) use ($id) { foreach ($t['items'] as &$x) if ($x['id'] === $id) $x['status'] = 'posting'; });
+      $res = publishItem($it); tchange(function (&$t) use ($id, $res) { applyResult($t, $id, $res); }); $now = true;
+    } else {
+      tchange(function (&$t) use ($id, $do, $in) {
+        foreach ($t['items'] as &$x) if ($x['id'] === $id) {
+          if ($do === 'approve') { $x['status'] = 'scheduled'; if (empty($x['scheduledAt'])) $x['scheduledAt'] = date('c', time() + 300); $x['approvedAt'] = date('c'); logline($t, 'owner', 'Approved: ' . $x['title']); }
+          elseif ($do === 'reject') { $x['status'] = 'rejected'; $x['note'] = clean($in['note'] ?? '', 400); logline($t, 'owner', 'Sent back: ' . $x['title'] . ($x['note'] ? ' - ' . $x['note'] : '')); }
+          elseif ($do === 'unschedule') { $x['status'] = 'review'; logline($t, 'owner', 'Pulled back to review: ' . $x['title']); }
+          elseif ($do === 'delete') { $t['items'] = array_values(array_filter($t['items'], fn($y) => $y['id'] !== $id)); logline($t, 'owner', 'Deleted: ' . $x['title']); return; }
+          else fail('Unknown action');
+          return;
+        }
+      });
+    }
+    out(publicState(team(), true));
+  }
+
+  case 'agent': {
+    if (!$post) fail('POST only', 405);
+    $id = $in['id'] ?? ''; if (!isset(AGENTS[$id])) fail('Unknown agent');
+    $st = in_array($in['status'] ?? '', ['idle', 'working', 'waiting', 'blocked'], true) ? $in['status'] : 'idle';
+    tchange(function (&$t) use ($id, $st, $in) { $t['agents'][$id] = ['status' => $st, 'note' => clean($in['note'] ?? '', 200), 'seen' => date('c')]; if (!empty($in['log'])) logline($t, $id, $in['log']); });
+    out(['ok' => true]);
+  }
+
+  case 'upload': {
+    if (empty($_FILES['file']) || $_FILES['file']['error'] !== UPLOAD_ERR_OK) fail('The upload did not arrive. Try a smaller file.');
+    $f = $_FILES['file']; $ext = strtolower(pathinfo($f['name'], PATHINFO_EXTENSION));
+    if (!in_array($ext, ['jpg', 'jpeg', 'png', 'webp', 'mp4', 'mov'], true)) fail('Upload a JPG, PNG, WebP or MP4 file');
+    if ($f['size'] > 90 * 1024 * 1024) fail('File is over 90 MB');
+    $mime = function_exists('mime_content_type') ? mime_content_type($f['tmp_name']) : '';
+    if ($mime && !preg_match('#^(image/(jpeg|png|webp)|video/(mp4|quicktime))$#', $mime)) fail('That file type is not allowed');
+    $root = realpath(__DIR__ . '/..'); $dir = "$root/uploads/team";
+    if (!is_dir($dir)) mkdir($dir, 0755, true);
+    if (!is_file("$root/uploads/.htaccess")) file_put_contents("$root/uploads/.htaccess", "Options -Indexes\n<FilesMatch \"\\.(php|phtml|phar)$\">\nRequire all denied\n</FilesMatch>\n");
+    $name = bin2hex(random_bytes(8)) . '.' . $ext;
+    if (!move_uploaded_file($f['tmp_name'], "$dir/$name")) fail('Could not save the file', 500);
+    out(['url' => "/uploads/team/$name"]);
+  }
+
+  case 'meta_save': {
+    if (!$owner) fail('Only the owner can connect Meta', 403);
+    change('team-meta', function (&$m) use ($in) {
+      foreach (['pageId' => '/^\d{5,25}$/', 'igId' => '/^\d{5,25}$/', 'adAccount' => '/^(act_)?\d{5,25}$/', 'token' => '/^[A-Za-z0-9_\-]{30,600}$/', 'adsToken' => '/^[A-Za-z0-9_\-]{30,600}$/'] as $k => $re) {
+        if (!array_key_exists($k, $in)) continue; $v = trim((string)$in[$k]);
+        if ($v === '') { if ($k !== 'token') unset($m[$k]); } elseif (preg_match($re, $v)) $m[$k] = $k === 'adAccount' ? preg_replace('/^act_/', '', $v) : $v; else fail("That does not look like a correct $k");
+      }
+    });
+    out(publicState(team(), true));
+  }
+
+  case 'meta_check': {
+    if (!$owner) fail('Only the owner', 403);
+    $m = metaCfg(); if (empty($m['token'])) fail('Paste the access token first');
+    $rep = [];
+    if (!empty($m['pageId'])) { $r = graph('GET', $m['pageId'], ['fields' => 'name,followers_count'], $m['token']); $rep['page'] = $r; }
+    if (!empty($m['igId'])) { $r = graph('GET', $m['igId'], ['fields' => 'username,followers_count'], $m['token']); $rep['instagram'] = $r; }
+    if (!empty($m['adAccount'])) { $r = graph('GET', 'act_' . $m['adAccount'], ['fields' => 'name,currency,account_status'], $m['adsToken'] ?? $m['token']); $rep['ads'] = $r; }
+    change('team-meta', function (&$m) use ($rep) { $m['checked'] = ['at' => date('c'), 'report' => $rep]; });
+    out(publicState(team(), true));
+  }
+
+  case 'meta_sync': {
+    if (!$owner) fail('Only the owner', 403);
+    $m = metaCfg(); if (empty($m['token'])) fail('Connect Meta first');
+    $c = ['at' => date('c'), 'errors' => []];
+    if (!empty($m['pageId'])) {
+      $p = graph('GET', $m['pageId'], ['fields' => 'name,followers_count,fan_count'], $m['token']); if (isset($p['error'])) $c['errors'][] = 'Page: ' . $p['error']; else $c['page'] = $p;
+      $r = graph('GET', "{$m['pageId']}/posts", ['fields' => 'message,created_time,permalink_url,reactions.summary(true).limit(0),comments.summary(true).limit(0),shares', 'limit' => 8], $m['token']);
+      if (isset($r['error'])) $c['errors'][] = 'Page posts: ' . $r['error']; else $c['fbPosts'] = array_map(fn($x) => ['text' => mb_substr($x['message'] ?? '', 0, 90), 'at' => $x['created_time'] ?? '', 'url' => $x['permalink_url'] ?? '', 'reactions' => $x['reactions']['summary']['total_count'] ?? 0, 'comments' => $x['comments']['summary']['total_count'] ?? 0, 'shares' => $x['shares']['count'] ?? 0], $r['data'] ?? []);
+    }
+    if (!empty($m['igId'])) {
+      $p = graph('GET', $m['igId'], ['fields' => 'username,followers_count,media_count'], $m['token']); if (isset($p['error'])) $c['errors'][] = 'Instagram: ' . $p['error']; else $c['ig'] = $p;
+      $r = graph('GET', "{$m['igId']}/media", ['fields' => 'caption,media_type,permalink,timestamp,like_count,comments_count', 'limit' => 8], $m['token']);
+      if (isset($r['error'])) $c['errors'][] = 'Instagram posts: ' . $r['error']; else $c['igPosts'] = array_map(fn($x) => ['text' => mb_substr($x['caption'] ?? '', 0, 90), 'at' => $x['timestamp'] ?? '', 'url' => $x['permalink'] ?? '', 'type' => $x['media_type'] ?? '', 'likes' => $x['like_count'] ?? 0, 'comments' => $x['comments_count'] ?? 0], $r['data'] ?? []);
+    }
+    if (!empty($m['adAccount'])) {
+      $tk = $m['adsToken'] ?? $m['token']; $ads = [];
+      foreach (['last_7d' => '7 days', 'last_30d' => '30 days'] as $preset => $label) {
+        $r = graph('GET', 'act_' . $m['adAccount'] . '/insights', ['date_preset' => $preset, 'fields' => 'spend,impressions,reach,clicks,ctr,actions,cost_per_action_type'], $tk);
+        if (isset($r['error'])) { $c['errors'][] = "Ads $label: " . $r['error']; continue; }
+        $d = $r['data'][0] ?? []; $res = 0; foreach ($d['actions'] ?? [] as $a) if (in_array($a['action_type'], ['onsite_conversion.messaging_conversation_started_7d', 'purchase', 'omni_purchase', 'lead'], true)) $res += (int)$a['value'];
+        $ads[$preset] = ['label' => $label, 'spend' => (float)($d['spend'] ?? 0), 'reach' => (int)($d['reach'] ?? 0), 'impressions' => (int)($d['impressions'] ?? 0), 'clicks' => (int)($d['clicks'] ?? 0), 'ctr' => round((float)($d['ctr'] ?? 0), 2), 'results' => $res];
+      }
+      $r = graph('GET', 'act_' . $m['adAccount'] . '/insights', ['date_preset' => 'last_7d', 'level' => 'campaign', 'fields' => 'campaign_name,spend,reach,clicks,actions', 'limit' => 12], $tk);
+      if (!isset($r['error'])) $c['campaigns'] = array_map(fn($x) => ['name' => $x['campaign_name'] ?? '', 'spend' => (float)($x['spend'] ?? 0), 'reach' => (int)($x['reach'] ?? 0), 'clicks' => (int)($x['clicks'] ?? 0)], $r['data'] ?? []);
+      $c['ads'] = $ads;
+    }
+    tchange(function (&$t) use ($c) { $t['cache'] = $c; logline($t, 'ads', 'Meta results refreshed' . ($c['errors'] ? ' (' . count($c['errors']) . ' problems)' : '')); });
+    out(publicState(team(), true));
+  }
+
+  case 'keys': { // new agent token and cron key; shown once
+    if (!$owner) fail('Only the owner', 403);
+    $kind = $in['kind'] ?? ''; if (!in_array($kind, ['token', 'cron'], true)) fail('Unknown key');
+    $plain = bin2hex(random_bytes(24));
+    change('team-auth', function (&$a) use ($kind, $plain) { $a[$kind] = $kind === 'token' ? hash('sha256', $plain) : $plain; });
+    out(['key' => $plain, 'state' => publicState(team(), true)]);
+  }
+}
+fail('Unknown request', 404);

@@ -30,6 +30,7 @@ const ICONS = {
   phone: '<path d="M5 4h3.500l1.800 4.500L8 10a11 11 0 0 0 6 6l1.500-2.300L20 15.500V19a2 2 0 0 1-2 2A15 15 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
   home: '<path d="m3 11 9-7 9 7M6 9.500V20h12V9.500M10 20v-5h4v5"/>',
   chat: '<path d="M4 5h16v11H9l-5 4zM8 9h8M8 12h5"/>',
+  team: '<circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.300"/><path d="M3.500 19c0-3.300 2.500-5.500 5.500-5.500s5.500 2.200 5.500 5.500M15 14c3 0 5.500 1.700 5.500 4.800"/>',
   drop: '<path d="M12 3s6 6.500 6 11a6 6 0 0 1-12 0c0-4.500 6-11 6-11z"/>',
 }
 function ic(n) { const e = document.createElement('span'); e.innerHTML = `<svg class="ic" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>`; return e.firstChild }
@@ -70,7 +71,7 @@ function login(ready) {
   pass.focus?.()
 }
 
-const PAGES = [['dashboard', 'Dashboard', 'dashboard'], ['orders', 'Orders', 'orders'], ['reviews', 'Reviews', 'reviews'], ['products', 'Perfumes and sale', 'bottle'], ['content', 'Website content', 'content'], ['pictures', 'Pictures', 'pictures'], ['connect', 'Connect and tracking', 'connect'], ['security', 'Security', 'security']]
+const PAGES = [['dashboard', 'Dashboard', 'dashboard'], ['team', 'Team and social', 'team'], ['orders', 'Orders', 'orders'], ['reviews', 'Reviews', 'reviews'], ['products', 'Perfumes and sale', 'bottle'], ['content', 'Website content', 'content'], ['pictures', 'Pictures', 'pictures'], ['connect', 'Connect and tracking', 'connect'], ['security', 'Security', 'security']]
 window.addEventListener('hashchange', () => D && draw())
 function draw() {
   const [page = 'dashboard', sub] = location.hash.slice(1).split('/')
@@ -83,7 +84,7 @@ function draw() {
       PAGES.map(([k, l, i]) => h('a.nav' + (k === page ? '.on' : ''), { href: '#' + k }, ic(i), h('span', l), count[k] ? h('b', String(count[k])) : null)),
       h('div.foot', h('a.btn', { href: '/', target: '_blank', rel: 'noreferrer' }, ic('view'), 'View website'), h('button', { onclick: async () => { await api('logout', {}); D = null; boot() } }, ic('out'), 'Sign out'))),
     main)
-  ;({ dashboard, orders, reviews, products, content, pictures, connect, security }[page] || dashboard)(main, sub)
+  ;({ dashboard, team, orders, reviews, products, content, pictures, connect, security }[page] || dashboard)(main, sub)
 }
 const title = (t, p, ...right) => h('div.title', h('div', h('h1', t), p ? h('p', p) : null), h('div.row', right))
 const tag = s => h('span.tag.' + s, s === 'new' ? 'new, unpaid' : s)

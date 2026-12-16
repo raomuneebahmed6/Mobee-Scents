@@ -1,0 +1,151 @@
+// Team and social window. Uses the helpers of admin.js (h, ic, toast, title, panelTitle, empty, when, nice).
+let T = null
+async function tapi(a, body) {
+  const isForm = body instanceof FormData
+  const opt = body === undefined ? {} : { method: 'POST', headers: { 'X-CSRF': csrf, ...(isForm ? {} : { 'Content-Type': 'application/json' }) }, body: isForm ? body : JSON.stringify(body) }
+  const r = await fetch('/api/team.php?a=' + a, opt), d = await r.json().catch(() => ({ error: 'The server did not answer properly' }))
+  if (r.status === 401) { boot(); throw new Error(d.error) }
+  if (!r.ok) throw new Error(d.error || 'Something went wrong')
+  return d
+}
+async function tact(a, body, done) { try { const d = await tapi(a, body); if (d.agents) T = d; else if (d.state) T = d.state; if (done) toast(done); return d } catch (e) { toast(e.message, true) } }
+
+const TEAM_TABS = [['approve', 'Waiting for you'], ['queue', 'Schedule'], ['reels', 'Reels and videos'], ['results', 'Meta results'], ['activity', 'Team activity'], ['setup', 'Meta setup']]
+const STATUS_LABEL = { idea: 'Idea', draft: 'Draft', rendering: 'Being made', review: 'Needs your OK', scheduled: 'Scheduled', posting: 'Posting now', published: 'Posted', failed: 'Failed', rejected: 'Sent back' }
+const PF = { facebook: 'Facebook', instagram: 'Instagram' }
+const ago = d => { if (!d) return 'never'; const s = (Date.now() - new Date(d)) / 1000; return s < 90 ? 'just now' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 129600 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago' }
+const toLocalInput = d => { if (!d) return ''; const x = new Date(d); x.setMinutes(x.getMinutes() - x.getTimezoneOffset()); return x.toISOString().slice(0, 16) }
+const statTag = s => h('span.tag.s-' + s, STATUS_LABEL[s] || s)
+const lintOf = it => { // same rules as the server, so the warning shows before you press Approve
+  const c = (it.title || '') + '\n' + (it.caption || ''), w = []
+  if (/\b(rs\.?|pkr|rupees?)\s*\.?\s*\d|\d[\d,]*\s*(rs\b|rupees?|pkr)|\bprice\b|\bsasta\b/i.test(c)) w.push(['block', 'Shows a price. Mobee posts never show prices.'])
+  if (/cash on delivery|\bcod\b/i.test(c)) w.push(['block', 'Mentions cash on delivery. Payment is advance only.'])
+  if ((it.platforms || []).includes('instagram') && !(it.media || []).length) w.push(['block', 'Instagram needs a picture or a video.'])
+  if (!(it.media || []).length) w.push(['warn', 'No picture or video attached yet.'])
+  if (!it.scheduledAt) w.push(['warn', 'No posting time set (it will go out 5 minutes after you approve).'])
+  return w
+}
+const isVid = u => /\.(mp4|mov)(\?|$)/i.test(u)
+const mediaEl = (u, cls) => isVid(u) ? h('video' + (cls || ''), { src: u, muted: true, controls: true, preload: 'metadata' }) : h('img' + (cls || ''), { src: u, alt: '', loading: 'lazy' })
+
+async function team(m, sub) {
+  const tab = TEAM_TABS.some(([k]) => k === sub) ? sub : 'approve'
+  if (!T) { try { T = await tapi('state') } catch (e) { toast(e.message, true); return } } else tapi('state').then(d => { T = d; if (location.hash.startsWith('#team')) paint() }).catch(() => 0)
+  const body = h('div')
+  const paint = () => {
+    const waiting = T.items.filter(i => i.status === 'review'), sched = T.items.filter(i => i.status === 'scheduled')
+    const wk = Date.now() - 7 * 864e5, out7 = T.items.filter(i => i.status === 'published' && new Date(i.publishedAt || i.updated) > wk)
+    const ad = T.cache?.ads?.last_7d
+    const stat = (i, l, v, n) => h('div.stat', badge(i), h('small', l), h('b', String(v)), h('small', n))
+    m.replaceChildren(
+      title('Team and social', 'Your content team in one window. They prepare, you approve, Meta posts.', h('button', { onclick: async () => { await tact('meta_sync', {}, 'Meta results refreshed') ; paint() } }, 'Refresh Meta results')),
+      h('div.stats',
+        stat('chat', 'Waiting for your OK', waiting.length, waiting.length ? 'open the first tab' : 'nothing to approve'),
+        stat('clock', 'Scheduled', sched.length, sched[0] ? 'next: ' + when(sched.sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))[0].scheduledAt) : 'nothing queued'),
+        stat('eye', 'Posted, last 7 days', out7.length, T.items.filter(i => i.status === 'failed').length + ' failed'),
+        stat('money', 'Ad spend, 7 days', ad ? 'Rs. ' + Math.round(ad.spend).toLocaleString('en-IN') : '-', ad ? ad.results + ' results, ' + ad.reach.toLocaleString('en-IN') + ' reach' : 'connect Meta Ads')),
+      h('div.agents', T.agents.map(a => h('div.agent.' + a.status, h('i.dot'), h('b', a.name), h('small', a.role), h('p', a.note || (a.status === 'idle' ? 'Idle' : nice(a.status))), h('small', 'seen ' + ago(a.seen))))),
+      h('div.tabs', TEAM_TABS.map(([k, l]) => h('a' + (k === tab ? '.on' : ''), { href: '#team/' + k }, l, k === 'approve' && waiting.length ? h('b', String(waiting.length)) : null))),
+      body)
+    body.replaceChildren(...[{ approve, queue, reels, results, activity, setup }[tab]()].flat(6).filter(x => x !== null && x !== undefined && x !== false))
+
+  }
+  paint()
+}
+
+function itemForm(it) {
+  const isNew = !it, x = it || { type: 'post', platforms: ['facebook', 'instagram'], media: [], status: 'draft', agent: 'planner' }
+  const f = { title: h('input', { value: x.title || '', placeholder: 'For example: Dior Sauvage, perfume photo' }), caption: h('textarea', { value: x.caption || '', rows: 6, placeholder: 'Caption (no prices, advance payment only)' }),
+    type: h('select', ['post', 'carousel', 'reel', 'story'].map(t => h('option', { value: t }, nice(t)))), when: h('input', { type: 'datetime-local', value: toLocalInput(x.scheduledAt) }),
+    fb: h('input', { type: 'checkbox', checked: x.platforms.includes('facebook') }), ig: h('input', { type: 'checkbox', checked: x.platforms.includes('instagram') }) }
+  f.type.value = x.type
+  let media = [...(x.media || [])]
+  const strip = h('div.mstrip'), file = h('input', { type: 'file', multiple: true, accept: 'image/png,image/jpeg,image/webp,video/mp4,video/quicktime', onchange: async e => {
+    for (const fl of e.target.files) { const fd = new FormData(); fd.append('file', fl); const d = await tact('upload', fd); if (d?.url) media.push(d.url); drawMedia() } e.target.value = '' } })
+  const drawMedia = () => strip.replaceChildren(...media.map((u, i) => h('div.mi', mediaEl(u), h('button', { type: 'button', title: 'Remove', onclick: () => { media.splice(i, 1); drawMedia() } }, '×'))), h('label.btn', 'Add picture or video', file))
+  drawMedia()
+  const save = async status => {
+    const d = await tact('item', { id: x.id || '', title: f.title.value, caption: f.caption.value, type: f.type.value, media, platforms: [f.fb.checked && 'facebook', f.ig.checked && 'instagram'].filter(Boolean),
+      scheduledAt: f.when.value ? new Date(f.when.value).toISOString() : '', status, agent: x.agent || 'planner' }, status === 'review' ? 'Sent to the approval list' : 'Saved')
+    if (d) { T = await tapi('state'); location.hash = status === 'review' ? 'team/approve' : 'team/queue'; draw() }
+  }
+  return h('div.panel', panelTitle('content', isNew ? 'New post, reel or story' : 'Edit: ' + x.title),
+    h('div.form', h('label.field', h('span', 'Title (only for the team)'), f.title), h('label.field', h('span', 'Kind'), f.type), h('label.field.wide', h('span', 'Caption'), f.caption),
+      h('label.field', h('span', 'Post at'), f.when), h('div.field', h('span', 'Where'), h('label.row', f.fb, 'Facebook'), h('label.row', f.ig, 'Instagram')), h('div.field.wide', h('span', 'Pictures and videos (first one is the main one)'), strip)),
+    h('p.row', h('button.primary', { onclick: () => save('review') }, 'Send for approval'), h('button', { onclick: () => save('draft') }, 'Save as draft')))
+}
+
+function itemCard(it, mode) {
+  const w = lintOf(it), blocked = w.some(([l]) => l === 'block'), when_ = h('input', { type: 'datetime-local', value: toLocalInput(it.scheduledAt), onchange: async e => { await tact('item', { id: it.id, scheduledAt: e.target.value ? new Date(e.target.value).toISOString() : '' }); } })
+  const decide = async (d, extra) => { if (await tact('decide', { id: it.id, do: d, ...extra })) { toast(d === 'approve' ? 'Approved and scheduled' : d === 'now' ? (T.items.find(i => i.id === it.id)?.status === 'published' ? 'Posted' : 'Tried to post, see the result below') : 'Done'); location.hash.startsWith('#team') && draw() } }
+  const edit = () => { document.querySelector('main').replaceChildren(title('Edit item', null, h('a.btn', { href: '#team/' + (mode || 'approve') }, 'Back')), itemForm(it)) }
+  const posted = Object.keys(it.posted || {})
+  return h('div.panel.item2', h('div.media', it.media?.length ? mediaEl(it.media[0]) : h('div.nomedia', ic('pictures'), h('small', 'No picture')), it.media?.length > 1 ? h('b.more', '+' + (it.media.length - 1)) : null),
+    h('div.info', h('div.row', h('b', it.title), statTag(it.status), h('small', nice(it.type)), (it.platforms || []).map(p => h('span.chip', PF[p]))),
+      h('p.cap', it.caption || h('i', 'No caption yet')),
+      w.length ? h('ul.lint', w.map(([l, t]) => h('li.' + l, t))) : null,
+      it.error ? h('p.bad', it.error) : null, it.note && it.status === 'rejected' ? h('p.note', 'You said: ' + it.note) : null,
+      posted.length ? h('small', 'Posted on ' + posted.map(p => PF[p]).join(' and ') + (it.publishedAt ? ', ' + when(it.publishedAt) : '')) : null,
+      h('small', 'Made by ' + (T.agents.find(a => a.id === it.agent)?.name || 'the team') + ', ' + ago(it.updated)),
+      h('div.row', ['review', 'draft', 'idea', 'rejected', 'scheduled', 'failed'].includes(it.status) ? h('label.row', h('small', 'Post at'), when_) : null,
+        it.status === 'review' ? [h('button.primary', { disabled: blocked, title: blocked ? 'Fix the red problems first' : '', onclick: () => decide('approve') }, 'Approve and schedule'), h('button', { disabled: blocked, onclick: () => confirm('Post this on ' + (it.platforms || []).map(p => PF[p]).join(' and ') + ' right now?') && decide('now') }, 'Post now'),
+          h('button', { onclick: () => { const n = prompt('What should the team change?'); if (n !== null) decide('reject', { note: n }) } }, 'Send back')] : null,
+        it.status === 'scheduled' ? [h('button', { onclick: () => confirm('Post it right now?') && decide('now') }, 'Post now'), h('button', { onclick: () => decide('unschedule') }, 'Pull back')] : null,
+        it.status === 'failed' ? h('button.primary', { onclick: () => decide('now') }, 'Try again') : null,
+        ['draft', 'idea', 'rejected'].includes(it.status) ? h('button', { onclick: async () => { if (await tact('item', { id: it.id, status: 'review' }, 'Sent to the approval list')) draw() } }, 'Send for approval') : null,
+        it.status !== 'published' ? h('button', { onclick: edit }, 'Edit') : null,
+        h('button.danger', { onclick: () => confirm('Delete "' + it.title + '"?') && decide('delete') }, 'Delete'))))
+}
+
+function approve() {
+  const list = T.items.filter(i => i.status === 'review')
+  return [h('div.row', h('button.primary', { onclick: () => { document.querySelector('main').replaceChildren(title('New item', null, h('a.btn', { href: '#team' }, 'Back')), itemForm()) } }, 'New post or reel')),
+    list.length ? list.map(i => itemCard(i, 'approve')) : h('div.panel', empty('Nothing is waiting. When the team finishes a post it shows up here for your OK.', 'chat')),
+    T.items.some(i => ['draft', 'idea', 'rejected', 'failed'].includes(i.status)) ? h('div', h('h3', { style: 'margin:22px 0 10px' }, 'Not ready yet'), T.items.filter(i => ['draft', 'idea', 'rejected', 'failed'].includes(i.status)).map(i => itemCard(i, 'approve'))) : null]
+}
+function queue() {
+  const s = T.items.filter(i => ['scheduled', 'posting'].includes(i.status)).sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt)), d = T.items.filter(i => i.status === 'published')
+  return [s.length ? s.map(i => itemCard(i, 'queue')) : h('div.panel', empty('Nothing scheduled. Approve a post and it waits here for its time.', 'clock')),
+    d.length ? h('div', h('h3', { style: 'margin:22px 0 10px' }, 'Already posted'), d.slice(0, 15).map(i => itemCard(i, 'queue'))) : null,
+    h('p.note', T.hasCronKey ? 'Posts go out at their time through the hosting timer (cron). If a time passes and nothing posts, check the Meta setup tab.' : 'Set up the timer in the Meta setup tab, otherwise scheduled posts only go out when you open this page.')]
+}
+function reels() {
+  const cols = [['idea', 'Ideas'], ['rendering', 'Being made'], ['review', 'Needs your OK'], ['scheduled', 'Scheduled'], ['published', 'Posted']]
+  const vids = T.items.filter(i => i.type === 'reel' || i.media?.some(isVid))
+  return [h('p.note', 'Every reel and video, from idea to posted. The Reel Editor updates this as it works.'), vids.length ? h('div.board', cols.map(([k, l]) => h('div.col', h('h3', l, h('small', ' ' + vids.filter(i => i.status === k).length)),
+    vids.filter(i => i.status === k).map(i => h('div.kcard', i.media?.[0] ? mediaEl(i.media[0]) : null, h('b', i.title), h('small', i.scheduledAt ? when(i.scheduledAt) : 'no time set'), i.error ? h('small.bad', i.error) : null, h('a', { href: '#team/' + (k === 'review' ? 'approve' : 'queue') }, k === 'review' ? 'Open to approve' : 'Open'))))))
+    : h('div.panel', empty('No reels yet. The Reel Editor will add them here.', 'pictures'))]
+}
+function results() {
+  const c = T.cache || {}
+  if (!c.at) return [h('div.panel', empty(T.meta.connected ? 'No results yet. Press "Refresh Meta results" at the top.' : 'Connect Meta first (Meta setup tab).', 'connect'))]
+  const pr = (a, b) => h('div.tr', h('span', a), h('b', String(b)))
+  const post = (p, k) => h('div.tr', h('span', h('a', { href: p.url, target: '_blank', rel: 'noreferrer' }, p.text || '(no text)'), h('br'), h('small', when(p.at))), h('small', k.map(([n, v]) => v + ' ' + n).join(' · ')))
+  return [c.errors?.length ? h('div.panel', h('b', 'Meta said:'), c.errors.map(e => h('p.bad', e))) : null,
+    h('div.cols',
+      h('div.panel', panelTitle('chat', 'Facebook page'), c.page ? [pr('Page', c.page.name), pr('Followers', (c.page.followers_count ?? c.page.fan_count ?? 0).toLocaleString('en-IN'))] : h('small', 'No data'), (c.fbPosts || []).map(p => post(p, [['reactions', p.reactions], ['comments', p.comments], ['shares', p.shares]]))),
+      h('div.panel', panelTitle('pictures', 'Instagram'), c.ig ? [pr('Account', '@' + c.ig.username), pr('Followers', (c.ig.followers_count || 0).toLocaleString('en-IN')), pr('Posts', c.ig.media_count || 0)] : h('small', 'No data'), (c.igPosts || []).map(p => post(p, [['likes', p.likes], ['comments', p.comments]])))),
+    h('div.panel', panelTitle('money', 'Meta ads'), c.ads && Object.keys(c.ads).length ? h('div.cols', Object.values(c.ads).map(a => h('div', h('h3', 'Last ' + a.label), pr('Spent', 'Rs. ' + Math.round(a.spend).toLocaleString('en-IN')), pr('Reach', a.reach.toLocaleString('en-IN')), pr('Clicks', a.clicks.toLocaleString('en-IN')), pr('Click rate', a.ctr + '%'), pr('Results (chats, leads, orders)', a.results)))) : h('small', 'No ads data. Add the ad account number in Meta setup.'),
+      c.campaigns?.length ? [h('h3', { style: 'margin-top:14px' }, 'Campaigns, last 7 days'), c.campaigns.map(x => h('div.tr', h('span', x.name), h('small', 'Rs. ' + Math.round(x.spend).toLocaleString('en-IN') + ' · reach ' + x.reach.toLocaleString('en-IN') + ' · ' + x.clicks + ' clicks')))] : null),
+    h('small', 'Updated ' + ago(c.at))]
+}
+function activity() {
+  return [h('div.panel', T.log.length ? T.log.map(l => h('div.tr', h('span', h('b', T.agents.find(a => a.id === l.who)?.name || nice(l.who)), ' ' + l.text), h('small', ago(l.t)))) : empty('Nothing yet.', 'clock'))]
+}
+function setup() {
+  const M = T.meta, f = {}
+  const inp = (k, l, ph, secret) => { f[k] = h('input', { value: secret ? '' : (M[k] || ''), placeholder: ph || '', type: secret ? 'password' : 'text', autocomplete: 'off' }); return h('label.field' + (secret ? '.wide' : ''), h('span', l), f[k]) }
+  const rep = M.checked?.report
+  const show = r => !r ? null : r.error ? h('small.bad', r.error) : h('small.good', 'Connected: ' + (r.name || '@' + r.username))
+  const keyBox = h('div'), showKey = (t, k) => keyBox.replaceChildren(h('div.panel.keybox', h('b', t), h('code', k), h('button', { onclick: () => navigator.clipboard?.writeText(k).then(() => toast('Copied')) }, 'Copy'), h('small', 'Shown once. Save it where you keep passwords.')))
+  const brief = () => `You are part of the Mobee Scents content team. Work only through the Team API of mobeescents.com. Never post anything yourself: add items for the owner to approve.\n\nBase: https://mobeescents.com/api/team.php\nHeader on every call: Authorization: Bearer <TEAM TOKEN>\n\n- GET ?a=state  (see everything)\n- POST ?a=item  {"title","type":"post|carousel|reel|story","caption","media":["/uploads/team/x.jpg"],"platforms":["facebook","instagram"],"scheduledAt":"2026-12-20T13:00:00+05:00","status":"draft|rendering|review","agent":"planner|designer|video|publisher|ads"}  (send an "id" to update an item; status "review" puts it in the owner's approval list)\n- POST ?a=upload  multipart file=@picture.jpg or reel.mp4 -> {"url"}\n- POST ?a=agent  {"id":"video","status":"idle|working|waiting|blocked","note":"short line","log":"what you just did"}\n\nBrand rules: no prices, advance payment only (never cash on delivery), never invent customer reviews, bottle and label must match the real ones. Report your status often so the owner sees it in the Team window.`
+  return [h('div.panel', panelTitle('connect', '1. Connect Meta (official)'), h('p.note', 'You create this once in Meta for Developers. Choose "Other" > "Business" app, add Facebook Login for Business or use Graph API Explorer to make a long-lived Page access token with these permissions: pages_manage_posts, pages_read_engagement, pages_show_list, instagram_basic, instagram_content_publish, ads_read. Then paste the IDs and token here. The token is stored only on your server and never shown again.'),
+    h('div.form', inp('pageId', 'Facebook Page ID', '61593584866396'), inp('igId', 'Instagram business account ID', 'numbers only'), inp('adAccount', 'Ad account number (optional)', 'numbers only, without act_'), inp('token', M.connected ? 'Page access token (saved, paste a new one to replace)' : 'Page access token', '', true), inp('adsToken', M.hasAdsToken ? 'Ads token (saved)' : 'Ads token (only if the page token cannot read ads)', '', true)),
+    h('p.row', h('button.primary', { onclick: async () => { const b = Object.fromEntries(Object.entries(f).map(([k, e]) => [k, e.value.trim()]).filter(([k, v]) => v !== '' || !['token', 'adsToken'].includes(k))); if (await tact('meta_save', b, 'Saved')) draw() } }, 'Save'),
+      h('button', { onclick: async () => { if (await tact('meta_check', {}, 'Checked')) draw() } }, 'Test the connection')),
+    rep ? h('div', rep.page ? h('div', h('small', 'Facebook: '), show(rep.page)) : null, rep.instagram ? h('div', h('small', 'Instagram: '), show(rep.instagram)) : null, rep.ads ? h('div', h('small', 'Ads: '), rep.ads.error ? h('small.bad', rep.ads.error) : h('small.good', 'Connected: ' + rep.ads.name)) : null, h('small', 'Checked ' + ago(M.checked.at))) : null),
+    h('div.panel', panelTitle('team', '2. Let your chat agents use the window'), h('p.note', 'Make a key for your agents. Give them the brief below. They can add drafts, upload pictures and videos and report their status. They cannot approve or post.'),
+      h('p.row', h('button', { onclick: async () => { if (T.hasAgentToken && !confirm('This replaces the old key. Agents using it must get the new one. Continue?')) return; const d = await tact('keys', { kind: 'token' }); if (d) showKey('Agent key', d.key) } }, T.hasAgentToken ? 'Make a new agent key' : 'Make the agent key'), h('button', { onclick: () => navigator.clipboard?.writeText(brief()).then(() => toast('Brief copied, paste it into your agents')) }, 'Copy the agent brief')), keyBox),
+    h('div.panel', panelTitle('clock', '3. Timer for scheduled posts'), h('p.note', 'In Hostinger hPanel > Advanced > Cron Jobs add one job every 5 minutes with the command shown after you press the button. Without it, scheduled posts go out only when you open this page.'),
+      h('p.row', h('button', { onclick: async () => { const d = await tact('keys', { kind: 'cron' }); if (d) showKey('Cron command', `curl -s "https://mobeescents.com/api/team.php?a=cron&key=${d.key}" > /dev/null`) } }, T.hasCronKey ? 'Show a new timer command' : 'Make the timer command')))]
+}
