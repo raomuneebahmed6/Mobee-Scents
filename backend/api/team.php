@@ -68,7 +68,7 @@ function publicState($t, $owner) {
   $m = metaCfg(); $a = read('team-auth');
   $agents = [];
   foreach (AGENTS as $id => [$name, $role]) $agents[] = ['id' => $id, 'name' => $name, 'role' => $role] + ($t['agents'][$id] ?? ['status' => 'idle', 'note' => '', 'seen' => null]);
-  return ['agents' => $agents, 'items' => $t['items'], 'log' => $t['log'], 'cache' => (object)$t['cache'],
+  return ['agents' => $agents, 'items' => $t['items'], 'log' => $t['log'], 'chat' => array_values($t['chat'] ?? []), 'cache' => (object)$t['cache'],
     'meta' => ['connected' => !empty($m['token']) && !empty($m['pageId']), 'pageId' => $m['pageId'] ?? '', 'igId' => $m['igId'] ?? '', 'adAccount' => $m['adAccount'] ?? '', 'hasAdsToken' => !empty($m['adsToken']), 'checked' => $m['checked'] ?? null, 'tokenInfo' => $m['tokenInfo'] ?? null, 'notifyEmail' => $m['notifyEmail'] ?? ''],
     'hasAgentToken' => !empty($a['token']), 'hasCronKey' => !empty($a['cron']), 'owner' => $owner, 'now' => date('c')];
 }
@@ -249,6 +249,36 @@ switch ($act) {
     $st = in_array($in['status'] ?? '', ['idle', 'working', 'waiting', 'blocked'], true) ? $in['status'] : 'idle';
     tchange(function (&$t) use ($id, $st, $in) { $t['agents'][$id] = ['status' => $st, 'note' => clean($in['note'] ?? '', 200), 'seen' => date('c')]; if (!empty($in['log'])) logline($t, $id, $in['log']); });
     out(['ok' => true]);
+  }
+
+  case 'chat_send': { // team chat: the owner and the agents write here; a reply marks the question answered
+    if (!$post) fail('POST only', 405);
+    $text = clean($in['text'] ?? '', 2000); if ($text === '') fail('Write a message first');
+    $from = $owner ? 'owner' : ($in['from'] ?? '');
+    if (!isset(AGENTS[$from]) && !($owner && $from === 'owner')) fail('Say which agent you are (from: manager, planner, designer, video, publisher or ads)');
+    $to = $in['to'] ?? 'owner';
+    if ($to !== 'owner' && $to !== 'all' && !isset(AGENTS[$to])) fail('Unknown receiver');
+    if ($to === $from) fail('Pick someone else to talk to');
+    $reply = clean($in['replyTo'] ?? '', 40); $mid = 'c' . bin2hex(random_bytes(5)); $thread = $mid; $pending = false;
+    tchange(function (&$t) use ($mid, $from, $to, $text, $reply, &$thread, &$pending) {
+      $t['chat'] = $t['chat'] ?? [];
+      if ($reply !== '') { $found = false; foreach ($t['chat'] as $c) if ($c['id'] === $reply) { $thread = $c['thread']; $found = true; break; } if (!$found) fail('That message is gone'); }
+      $t['chat'][] = ['id' => $mid, 'thread' => $thread, 'replyTo' => $reply ?: null, 'from' => $from, 'to' => $to, 'text' => $text, 't' => date('c')];
+      $t['chat'] = array_slice($t['chat'], -400);
+      $pending = true;
+    });
+    if ($to === 'owner') notifyOwner($reply !== '' ? 'Answer from ' . (AGENTS[$from][0] ?? $from) : 'Question from ' . (AGENTS[$from][0] ?? $from), (AGENTS[$from][0] ?? $from) . " wrote:\n\n" . $text);
+    out(['ok' => true, 'id' => $mid, 'thread' => $thread, 'state' => publicState(team(), $owner)]);
+  }
+
+  case 'chat_inbox': { // an agent asks: what is waiting for me? (messages to me, or to everyone, that nobody answered yet)
+    $id = $_GET['id'] ?? ''; if (!isset(AGENTS[$id])) fail('Unknown agent');
+    $chat = team()['chat'] ?? []; $mine = [];
+    foreach ($chat as $c) if ($c['to'] === $id || ($c['to'] === 'all' && $c['from'] !== $id)) {
+      $done = false; foreach ($chat as $r) if ($r['replyTo'] === $c['id'] && $r['from'] === $id) { $done = true; break; }
+      if (!$done) $mine[] = $c;
+    }
+    out(['open' => $mine]);
   }
 
   case 'upload': {

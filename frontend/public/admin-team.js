@@ -10,7 +10,7 @@ async function tapi(a, body) {
 }
 async function tact(a, body, done) { try { const d = await tapi(a, body); if (d.agents) T = d; else if (d.state) T = d.state; if (done) toast(done); return d } catch (e) { toast(e.message, true) } }
 
-const TEAM_TABS = [['approve', 'Waiting for you'], ['queue', 'Schedule'], ['reels', 'Reels and videos'], ['ads', 'Ads on and off'], ['results', 'Meta results'], ['activity', 'Team activity'], ['setup', 'Meta setup']]
+const TEAM_TABS = [['approve', 'Waiting for you'], ['queue', 'Schedule'], ['reels', 'Reels and videos'], ['chat', 'Team chat'], ['ads', 'Ads on and off'], ['results', 'Meta results'], ['activity', 'Team activity'], ['setup', 'Meta setup']]
 const STATUS_LABEL = { idea: 'Idea', draft: 'Draft', rendering: 'Being made', review: 'Needs your OK', scheduled: 'Scheduled', posting: 'Posting now', published: 'Posted', failed: 'Failed', rejected: 'Sent back' }
 const PF = { facebook: 'Facebook', instagram: 'Instagram' }
 const ago = d => { if (!d) return 'never'; const s = (Date.now() - new Date(d)) / 1000; return s < 90 ? 'just now' : s < 5400 ? Math.round(s / 60) + ' min ago' : s < 129600 ? Math.round(s / 3600) + ' h ago' : Math.round(s / 86400) + ' days ago' }
@@ -40,16 +40,16 @@ async function team(m, sub) {
     const stat = (i, l, v, n) => h('div.stat', badge(i), h('small', l), h('b', String(v)), h('small', n))
     m.replaceChildren(
       title('Team and social', 'Your content team in one window. They prepare, you approve, Meta posts.', h('button', { onclick: async () => { await tact('meta_sync', {}, 'Meta results refreshed') ; paint() } }, 'Refresh Meta results')),
-      tl && tl.bad ? h('div.panel', h('b.bad', tl.text)) : null,
+      tl && tl.bad ? h('div.panel', h('b.bad', tl.text)) : '',
       h('div.stats',
         stat('chat', 'Waiting for your OK', waiting.length, waiting.length ? 'open the first tab' : 'nothing to approve'),
         stat('clock', 'Scheduled', sched.length, sched[0] ? 'next: ' + when(sched.sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))[0].scheduledAt) : 'nothing queued'),
         stat('eye', 'Posted, last 7 days', out7.length, T.items.filter(i => i.status === 'failed').length + ' failed'),
         stat('money', 'Ad spend, 7 days', ad ? 'Rs. ' + Math.round(ad.spend).toLocaleString('en-IN') : '-', ad ? ad.results + ' results, ' + ad.reach.toLocaleString('en-IN') + ' reach' : 'connect Meta Ads')),
       h('div.agents', T.agents.map(a => h('div.agent.' + a.status, h('i.dot'), h('b', a.name), h('small', a.role), h('p', a.note || (a.status === 'idle' ? 'Idle' : nice(a.status))), h('small', 'seen ' + ago(a.seen))))),
-      h('div.tabs', TEAM_TABS.map(([k, l]) => h('a' + (k === tab ? '.on' : ''), { href: '#team/' + k }, l, k === 'approve' && waiting.length ? h('b', String(waiting.length)) : null))),
+      h('div.tabs', TEAM_TABS.map(([k, l]) => h('a' + (k === tab ? '.on' : ''), { href: '#team/' + k }, l, k === 'approve' && waiting.length ? h('b', String(waiting.length)) : null, k === 'chat' && chatWaiting() ? h('b', String(chatWaiting())) : null))),
       body)
-    body.replaceChildren(...[{ approve, queue, reels, ads, results, activity, setup }[tab]()].flat(6).filter(x => x !== null && x !== undefined && x !== false))
+    body.replaceChildren(...[{ approve, queue, reels, chat, ads, results, activity, setup }[tab]()].flat(6).filter(x => x !== null && x !== undefined && x !== false))
 
   }
   paint()
@@ -187,6 +187,40 @@ function ads() {
   if (ADS) draw(); else load()
   const top = h('div', h('p.row', h('button', { onclick: load }, 'Refresh from Meta')))
   return [top, box]
+}
+// ---- Team chat: who asked whom what, and what came back ----
+let chatView = 'waiting'
+const chatName = id => id === 'owner' ? 'You' : id === 'all' ? 'Everyone' : (T.agents.find(a => a.id === id)?.name || nice(id))
+function chatThreads() {
+  const by = {}
+  for (const c of T.chat || []) (by[c.thread] = by[c.thread] || []).push(c)
+  return Object.values(by).map(msgs => {
+    const root = msgs[0], last = msgs[msgs.length - 1], open = last.from === root.from
+    return { id: root.id, msgs, root, last, open, onYou: open && (last.to === 'owner') }
+  }).sort((a, b) => new Date(b.last.t) - new Date(a.last.t))
+}
+const chatWaiting = () => (T.chat ? chatThreads().filter(x => x.onYou).length : 0)
+function chat() {
+  const box = h('div'), draw = () => {
+    const all = chatThreads(), shown = chatView === 'waiting' ? all.filter(x => x.open) : all
+    const to = h('select', {}, T.agents.map(a => h('option', { value: a.id }, a.name)), h('option', { value: 'all' }, 'Everyone')), txt = h('textarea', { rows: 3, placeholder: 'Ask your team something, or give an instruction...', maxlength: 2000 })
+    const send = async () => { if (!txt.value.trim()) { toast('Write a message first', true); return } if (await tact('chat_send', { to: to.value, text: txt.value }, 'Sent')) draw() }
+    const reply = th => {
+      const r = h('input', { placeholder: 'Write a reply...', maxlength: 2000 }), who = th.last.from === 'owner' ? th.last.to : th.last.from
+      const go = async () => { if (!r.value.trim()) return; if (await tact('chat_send', { to: who, text: r.value, replyTo: th.last.id }, 'Sent')) draw() }
+      r.onkeydown = e => { if (e.key === 'Enter') go() }
+      return h('div.row', r, h('button.primary', { onclick: go }, 'Reply'))
+    }
+    box.replaceChildren(
+      h('div.panel', panelTitle('chat', 'Ask the team'), h('div.chatform', h('label.field', h('span', 'To'), to), h('label.field.wide', h('span', 'Message'), txt)), h('p.row', h('button.primary', { onclick: send }, 'Send message'), h('small', 'Agents read this when they start work and answer here.'))),
+      h('div.tabs', [['waiting', 'Waiting for an answer'], ['all', 'All conversations']].map(([k, l]) => h('a' + (k === chatView ? '.on' : ''), { href: 'javascript:void 0', onclick: e => { e.preventDefault(); chatView = k; draw() } }, l))),
+      shown.length ? h('div', shown.map(th => h('div.panel.thread', h('div.tr', h('span', h('b', chatName(th.root.from)), ' asked ', h('b', chatName(th.root.to))), h('span.row', h('span.tag.' + (th.open ? 's-review' : 's-published'), th.open ? 'Waiting for ' + chatName(th.last.to) : 'Answered'), h('small', ago(th.last.t)))),
+        th.msgs.map(c => h('div.msg' + (c.from === 'owner' ? '.mine' : ''), h('small', chatName(c.from) + ' to ' + chatName(c.to) + ' · ' + ago(c.t)), h('p', c.text))),
+        reply(th)))) : h('div.panel', empty(chatView === 'waiting' ? 'No open questions. Nothing is waiting for an answer.' : 'No conversations yet. Send the first message above.', 'chat')),
+      h('small', 'When agents talk to each other they write it here too, so you can follow who asked what and what came back.'))
+  }
+  draw()
+  return [box]
 }
 function activity() {
   return [h('div.panel', T.log.length ? T.log.map(l => h('div.tr', h('span', h('b', T.agents.find(a => a.id === l.who)?.name || nice(l.who)), ' ' + l.text), h('small', ago(l.t)))) : empty('Nothing yet.', 'clock'))]

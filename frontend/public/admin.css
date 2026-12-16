@@ -165,3 +165,7 @@ tbody tr{cursor:pointer}tbody tr:hover{background:var(--cream)}
 button.big{font-size:17px;padding:12px 38px;background:var(--green);border-color:var(--green);color:#fff}button.big:disabled{opacity:.45}
 .dcard{display:grid;grid-template-columns:90px 1fr;gap:16px;margin-bottom:12px}.dmedia img,.dmedia video{width:90px;height:90px;object-fit:cover;border-radius:12px;display:block}
 @media(max-width:720px){.rcard{grid-template-columns:1fr}}
+.chatform{display:grid;grid-template-columns:minmax(180px,260px) 1fr;gap:12px}.chatform textarea{width:100%;resize:vertical;font:inherit}
+.thread .msg{margin:10px 0;padding:10px 14px;border-radius:14px;background:#f6f1e7;max-width:92%}.thread .msg.mine{background:#efe6d0;margin-left:auto}
+.thread .msg p{margin:4px 0 0;white-space:pre-wrap;line-height:1.5}.thread .row input{flex:1;min-width:0}
+@media(max-width:640px){.chatform{grid-template-columns:1fr}}
