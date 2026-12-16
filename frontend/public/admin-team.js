@@ -131,7 +131,6 @@ function results() {
 }
 let ADS = null, adsRange = 'last_7d', adsOpen = {}
 const RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['last_7d', '7 days'], ['last_30d', '30 days'], ['maximum', 'All time']]
-const rs = n => 'Rs. ' + Math.round(n).toLocaleString('en-IN')
 function ads() {
   const box = h('div'), load = async () => { box.replaceChildren(h('div.panel', h('small', 'Asking Meta...'))); const d = await tact('ads_list', { range: adsRange }); if (d) { ADS = d; draw() } else box.replaceChildren(h('div.panel', empty('Could not read the ads. Check the Meta setup tab.', 'connect'))) }
   const live = x => x.effective === 'ACTIVE', label = x => ({ ACTIVE: 'Running', PAUSED: 'Off', CAMPAIGN_PAUSED: 'Off (campaign)', ADSET_PAUSED: 'Off (ad set)', IN_PROCESS: 'Being reviewed', PENDING_REVIEW: 'Being reviewed', DISAPPROVED: 'Rejected by Meta', WITH_ISSUES: 'Has problems', ARCHIVED: 'Archived', DELETED: 'Deleted' }[x.effective] || nice(x.effective || x.status))
