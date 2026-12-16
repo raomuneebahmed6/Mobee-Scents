@@ -185,8 +185,9 @@ function ads() {
   const budget = x => x.daily ? 'Rs. ' + x.daily.toLocaleString('en-IN') + ' a day' : x.lifetime ? 'Rs. ' + x.lifetime.toLocaleString('en-IN') + ' in total' : null
   const row = (x, kids, kind) => h('div.adrow', h('div.tr', h('span', h('i.dot' + (live(x) ? '.on' : '')), ' ', h('b', x.name || '(no name)'), h('br'), h('small', [label(x), budget(x), x.objective && nice(x.objective.replace(/^OUTCOME_/, '').toLowerCase())].filter(Boolean).join(' · '))), h('span.row', kids.length ? h('button', { onclick: () => { adsOpen[x.id] = !adsOpen[x.id]; draw() } }, adsOpen[x.id] ? 'Hide ' + kind : 'Show ' + kids.length + ' ' + kind) : null, toggle(x))), nums(x), adsOpen[x.id] ? h('div', { style: 'margin:8px 0 0 18px' }, kids) : null)
   const draw = () => {
+    const put = (...k) => box.replaceChildren(...k.filter(x => x !== null && x !== undefined && x !== false))
     const A = ADS, tot = A.campaigns.reduce((s, c) => ({ spend: s.spend + c.spend, reach: s.reach + c.reach, clicks: s.clicks + c.clicks, chats: s.chats + c.chats }), { spend: 0, reach: 0, clicks: 0, chats: 0 })
-    box.replaceChildren(
+    put(
       A.errors?.length ? h('div.panel', h('b', 'Meta said:'), A.errors.map(e => h('p.bad', e))) : null,
       h('div.panel', h('div.tr', h('span', h('b', A.account?.name || 'Ad account'), h('br'), h('small', A.account?.error || ('Spent so far ' + rs((A.account?.amount_spent || 0) / 100) + ' · ' + (A.account?.account_status === 1 ? 'account active' : 'check account status in Meta')))), h('span.row', RANGES.map(([k, l]) => h('button' + (k === adsRange ? '.primary' : ''), { onclick: () => { adsRange = k; load() } }, l)))),
         h('div.tr', h('b', 'All campaigns, ' + RANGES.find(r => r[0] === A.range)[1].toLowerCase()), h('small', rs(tot.spend) + ' spent · reach ' + tot.reach.toLocaleString('en-IN') + ' · ' + tot.clicks + ' clicks · ' + tot.chats + ' chats'))),
