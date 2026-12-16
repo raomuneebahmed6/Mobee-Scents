@@ -3,6 +3,10 @@
 // The owner signs in with the admin password. The agents (Claude sessions) use a bearer token the owner creates
 // in the panel; a token can add drafts and report status but can never approve or publish anything.
 require __DIR__ . '/lib.php';
+if (PHP_SAPI === 'cli') { // hosting cron job: "php .../api/team.php cron" posts what is due; the web can never reach this branch
+  if (($argv[1] ?? '') === 'cron') { echo json_encode(['published' => runDue()]), "\n"; }
+  exit;
+}
 header('X-Robots-Tag: noindex');
 
 $https = !empty($_SERVER['HTTPS']) || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https';
