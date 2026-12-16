@@ -28,6 +28,7 @@ const lintOf = it => { // same rules as the server, so the warning shows before 
 const isVid = u => /\.(mp4|mov)(\?|$)/i.test(u)
 const mediaEl = (u, cls) => isVid(u) ? h('video' + (cls || ''), { src: u, muted: true, controls: true, preload: 'metadata' }) : h('img' + (cls || ''), { src: u, alt: '', loading: 'lazy' })
 
+const tokenLeft = () => { const ti = T.meta?.tokenInfo; if (!ti || ti.error || ti.valid === undefined) return null; if (!ti.valid) return { days: -1, text: 'The Meta token no longer works. Make a new one in the Meta setup tab.', bad: true }; if (!ti.expires) return { days: 9999, text: 'The Meta token does not expire.' }; const days = Math.ceil((ti.expires * 1000 - Date.now()) / 864e5), on = new Date(ti.expires * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); return { days, bad: days <= 10, text: days <= 0 ? 'The Meta token has expired (' + on + '). Make a new one in the Meta setup tab.' : 'Meta token works until ' + on + ' (' + days + ' days left).' + (days <= 10 ? ' Make a new one soon.' : '') } }
 async function team(m, sub) {
   const tab = TEAM_TABS.some(([k]) => k === sub) ? sub : 'approve'
   if (!T) { try { T = await tapi('state') } catch (e) { toast(e.message, true); return } } else tapi('state').then(d => { T = d; if (location.hash.startsWith('#team')) paint() }).catch(() => 0)
@@ -35,10 +36,11 @@ async function team(m, sub) {
   const paint = () => {
     const waiting = T.items.filter(i => i.status === 'review'), sched = T.items.filter(i => i.status === 'scheduled')
     const wk = Date.now() - 7 * 864e5, out7 = T.items.filter(i => i.status === 'published' && new Date(i.publishedAt || i.updated) > wk)
-    const ad = T.cache?.ads?.last_7d
+    const ad = T.cache?.ads?.last_7d, tl = tokenLeft()
     const stat = (i, l, v, n) => h('div.stat', badge(i), h('small', l), h('b', String(v)), h('small', n))
     m.replaceChildren(
       title('Team and social', 'Your content team in one window. They prepare, you approve, Meta posts.', h('button', { onclick: async () => { await tact('meta_sync', {}, 'Meta results refreshed') ; paint() } }, 'Refresh Meta results')),
+      tl && tl.bad ? h('div.panel', h('b.bad', tl.text)) : null,
       h('div.stats',
         stat('chat', 'Waiting for your OK', waiting.length, waiting.length ? 'open the first tab' : 'nothing to approve'),
         stat('clock', 'Scheduled', sched.length, sched[0] ? 'next: ' + when(sched.sort((a, b) => new Date(a.scheduledAt) - new Date(b.scheduledAt))[0].scheduledAt) : 'nothing queued'),
@@ -165,6 +167,7 @@ function setup() {
     h('div.form', inp('pageId', 'Facebook Page ID', '61593584866396'), inp('igId', 'Instagram business account ID', 'numbers only'), inp('adAccount', 'Ad account number (optional)', 'numbers only, without act_'), inp('token', M.connected ? 'Page access token (saved, paste a new one to replace)' : 'Page access token', '', true), inp('adsToken', M.hasAdsToken ? 'Ads token (saved)' : 'Ads token (only if the page token cannot read ads)', '', true)),
     h('p.row', h('button.primary', { onclick: async () => { const b = Object.fromEntries(Object.entries(f).map(([k, e]) => [k, e.value.trim()]).filter(([k, v]) => v !== '' || !['token', 'adsToken'].includes(k))); if (await tact('meta_save', b, 'Saved')) draw() } }, 'Save'),
       h('button', { onclick: async () => { if (await tact('meta_check', {}, 'Checked')) draw() } }, 'Test the connection')),
+    tokenLeft() ? h('p' + (tokenLeft().bad ? '.bad' : '.good'), h('b', tokenLeft().text)) : null,
     rep ? h('div', rep.page ? h('div', h('small', 'Facebook: '), show(rep.page)) : null, rep.instagram ? h('div', h('small', 'Instagram: '), show(rep.instagram)) : null, rep.ads ? h('div', h('small', 'Ads: '), rep.ads.error ? h('small.bad', rep.ads.error) : h('small.good', 'Connected: ' + rep.ads.name)) : null, h('small', 'Checked ' + ago(M.checked.at))) : null),
     h('div.panel', panelTitle('team', '2. Let your chat agents use the window'), h('p.note', 'Make a key for your agents. Give them the brief below. They can add drafts, upload pictures and videos and report their status. They cannot approve or post.'),
       h('p.row', h('button', { onclick: async () => { if (T.hasAgentToken && !confirm('This replaces the old key. Agents using it must get the new one. Continue?')) return; const d = await tact('keys', { kind: 'token' }); if (d) showKey('Agent key', d.key) } }, T.hasAgentToken ? 'Make a new agent key' : 'Make the agent key'), h('button', { onclick: () => navigator.clipboard?.writeText(brief()).then(() => toast('Brief copied, paste it into your agents')) }, 'Copy the agent brief')), keyBox),

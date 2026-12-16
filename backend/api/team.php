@@ -49,12 +49,18 @@ function tchange(callable $fn) { return change('team', $fn, ['agents' => [], 'it
 function team() { $t = read('team', []); $t += ['agents' => [], 'items' => [], 'log' => [], 'cache' => []]; return $t; }
 function logline(&$t, $who, $text) { array_unshift($t['log'], ['t' => date('c'), 'who' => $who, 'text' => clean($text, 300)]); $t['log'] = array_slice($t['log'], 0, 150); }
 function metaCfg() { return read('team-meta', []); }
+function refreshTokenInfo() { // asks Meta when the saved token stops working, so the window can warn in time
+  $m = metaCfg(); if (empty($m['token'])) return;
+  $d = graph('GET', 'debug_token', ['input_token' => $m['token']], $m['token']);
+  $info = isset($d['error']) ? ['at' => date('c'), 'error' => $d['error']] : ['at' => date('c'), 'valid' => (bool)($d['data']['is_valid'] ?? false), 'expires' => (int)($d['data']['expires_at'] ?? 0), 'scopes' => $d['data']['scopes'] ?? []];
+  change('team-meta', function (&$m) use ($info) { $m['tokenInfo'] = $info; });
+}
 function publicState($t, $owner) {
   $m = metaCfg(); $a = read('team-auth');
   $agents = [];
   foreach (AGENTS as $id => [$name, $role]) $agents[] = ['id' => $id, 'name' => $name, 'role' => $role] + ($t['agents'][$id] ?? ['status' => 'idle', 'note' => '', 'seen' => null]);
   return ['agents' => $agents, 'items' => $t['items'], 'log' => $t['log'], 'cache' => (object)$t['cache'],
-    'meta' => ['connected' => !empty($m['token']) && !empty($m['pageId']), 'pageId' => $m['pageId'] ?? '', 'igId' => $m['igId'] ?? '', 'adAccount' => $m['adAccount'] ?? '', 'hasAdsToken' => !empty($m['adsToken']), 'checked' => $m['checked'] ?? null],
+    'meta' => ['connected' => !empty($m['token']) && !empty($m['pageId']), 'pageId' => $m['pageId'] ?? '', 'igId' => $m['igId'] ?? '', 'adAccount' => $m['adAccount'] ?? '', 'hasAdsToken' => !empty($m['adsToken']), 'checked' => $m['checked'] ?? null, 'tokenInfo' => $m['tokenInfo'] ?? null],
     'hasAgentToken' => !empty($a['token']), 'hasCronKey' => !empty($a['cron']), 'owner' => $owner, 'now' => date('c')];
 }
 
@@ -254,13 +260,14 @@ switch ($act) {
         if ($v === '') { if ($k !== 'token') unset($m[$k]); } elseif (preg_match($re, $v)) $m[$k] = $k === 'adAccount' ? preg_replace('/^act_/', '', $v) : $v; else fail("That does not look like a correct $k");
       }
     });
+    if (!empty($in['token'])) refreshTokenInfo();
     out(publicState(team(), true));
   }
 
   case 'meta_check': {
     if (!$owner) fail('Only the owner', 403);
     $m = metaCfg(); if (empty($m['token'])) fail('Paste the access token first');
-    $rep = [];
+    refreshTokenInfo(); $rep = [];
     if (!empty($m['pageId'])) { $r = graph('GET', $m['pageId'], ['fields' => 'name,followers_count'], $m['token']); $rep['page'] = $r; }
     if (!empty($m['igId'])) { $r = graph('GET', $m['igId'], ['fields' => 'username,followers_count'], $m['token']); $rep['instagram'] = $r; }
     if (!empty($m['adAccount'])) { $r = graph('GET', 'act_' . $m['adAccount'], ['fields' => 'name,currency,account_status'], $m['adsToken'] ?? $m['token']); $rep['ads'] = $r; }
