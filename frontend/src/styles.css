@@ -658,7 +658,7 @@ main>.wrap:first-child,main>div>.wrap:first-child{padding-top:18px}
 @media(max-width:700px){.hs.left .hstext{left:0;right:0;align-items:center;text-align:center;max-width:none}.hs.left .hstext b{font-size:11cqw}}
 body.winter .tick{background:linear-gradient(90deg,#0d2547,#6d0f1d,#0f3d2e,#6d0f1d,#0d2547)}
 body.winter .nav{border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#9fc4e8,#c9a24a,#8f1d2c,#c9a24a,#9fc4e8) 1}
-body.winter footer{background-image:linear-gradient(#0d2547,#08101f 60%)}
+body.winter footer:has(.fbig){background-image:linear-gradient(#0d2547,#08101f 60%)}
 .snow{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
 .snow i{position:absolute;left:0;right:0;top:-600px;bottom:0;filter:drop-shadow(0 0 2px #6f93bd);animation:snowfall linear infinite}
 .snow i:nth-child(1){background:radial-gradient(2px 2px at 40px 60px,#fff 60%,#0000 100%),radial-gradient(2px 2px at 230px 340px,#fff 60%,#0000 100%),radial-gradient(2px 2px at 360px 150px,#fff 60%,#0000 100%);background-size:600px 600px;animation-duration:19s;opacity:0.95}
