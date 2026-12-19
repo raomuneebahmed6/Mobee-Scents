@@ -41,7 +41,7 @@ export const S = {
   trust: {
     oil: '25 ml', oilLabel: 'pure perfume oil', solution: '25 ml', solutionLabel: 'solution', caption: 'in every 50 ml bottle',
     points: [
-      ['Half of it is perfume oil', 'Our 50 ml bottle holds 25 ml pure perfume oil and 25 ml solution, for a stronger trail and long wear.'],
+      ['You know what is inside', 'A 50 ml bottle holds 25 ml pure perfume oil in Luxury, 20 ml in Premium and 15 ml in Classic. The rest is solution.'],
       ['Every order has a number', 'Order here, pay by Easypaisa or JazzCash, then send us the screenshot with your order number. Track the parcel any time.'],
       ['Test before the big bottle', '5 ml testers from Rs. 350. Wear it for a day, then decide.'],
       ['Quick dispatch, 7 day returns', 'Packed in 24 to 48 hours after payment. Unopened bottles can come back within 7 days.'],

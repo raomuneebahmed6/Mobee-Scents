@@ -9,15 +9,17 @@ import { useSEO, useReveal } from '../seo.js'
 // one tester pack: the customer picks every perfume that goes in it
 function Pack({ b, ps }) {
   const [picks, setPicks] = useState([]), { addBox } = useCart(), full = picks.length === b.count
+  // the same rule as order.php: a gift box never costs more than its bottles bought one by one
+  const price = b.sizes && full ? Math.min(b.price, picks.reduce((sum, id, i) => sum + (ps.find(p => p.id === id)?.[b.sizes[i] === 30 ? 'price30' : 't10'] || 0), 0)) : b.price
   const toggle = id => setPicks(c => c.includes(id) ? c.filter(x => x !== id) : c.length < b.count ? [...c, id] : c)
   const names = picks.map((id, i) => ps.find(p => p.id === id)?.name + (b.sizes ? ` (${b.sizes[i]} ml)` : ''))
   return (<article className="pack">
     <img className="pkimg" src={'/' + b.img} alt={b.sizes ? `Mobee Scents ${b.name}` : `Mobee Scents tester pack with ${b.count} sprays of ${b.size}`} width="1000" height="750" loading="lazy"/>
-    <div className="pkbody"><h2>{b.name}</h2><Price list={b.price}/>
+    <div className="pkbody"><h2>{b.name}</h2><Price list={price}/>{b.sizes && !full && <small className="pkslots"> or less, by the perfumes you pick</small>}
       <p className="pkcount" aria-live="polite">{full ? 'Your pack is full.' : b.sizes ? `Choose your ${b.sizes[picks.length]} ml perfume.` : `Choose ${b.count - picks.length} more.`}</p>
       {b.sizes && picks.length > 0 && <p className="pkslots">{names.join(' + ')}</p>}
       <div className="pkpick">{ps.map(p => <button key={p.id} className={picks.includes(p.id) ? 'on' : ''} aria-pressed={picks.includes(p.id)} disabled={full && !picks.includes(p.id)} style={{ '--c': p.color }} onClick={() => toggle(p.id)}>{p.name}</button>)}</div>
-      <button className="btn" disabled={!full} onClick={() => { addBox(b, '/' + b.img, picks, names.join(', ')); setPicks([]) }}>Add pack to cart</button></div>
+      <button className="btn" disabled={!full} onClick={() => { addBox({ ...b, price }, '/' + b.img, picks, names.join(', ')); setPicks([]) }}>Add pack to cart</button></div>
   </article>)
 }
 export default function Testers() {

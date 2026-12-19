@@ -25,7 +25,7 @@ export const FAQ = [
   ['Are these original brand perfumes?', 'No. Mobee Scents makes impressions: fragrances inspired by the style of popular designer and niche perfumes, at an affordable price. We are not affiliated with the original brands.'],
   ['How long does delivery take?', 'Orders are dispatched within 24–48 hours. Lahore, Karachi, Islamabad and Rawalpindi take 1–3 business days; other cities across Pakistan take 3–5 business days.'],
   ['How do I pay?', 'Orders are paid in advance by Easypaisa or JazzCash, to 0300 6622266 or 0326 7427474. Place your order, send the money and WhatsApp us the screenshot with your order number. We pack and dispatch once it is received.'],
-  ['How much perfume oil is in a bottle?', 'Our 50 ml bottle holds 25 ml of pure perfume oil and 25 ml of solution. This 50/50 mix gives a stronger trail and long wear.'],
+  ['How much perfume oil is in a bottle?', 'It depends on the collection. A 50 ml bottle holds 25 ml of pure perfume oil in Mobee Luxury, 20 ml in Mobee Premium and 15 ml in Mobee Classic; the rest is solution.'],
   ['Is shipping free?', 'A flat shipping fee applies at checkout. Orders above Rs. 3,500 get free shipping.'],
   ['What is the difference between 30 ml and 50 ml?', 'Both bottles hold the same Eau de Parfum. The 30 ml is a low-commitment way to try a new signature or to carry; the 50 ml is the better value for daily wear. 5 ml and 10 ml testers are also available.'],
   ['How long does the fragrance last?', 'Mobee Scents fragrances are high-concentration EDP, made for long wear. Exact performance varies with skin, weather and where you spray; each product page shows longevity and projection ratings.'],

@@ -6,19 +6,19 @@ import { Card } from '../components.jsx'
 import Banner from '../Banner.jsx'
 import CollectionTiles from '../CollectionTiles.jsx'
 import { useSEO, useReveal } from '../seo.js'
-const FAM = ['All', 'Fresh', 'Woody', 'Oriental', 'Musk'], GEN = ['All', 'Men', 'Women', 'Unisex']
+const FAM = ['All', 'Fresh', 'Woody', 'Oriental', 'Musk'], GEN = ['All', 'Men', 'Women', 'Unisex'], TIER = ['All', 'Luxury', 'Premium', 'Classic']
 export default function Shop() {
-  const [q] = useSearchParams(), [ps, setPs] = useState([]), [fam, setFam] = useState(q.get('f') || 'All'), [gen, setGen] = useState('All'), [sort, setSort] = useState('')
+  const [q] = useSearchParams(), [ps, setPs] = useState([]), [fam, setFam] = useState(q.get('f') || 'All'), [gen, setGen] = useState('All'), [sort, setSort] = useState(''), [tier, setTier] = useState('All')
   useEffect(() => { getProducts().then(setPs) }, []); useEffect(() => { setFam(q.get('f') || 'All') }, [q])
   const list = useMemo(() => {
-    let l = ps.filter(p => (fam === 'All' || p.family === fam) && (gen === 'All' || p.gender === gen))
+    let l = ps.filter(p => (fam === 'All' || p.family === fam) && (gen === 'All' || p.gender === gen) && (tier === 'All' || p.tier === tier.toLowerCase()))
     if (sort) l = [...l].sort((a, b) => sort === 'lo' ? a.price30 - b.price30 : b.price30 - a.price30); return l
-  }, [ps, fam, gen, sort])
+  }, [ps, fam, gen, sort, tier])
   useReveal(list.map(p => p.id).join())
   useSEO(`${fam === 'All' ? 'Buy Perfumes Online in Pakistan' : fam + ' Perfumes in Pakistan'} | Mobee Scents`, `Shop ${fam === 'All' ? '' : fam.toLowerCase() + ' '}long-lasting EDP perfumes in 30 ml and 50 ml. Delivery all over Pakistan.`)
   const Pills = ({ o, v, s }) => <div className="pills">{o.map(x => <button key={x} className={x === v ? 'on' : ''} onClick={() => s(x)}>{x}</button>)}</div>
   return (<><section className="wrap shop"><Banner name="shop" title={fam === 'All' ? S.shop.bannerTitle : fam + ' perfumes'} text={S.shop.bannerText} to="/testers" cta="Try a tester first"/><div className="shead"><h2>{S.shop.heading}</h2><p>{list.length} perfumes, from a 5 ml tester to a 50 ml bottle</p></div>
-    <div className="filters sbar"><Pills o={FAM} v={fam} s={setFam}/><Pills o={GEN} v={gen} s={setGen}/>
+    <div className="filters sbar"><Pills o={FAM} v={fam} s={setFam}/><Pills o={GEN} v={gen} s={setGen}/><Pills o={TIER} v={tier} s={setTier}/>
       <select aria-label="Sort" value={sort} onChange={e => setSort(e.target.value)}><option value="">Sort: Featured</option><option value="lo">Price: low to high</option><option value="hi">Price: high to low</option></select></div>
     <div className="grid">{list.map((p, i) => <Card key={p.id} p={p} i={i}/>)}</div>{!list.length && <p>No perfumes match these filters.</p>}</section>
     <section className="wrap seo"><h2>{S.shop.seoHeading}</h2><p>{S.shop.seoText}</p><CollectionTiles/></section></>)

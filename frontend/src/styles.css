@@ -666,3 +666,9 @@ body.winter footer:has(.fbig){background-image:linear-gradient(#0d2547,#08101f 6
 .snow i:nth-child(3){background:radial-gradient(1.6px 1.6px at 200px 200px,#fff 60%,#0000 100%),radial-gradient(1.6px 1.6px at 520px 520px,#fff 60%,#0000 100%),radial-gradient(1.6px 1.6px at 80px 360px,#fff 60%,#0000 100%);background-size:600px 600px;animation-duration:15s;opacity:0.7}
 @keyframes snowfall{from{transform:translate3d(0,0,0)}to{transform:translate3d(30px,600px,0)}}
 @media(prefers-reduced-motion:reduce){.snow{display:none}}
+.mixes{display:flex;flex-direction:column;gap:14px;justify-content:center}
+/* three mixes on one card each: oil + solution in a single line */
+.mixes .tmix:not(:only-child){flex:1;flex-direction:row;flex-wrap:wrap;gap:0 7px;align-items:baseline;align-content:center;padding:14px}
+.mixes .tmix:not(:only-child) b{font-size:30px}
+.mixes .tmix:not(:only-child) i{margin:0 4px;font-size:20px}
+.mixes .tmix:not(:only-child) em{flex-basis:100%;margin-top:6px;font-size:17px}

@@ -12,12 +12,15 @@ const ICON = {
   strong: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></>,
   unisex: <><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></>,
   oud: <path d="M12 3c4 5 6 7.500 6 11a6 6 0 0 1-12 0c0-3.500 2-6 6-11zM12 11v6"/>,
+  luxury: <path d="M3 18h18M4 18L3 7l5 4 4-7 4 7 5-4-1 11"/>,
+  premium: <path d="M12 3l2.700 5.700 6.300.8-4.600 4.300 1.200 6.200L12 17l-5.600 3 1.200-6.200L3 9.500l6.300-.8z"/>,
+  classic: <path d="M9 3h6v3H9zM8 6h8l1 4v11H7V10z"/>,
   value: <><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.500" cy="7.500" r="1.500"/></>,
 }
 export default function CollectionTiles({ skip }) {
-  return (<div className="ctiles">{COLLECTIONS.filter(c => c.slug !== skip).map(c => { const k = COLLECTION_BANNER[c.slug]; return (
+  return (<div className="ctiles">{COLLECTIONS.filter(c => c.slug !== skip).map(c => { const k = COLLECTION_BANNER[c.slug], icon = c.slug.startsWith('mobee-') ? c.slug.slice(6) : k; return (
     <Link key={c.slug} to={'/collection/' + c.slug}>
       <img src={`/img/banners/${k}-m.webp?v=6`} alt="" width="976" height="700" loading="lazy"/>
-      <i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON[k]}</svg></i>
+      <i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON[icon]}</svg></i>
       <span><b>{c.name}</b><em>Shop now</em></span></Link>) })}</div>)
 }

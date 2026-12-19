@@ -1,4 +1,5 @@
 import Trust from '../Trust.jsx'
+import { tierOf } from '../tiers.js'
 import { useEffect, useRef, useState } from 'react'
 import { useParams, Link } from 'react-router-dom'
 import { getProducts, inr, waLink, SIZES, listPrice, imgFor } from '../api.js'
@@ -43,18 +44,18 @@ export default function Product() {
           {shots.map(([src, label]) => <button key={src} className={shot === src ? 'on' : ''} onClick={() => show(src)} aria-label={'Show ' + label}><img src={src} alt="" width="800" height="1000" loading="lazy"/></button>)}</div>
       </div>
       <div className="pinfo"><nav className="crumb"><Link to="/">Home</Link> / <Link to="/shop">Shop</Link> / {p.name}</nav>
-        <h1>{p.name}</h1><p className="kind">{p.family} Eau de Parfum for {p.gender === 'Unisex' ? 'men and women' : p.gender.toLowerCase()}</p>
+        <h1>{p.name}</h1><p className="kind">{tierOf(p).name} · {p.family} Eau de Parfum for {p.gender === 'Unisex' ? 'men and women' : p.gender.toLowerCase()}</p>
         {p.story && <p className="story">{p.story}</p>}{p.reviews && <Stars r={p.rating} n={p.reviews}/>}
         <div className="bigprice"><Price list={list} cls="big" key={size}/><span>{kind}{sale.active ? ', ' + sale.label : ''}</span></div>
         <div className="sizes2">{SIZES.map(([sz]) => <button key={sz} className={sz === size ? 'on' : ''} aria-pressed={sz === size} onClick={() => show(sz)}><b>{sz} ml</b><span>{inr(px(listPrice(p, sz)))}</span></button>)}</div>
         <div className="buy" ref={buy}><button className="btn" onClick={() => add(p, size, list)}>Add to cart<small>Pay in advance</small></button>
           <a className="btn wa-btn" href={waLink(`Hi Mobee Scents, I want to order ${p.name} (${size} ml), ${inr(px(list))}. I will pay in advance.`)} target="_blank" rel="noreferrer">Order on WhatsApp<small>Ask anything first</small></a></div>
-        <ul className="assure">{S.product.assure.map(a => <li key={a}>{a}</li>)}</ul>
+        <ul className="assure">{S.product.assure.map(a => /perfume oil/.test(a) ? `${size === 30 ? 30 : 50} ml holds ${tierOf(p)[size === 30 ? 30 : 50][0]} ml perfume oil` : a).map(a => <li key={a}>{a}</li>)}</ul>
         {notes.length > 0 && <div className="smells"><h2>How it smells</h2><NoteRows p={p}/></div>}
         {p.longevity && <div className="perf"><Bar l="Longevity" v={p.longevity}/><Bar l="Projection" v={p.sillage}/></div>}
         <p className="disc">{S.general.disclaimer}</p></div></section>
     <section className="wrap pfacts"><h2>About {p.name}</h2><div>{sections.map(([t, c]) => <article key={t}><h3>{t}</h3>{c}</article>)}</div></section>
-    <Trust/>
+    <Trust p={p}/>
     <Reviews p={p}/>
     <section className="wrap"><div className="head"><h2>You may also like</h2></div><div className="grid">{all.filter(x => x.id !== p.id && x.family === p.family).concat(all.filter(x => x.family !== p.family && x.gender === p.gender)).slice(0, 4).map((x, i) => <Card key={x.id} p={x} i={i + 4}/>)}</div></section>
     <div className={'buybar' + (bar ? ' on' : '')} aria-hidden={!bar}><div><b>{p.name}</b><small>{kind}, {inr(px(list))}</small></div><button className="btn" tabIndex={bar ? 0 : -1} onClick={() => add(p, size, list)}>Add to cart</button></div>
