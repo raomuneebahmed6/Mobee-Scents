@@ -8,7 +8,7 @@ import Showcase from '../Showcase.jsx'
 import Icon from '../Icon.jsx'
 import Banner from '../Banner.jsx'
 import { PostCards } from './Blog.jsx'
-import { COLLECTIONS } from '../collections.js'
+import { SHOWN } from '../collections.js'
 import { useSEO, useReveal, FAQ } from '../seo.js'
 import { ABOUT, MAKING, STEPS, REVIEWS, SAMPLE_REVIEWS } from '../content.js'
 import { useCart } from '../cart.jsx'
@@ -45,7 +45,7 @@ export default function Home() {
       <div className="grid">{ps.filter(p => p.gender === tab).slice(0, 8).map((p, i) => <Card key={p.id} p={p} i={i + 4}/>)}</div>
       <p className="center"><Link className="btn alt" to="/shop">See all {ps.length} perfumes</Link></p>
       <div className="duo"><Banner as="h3" name="men" title="For him" to="/collection/perfumes-for-men" cta="Shop men"/><Banner as="h3" name="women" title="For her" to="/collection/perfumes-for-women" cta="Shop women"/></div>
-      <div className="chips">{COLLECTIONS.map(c => <Link key={c.slug} to={'/collection/' + c.slug}>{c.name}</Link>)}</div></section>
+      <div className="chips">{SHOWN.map(c => <Link key={c.slug} to={'/collection/' + c.slug}>{c.name}</Link>)}</div></section>
 
     <Moods products={ps}/>
 

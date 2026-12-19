@@ -25,7 +25,7 @@ export const COLLECTIONS = [
     intro: 'Florals, soft musks and warm orientals, made in the style of popular fragrances. Start with a tester and find the one that feels like you.',
     body: ['How to pick a perfume', 'Florals and musks are easy for every day. Warmer oriental and oud scents suit evenings and weddings.'],
     faq: [['Can I try before buying a full bottle?', 'Yes. Every fragrance has 5 ml and 10 ml tester sizes.']] },
-  { slug: 'office-perfumes', name: 'Office Perfumes', h1: 'Office Perfumes: Clean, Fresh and Easy to Wear', test: p => p.family === 'Fresh' || p.family === 'Musk',
+  { slug: 'office-perfumes', hidden: true, name: 'Office Perfumes', h1: 'Office Perfumes: Clean, Fresh and Easy to Wear', test: p => p.family === 'Fresh' || p.family === 'Musk',
     desc: 'Clean, fresh and musk perfumes for the office in Pakistan. 30 ml and 50 ml, delivery nationwide.',
     intro: 'A good office perfume is noticed, not announced. These fresh and musk scents stay close to the skin and feel clean through a long day.',
     body: ['What makes a perfume office-friendly', 'Choose citrus, marine, light musk and soft woods over heavy oud or sweet amber. Apply one or two sprays on the chest or wrists and leave the rest for the evening.'],
@@ -40,7 +40,7 @@ export const COLLECTIONS = [
     intro: 'Cold air holds scent close, so winter is when leather, oud, amber and spice come alive. These woody and oriental fragrances are built for cooler evenings.',
     body: ['Why heavier scents suit cold weather', 'Rich base notes such as amber, vanilla and woods develop slowly. In winter they stay warm and smooth instead of overpowering.'],
     faq: [['Which family is best for winter?', 'Oriental and woody fragrances, with amber, leather, oud and spice notes.'], ['Can I wear these in the daytime?', 'Yes, with a light hand. One or two sprays keeps a rich scent comfortable.']] },
-  { slug: 'strong-long-lasting-perfumes', name: 'Long-Lasting Perfumes', h1: 'Strong and Long-Lasting Perfumes', test: p => p.longevity >= 8,
+  { slug: 'strong-long-lasting-perfumes', hidden: true, name: 'Long-Lasting Perfumes', h1: 'Strong and Long-Lasting Perfumes', test: p => p.longevity >= 8,
     desc: 'Strong, long-lasting perfumes in Pakistan with high longevity ratings. 30 ml and 50 ml, delivery nationwide.',
     intro: 'These are the fragrances with our highest longevity ratings. Concentrated EDP formulas with deep base notes are made to last through a full day.',
     body: ['What affects how long a perfume lasts', 'Concentration, base notes and skin all matter. Apply on moisturised skin and pulse points. Ratings on each product page are our own scale from 1 to 10.'],
@@ -62,3 +62,5 @@ export const COLLECTIONS = [
     faq: [['What is the cheapest way to try a perfume?', 'A 5 ml tester. A tester pack holds six 5 ml or five 10 ml sprays that you choose yourself.'], ['Is shipping free?', 'Orders above Rs. 3,500 get free shipping. A flat fee applies below that.']] },
 ]
 export const bySlug = s => COLLECTIONS.find(c => c.slug === s)
+// Hidden ones keep their page but are left out of the menu, tiles and footer. Remove `hidden` to bring one back.
+export const SHOWN = COLLECTIONS.filter(c => !c.hidden)

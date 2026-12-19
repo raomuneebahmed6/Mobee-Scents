@@ -495,6 +495,7 @@ img.aimg{display:block;width:100%;height:auto;aspect-ratio:11/10;object-fit:cove
 .ddm a i{flex:0 0 34px;height:34px;display:grid;place-items:center;border-radius:50%;background:color-mix(in srgb,var(--a) 14%,#fff);color:var(--a)}
 .ddm a.m-perfumes-for-women{--a:#c2386b;--b:#ef7f9f}.ddm a.m-office-perfumes{--a:#3d4a5c;--b:#6d7f96}.ddm a.m-summer-perfumes{--a:#e2720c;--b:#f5b512}
 .ddm a.m-winter-perfumes{--a:#2b6c9e;--b:#6fb6d9}.ddm a.m-strong-long-lasting-perfumes{--a:#5a2a14;--b:#a5622c}.ddm a.m-unisex-perfumes{--a:#5b3bb3;--b:#2aa58f}.ddm a.m-perfumes-under-3000{--a:#17734a;--b:#46a86b}
+.ddm a.m-mobee-luxury{--a:#6b4a12;--b:#b8892f}.ddm a.m-mobee-premium{--a:#4a1d5e;--b:#93569f}.ddm a.m-mobee-classic{--a:#0f5f66;--b:#2f9a92}.ddm a.m-oud-perfumes{--a:#3b2014;--b:#8a3b2b}
 .ddm a:hover,.ddm a:focus-visible{background:linear-gradient(100deg,var(--a),var(--b));color:#fff;text-decoration:none;padding-left:16px}.ddm a:hover i{background:#fff}
 .post .pthumb img.plogo{background:none}
 /* menu hover text stays white */

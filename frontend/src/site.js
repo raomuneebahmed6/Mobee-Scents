@@ -9,7 +9,7 @@ import { RESERVE } from './reserve.js'
 
 export const S = {
   general: {
-    whatsapp: '923006622266', phone: '+92 300 6622266', phone2: '+92 333 1322717', email: 'support@mobeescents.com',
+    whatsapp: '923006622266', phone: '+92 300 6622266', phone2: '+92 333 1322717', email: 'mobeescents@gmail.com',
     address: 'Gulberg III, Lahore, Pakistan', freeShip: 3500,
     instagram: 'https://www.instagram.com/mobeescents/', facebook: 'https://www.facebook.com/profile.php?id=61593584866396',
     disclaimer: 'Mobee Scents offers impressions: fragrances inspired by the style of popular designer and niche perfumes. Brand names are used only to describe a scent style. We are not affiliated with, or endorsed by, the original brands.',
