@@ -12,7 +12,7 @@ export const Card = ({ p, i = 0 }) => {
   return (
     <article className="card" style={{ '--c': p.color }}>
       <div className="ph">
-        <Link to={`/product/${p.id}`} aria-label={p.name}><img src={`/img/card/${p.id}.webp?v=2`} alt={`${p.name} impression perfume, 50 ml bottle`} width="800" height="1000" loading={i < 4 ? 'eager' : 'lazy'}/></Link>
+        <Link to={`/product/${p.id}`} aria-label={p.name}><img src={`/img/card/${p.id}.webp?v=3`} alt={`${p.name} impression perfume, 50 ml bottle`} width="800" height="1000" loading={i < 4 ? 'eager' : 'lazy'}/></Link>
         {sale.active && <span className="sale">{sale.label} −{sale.percent}%</span>}
         <div className="qa"><button onClick={() => add(p, 30, p.price30)}>Add 30 ml</button><button onClick={() => add(p, 50, p.price)}>Add 50 ml</button></div>
       </div>

@@ -18,6 +18,8 @@ export const S = {
   payment: { numbers: ['0300 6622266', '0326 7427474'], accountName: '', methods: ['Easypaisa', 'JazzCash'] },
   ticker: ['Pay in advance by Easypaisa or JazzCash', 'Free shipping above Rs. 3,500', 'Testers from Rs. 350', 'Lahore, Karachi and Islamabad in 1–3 days'],
   slides: [
+    { id: 'winter-sale', name: 'Winter Sale', line: '10% off everything', text: 'Warm scents for cold evenings', to: '/shop', cta: 'Shop the sale', left: true },
+    { id: 'christmas-sale', name: 'Christmas Gifts', line: '10% off gift boxes too', text: 'Fill a box with the scents they love', to: '/gifts', cta: 'Make a gift box', left: true },
     { id: 'tuscan-leather', name: 'Tuscan Leather', line: 'Wear it like your own', text: 'Saffron, raspberry and dark leather' },
     { id: 'gucci-flora', name: 'Gucci Flora', line: 'Wear it like your own', text: 'A sweet white floral for her' },
     { id: 'creed-aventus', name: 'Creed Aventus', line: 'Wear it like your own', text: 'Smoky pineapple for him' },

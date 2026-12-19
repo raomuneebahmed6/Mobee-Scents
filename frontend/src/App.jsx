@@ -36,7 +36,10 @@ export default function App() {
   // while the phone menu is open, only the menu scrolls
   useEffect(() => { document.body.style.overflow = menu ? 'hidden' : ''; return () => { document.body.style.overflow = '' } }, [menu])
   const TICK = [sale.active && `${sale.label}: ${sale.percent}% off`, ...S.ticker].filter(Boolean), g = S.general
+  // winter dressing is tied to the sale: switch the sale off and it all goes away
+  useEffect(() => { document.body.classList.toggle('winter', !!sale.active) }, [sale.active])
   return (<>
+    {sale.active && <div className="snow" aria-hidden="true"><i/><i/><i/></div>}
     <div className="tick"><div>{[0, 1, 2, 3].map(k => TICK.map(t => <span key={k + t}>{t}</span>))}</div></div>
     <header className="nav"><nav aria-label="Main"><button className="burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><span/><span/><span/></button><NavLink to="/" end>Home</NavLink><NavLink to="/shop">Shop</NavLink>
       <div className="dd"><button className="ddb" aria-haspopup="true">Collections <i>▾</i></button>

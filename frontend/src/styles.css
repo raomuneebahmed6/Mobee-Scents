@@ -650,3 +650,19 @@ main>.wrap:first-child,main>div>.wrap:first-child{padding-top:18px}
 @media(max-height:760px){.drawer>header{padding:12px 20px}.drawer>header h3{font-size:22px}.ship{padding:10px 20px}.ship p{margin-bottom:6px}.dbody{padding:2px 20px}.drawer .ups{display:none}.drawer footer{padding:10px 20px 14px}.drawer footer p{margin:4px 0}.drawer footer .btn{margin-top:6px}.dline{padding:10px 0}}
 .done .tick{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:#000;color:#fff;font-size:36px;line-height:72px}
 @media(min-width:1001px) and (max-width:1320px){.nav nav{gap:12px}.nav nav a,.nav .ddb{font-size:13px;white-space:nowrap}}
+
+/* winter sale look (body.winter is set while a sale runs) */
+.hs.left .hstext{left:7%;right:auto;align-items:flex-start;text-align:left;max-width:46%}
+.hs.left .hstext em{margin-right:0}
+.hs.left .hstext b{font-size:5.6cqw}
+@media(max-width:700px){.hs.left .hstext{left:0;right:0;align-items:center;text-align:center;max-width:none}.hs.left .hstext b{font-size:11cqw}}
+body.winter .tick{background:linear-gradient(90deg,#0d2547,#6d0f1d,#0f3d2e,#6d0f1d,#0d2547)}
+body.winter .nav{border-bottom:3px solid transparent;border-image:linear-gradient(90deg,#9fc4e8,#c9a24a,#8f1d2c,#c9a24a,#9fc4e8) 1}
+body.winter footer{background-image:linear-gradient(#0d2547,#08101f 60%)}
+.snow{position:fixed;inset:0;z-index:40;pointer-events:none;overflow:hidden}
+.snow i{position:absolute;left:0;right:0;top:-600px;bottom:0;filter:drop-shadow(0 0 2px #6f93bd);animation:snowfall linear infinite}
+.snow i:nth-child(1){background:radial-gradient(2px 2px at 40px 60px,#fff 60%,#0000 100%),radial-gradient(2px 2px at 230px 340px,#fff 60%,#0000 100%),radial-gradient(2px 2px at 360px 150px,#fff 60%,#0000 100%);background-size:600px 600px;animation-duration:19s;opacity:0.95}
+.snow i:nth-child(2){background:radial-gradient(3px 3px at 120px 480px,#fff 60%,#0000 100%),radial-gradient(3px 3px at 300px 40px,#fff 60%,#0000 100%),radial-gradient(3px 3px at 470px 300px,#fff 60%,#0000 100%);background-size:600px 600px;animation-duration:27s;opacity:0.8}
+.snow i:nth-child(3){background:radial-gradient(1.6px 1.6px at 200px 200px,#fff 60%,#0000 100%),radial-gradient(1.6px 1.6px at 520px 520px,#fff 60%,#0000 100%),radial-gradient(1.6px 1.6px at 80px 360px,#fff 60%,#0000 100%);background-size:600px 600px;animation-duration:15s;opacity:0.7}
+@keyframes snowfall{from{transform:translate3d(0,0,0)}to{transform:translate3d(30px,600px,0)}}
+@media(prefers-reduced-motion:reduce){.snow{display:none}}
