@@ -142,7 +142,7 @@ function results() {
 }
 
 // Simple review page: what is ready to post, what the team made, what is done.
-const READY_TABS = [['ready', 'Ready to post'], ['made', 'Made by the team'], ['done', 'Done']]
+const READY_TABS = [['ready', 'Ready to post'], ['scheduled', 'Scheduled'], ['done', 'Posted'], ['made', 'Made by the team']]
 const tagsOf = t => [...new Set((t || '').match(/#[\p{L}\p{N}_]+/gu) || [])]
 function readyCard(it) {
   const w = lintOf(it).filter(([, t]) => !/posting time/.test(t)), blocked = w.some(([l]) => l === 'block'), tags = tagsOf(it.caption), plats = (it.platforms || []).map(p => PF[p]).join(' and ') || 'nowhere yet'
@@ -160,18 +160,56 @@ function readyCard(it) {
       h('small', 'Made by ' + (T.agents.find(a => a.id === it.agent)?.name || 'the team') + ', ' + ago(it.updated)),
       h('div.row', h('button.primary.big', { disabled: blocked || !it.media?.length && (it.platforms || []).includes('instagram'), title: blocked ? 'Fix the red problems first' : '', onclick: go }, 'Post'), h('button', { onclick: back }, 'Send back'), h('button', { onclick: edit }, 'Edit'))))
 }
+// reels on top, posts and stories as thumbnail grids, one item opens in a popup
+const READY_SIZE = { post: 18, story: 16, reel: 12 }
+let readyShown = { ...READY_SIZE }, readyKind = 'all'
+const kindOf = it => it.type === 'story' ? 'story' : it.type === 'reel' || (it.media?.[0] && isVid(it.media[0])) ? 'reel' : 'post'
+const pday = d => d ? new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) : 'No time'
+function shortCard(it, done) {
+  const act = async (d, q) => { if (confirm(q) && await tact('decide', { id: it.id, do: d })) done() }
+  const edit = () => { done(true); document.querySelector('main').replaceChildren(title('Edit', null, h('button', { onclick: () => draw() }, 'Back')), itemForm(it)) }
+  return h('div.panel.rcard',
+    h('div.rmedia', it.media?.length ? mediaEl(it.media[0]) : h('div.nomedia', ic('pictures'))),
+    h('div.rinfo', h('div.row', h('b', it.title), statTag(it.status)),
+      h('div.rline', h('small', 'Posts on'), h('b', (it.platforms || []).map(p => PF[p]).join(' and '))),
+      h('div.rline', h('small', it.status === 'published' ? 'Posted' : 'Goes out'), h('b', when(it.status === 'published' ? it.publishedAt : it.scheduledAt))),
+      h('p.cap.full', it.caption || h('i', 'No caption')), it.error ? h('p.bad', it.error) : null,
+      it.status === 'scheduled' ? h('div.row', h('button.primary', { onclick: () => act('now', 'Post it right now?') }, 'Post now'), h('button', { onclick: () => act('unschedule', 'Take it off the schedule?') }, 'Pull back'), h('button', { onclick: edit }, 'Edit')) : null))
+}
+function openItem(id, repaint) {
+  const it = T.items.find(i => i.id === id); if (!it) return
+  const close = () => { box.remove(); removeEventListener('hashchange', close); document.removeEventListener('keydown', key) }
+  const key = e => e.key === 'Escape' && close()
+  const done = leave => { close(); if (!leave) repaint() }
+  const inner = it.status === 'scheduled' || it.status === 'published' || it.status === 'posting' ? shortCard(it, done) : readyCard(it)
+  const box = h('div.pop', { onclick: e => { if (e.target === box) close(); else if (e.target.closest('button')?.textContent === 'Edit') close(); else if (e.target.closest('button') && it.status === 'review') setTimeout(() => { const now = T.items.find(i => i.id === id); if (!now || now.status !== it.status) done(); else if (!box.isConnected) close() }, 1500) } },
+    h('div.popbox', h('button.popx', { onclick: close }, 'Close'), inner))
+  addEventListener('hashchange', close); document.addEventListener('keydown', key); document.body.append(box)
+}
+function rthumb(it, repaint) {
+  const u = it.media?.[0]
+  return h('button.rt.' + kindOf(it), { onclick: () => openItem(it.id, repaint), title: it.title },
+    u ? (isVid(u) ? h('video', { src: u + '#t=1', muted: true, preload: 'metadata' }) : h('img', { src: u, alt: it.title, loading: 'lazy' })) : h('div.nomedia', ic('pictures')),
+    h('span', it.title.replace(' (Instagram story)', '')), h('small', pday(it.status === 'published' ? it.publishedAt : it.scheduledAt)))
+}
 async function ready(m, sub) {
-  const tab = READY_TABS.some(([k]) => k === sub) ? sub : 'ready'
   if (!T) { try { T = await tapi('state') } catch (e) { toast(e.message, true); return } } else tapi('state').then(d => { T = d; if (location.hash.startsWith('#ready')) paint() }).catch(() => 0)
   const by = (...st) => T.items.filter(i => st.includes(i.status)), body = h('div')
   const paint = () => {
-    const lists = { ready: by('review'), made: by('idea', 'draft', 'rendering', 'rejected', 'failed'), done: by('scheduled', 'posting', 'published') }
-    const short = it => h('div.panel.dcard', h('div.dmedia', it.media?.length ? mediaEl(it.media[0]) : h('div.nomedia', ic('pictures'))), h('div', h('div.row', h('b', it.title), statTag(it.status), (it.platforms || []).map(p => h('span.chip', PF[p]))), h('p.cap', (it.caption || '').slice(0, 160)), it.error ? h('p.bad', it.error) : null,
-      h('small', it.status === 'published' ? 'Posted ' + (it.publishedAt ? when(it.publishedAt) : '') : it.scheduledAt ? 'Goes out ' + when(it.scheduledAt) : 'Updated ' + ago(it.updated))))
-    m.replaceChildren(title('Ready to post', 'Look at each post, then press Post. The team does the rest.'),
+    const lists = { ready: by('review'), scheduled: by('scheduled', 'posting'), done: by('published'), made: by('idea', 'draft', 'rendering', 'rejected', 'failed') }
+    const tab = lists[sub] ? sub : lists.ready.length ? 'ready' : 'scheduled'
+    const time = i => new Date((tab === 'done' ? i.publishedAt : i.scheduledAt) || i.updated || 0).getTime()
+    const L = [...lists[tab]].sort((a, b) => tab === 'done' ? time(b) - time(a) : time(a) - time(b))
+    const groups = [['reel', 'Reels'], ['post', 'Posts'], ['story', 'Stories']].map(([k, l]) => [k, l, L.filter(i => kindOf(i) === k)])
+    const section = ([k, l, list]) => list.length ? h('div.gsec', h('h3', l + ' (' + list.length + ')'),
+      h('div.tgrid', list.slice(0, readyShown[k]).map(i => rthumb(i, paint))),
+      list.length > readyShown[k] ? h('button.more', { onclick: () => { readyShown[k] += READY_SIZE[k] * 2; paint() } }, 'Show more ' + l.toLowerCase() + ' (' + (list.length - readyShown[k]) + ' left)') : null) : null
+    m.replaceChildren(title('Ready to post', 'Reels are on top, then posts and stories. Press a picture to open it.'),
       h('div.tabs', READY_TABS.map(([k, l]) => h('a' + (k === tab ? '.on' : ''), { href: '#ready/' + k }, l, lists[k].length ? h('b', String(lists[k].length)) : null))), body)
-    const L = lists[tab]
-    body.replaceChildren(...(L.length ? (tab === 'ready' ? L.map(readyCard) : L.sort((a, b) => new Date(b.updated || 0) - new Date(a.updated || 0)).map(short)) : [h('div.panel', empty(tab === 'ready' ? 'Nothing to approve right now. New posts from the team appear here.' : tab === 'made' ? 'No drafts at the moment.' : 'Nothing posted or scheduled yet.', 'chat'))]))
+    body.replaceChildren(...(L.length ? [
+      h('div.kinds', [['all', 'All', L], ...groups].map(([k, l, list]) => h('button' + (k === readyKind ? '.on' : ''), { onclick: () => { readyKind = k; paint() } }, l + ' ' + list.length))),
+      ...groups.filter(([k]) => readyKind === 'all' || readyKind === k).map(section).filter(Boolean)
+    ] : [h('div.panel', empty(tab === 'ready' ? 'Nothing to approve right now. New posts from the team appear here.' : tab === 'made' ? 'No drafts at the moment.' : tab === 'scheduled' ? 'Nothing is scheduled.' : 'Nothing posted yet.', 'chat'))]))
   }
   paint()
 }
