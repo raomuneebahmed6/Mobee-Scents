@@ -158,13 +158,38 @@ function readyCard(it) {
       tags.length ? h('div.tags', tags.map(t => h('span.chip', t))) : h('small', 'No hashtags in the caption'),
       w.length ? h('ul.lint', w.map(([l, t]) => h('li.' + l, t))) : null, it.error ? h('p.bad', it.error) : null,
       h('small', 'Made by ' + (T.agents.find(a => a.id === it.agent)?.name || 'the team') + ', ' + ago(it.updated)),
-      h('div.row', h('button.primary.big', { disabled: blocked || !it.media?.length && (it.platforms || []).includes('instagram'), title: blocked ? 'Fix the red problems first' : '', onclick: go }, 'Post'), h('button', { onclick: back }, 'Send back'), h('button', { onclick: edit }, 'Edit'))))
+      h('div.row', h('button.primary.big', { disabled: blocked || !it.media?.length && (it.platforms || []).includes('instagram'), title: blocked ? 'Fix the red problems first' : '', onclick: go }, 'Post'), h('button', { onclick: back }, 'Send back'), h('button', { onclick: edit }, 'Edit'), shareBtn(it))))
 }
 // reels on top, posts and stories as thumbnail grids, one item opens in a popup
 const READY_SIZE = { post: 18, story: 16, reel: 12 }
 let readyShown = { ...READY_SIZE }, readyKind = 'all'
 const kindOf = it => it.type === 'story' ? 'story' : it.type === 'reel' || (it.media?.[0] && isVid(it.media[0])) ? 'reel' : 'post'
 const pday = d => d ? new Date(d).toLocaleString('en-GB', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit', hour12: true }) : 'No time'
+// send a post or reel to WhatsApp (chat or status): the phone's share sheet gets the real file and the caption
+function shareBtn(it) {
+  let files = null
+  const b = h('button.share', { onclick: async () => {
+    const urls = it.media || []; if (!urls.length) return toast('No picture or video to share', true)
+    try {
+      if (!files) {
+        b.textContent = 'Getting the file...'
+        files = await Promise.all(urls.map(async (u, n) => { const r = await fetch(u); if (!r.ok) throw new Error('Could not read the file'); const x = await r.blob(); return new File([x], 'mobee-' + it.id + '-' + (n + 1) + '.' + u.split('.').pop().split('?')[0], { type: x.type }) }))
+      }
+      if (navigator.canShare?.({ files })) {
+        if (it.caption) navigator.clipboard?.writeText(it.caption).catch(() => 0)
+        await navigator.share({ files, text: it.caption || '' })
+      } else {
+        files.forEach(f => { const a = h('a', { href: URL.createObjectURL(f), download: f.name }); document.body.append(a); a.click(); a.remove() })
+        toast('File downloaded. Attach it in WhatsApp (on the phone this button opens WhatsApp directly).')
+      }
+      b.textContent = 'Share on WhatsApp'
+    } catch (e) {
+      if (e.name === 'NotAllowedError' && files) { b.textContent = 'Ready: press again'; return }
+      b.textContent = 'Share on WhatsApp'; if (e.name !== 'AbortError') toast(e.message, true)
+    }
+  } }, 'Share on WhatsApp')
+  return b
+}
 function shortCard(it, done) {
   const act = async (d, q) => { if (confirm(q) && await tact('decide', { id: it.id, do: d })) done() }
   const edit = () => { done(true); document.querySelector('main').replaceChildren(title('Edit', null, h('button', { onclick: () => draw() }, 'Back')), itemForm(it)) }
@@ -173,7 +198,7 @@ function shortCard(it, done) {
     h('div.rinfo', h('div.row', h('b', it.title), statTag(it.status)),
       h('div.rline', h('small', 'Posts on'), h('b', (it.platforms || []).map(p => PF[p]).join(' and '))),
       h('div.rline', h('small', it.status === 'published' ? 'Posted' : 'Goes out'), h('b', when(it.status === 'published' ? it.publishedAt : it.scheduledAt))),
-      h('p.cap.full', it.caption || h('i', 'No caption')), it.error ? h('p.bad', it.error) : null,
+      h('p.cap.full', it.caption || h('i', 'No caption')), it.error ? h('p.bad', it.error) : null, h('div.row', shareBtn(it)),
       it.status === 'scheduled' ? h('div.row', h('button.primary', { onclick: () => act('now', 'Post it right now?') }, 'Post now'), h('button', { onclick: () => act('unschedule', 'Take it off the schedule?') }, 'Pull back'), h('button', { onclick: edit }, 'Edit')) : null))
 }
 function openItem(id, repaint) {

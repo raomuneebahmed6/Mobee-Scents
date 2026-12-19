@@ -204,3 +204,4 @@ button.big{font-size:17px;padding:12px 38px;background:var(--green);border-color
 .rt span{font-size:12px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}.rt small{font-size:11px;color:var(--mut)}
 .pop{position:fixed;inset:0;z-index:55;background:#000a;overflow:auto;padding:24px 12px}.popbox{max-width:860px;margin:0 auto}.popbox .rcard{margin:0}.popx{margin:0 0 8px auto;display:block;background:#fff}
 @media(max-width:720px){.tgrid{grid-template-columns:repeat(3,1fr);gap:6px}.rt{padding:3px 3px 6px}}
+button.share{background:#1fa855;border-color:#1fa855;color:#fff}
