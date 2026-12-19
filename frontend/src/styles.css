@@ -673,3 +673,5 @@ body.winter footer:has(.fbig){background-image:linear-gradient(#0d2547,#08101f 6
 .mixes .tmix:not(:only-child) b{font-size:30px}
 .mixes .tmix:not(:only-child) i{margin:0 4px;font-size:20px}
 .mixes .tmix:not(:only-child) em{flex-basis:100%;margin-top:6px;font-size:17px}
+/* "Collections" is a button inside a box: keep it on the same line as the links beside it */
+.nav nav{align-items:center}.nav .dd{display:flex}.nav .ddb{line-height:inherit;display:block}
