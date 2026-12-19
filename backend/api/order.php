@@ -22,7 +22,7 @@ foreach (array_slice((array)($in['items'] ?? []), 0, 40) as $it) {
     // a tester pack: the customer must name exactly the right number of different perfumes
     $b = $boxes[$id]; $picks = array_values(array_unique(array_filter((array)($it['picks'] ?? []), fn($x) => is_string($x) && isset($catalog[$x]))));
     if (count($picks) !== $b['count']) fail('Choose ' . $b['count'] . ' perfumes for ' . $b['name']);
-    $list = $b['price']; $size = 0; $name = $b['name'] . ': ' . implode(', ', array_map(fn($x) => $catalog[$x]['name'], $picks));
+    $list = $b['price']; $size = 0; $name = $b['name'] . ': ' . implode(', ', array_map(fn($x, $i) => $catalog[$x]['name'] . (isset($b['sizes'][$i]) ? ' (' . $b['sizes'][$i] . ' ml)' : ''), $picks, array_keys($picks)));
   }
   elseif (isset($catalog[$id]) && in_array($size, [5,10,30,50], true)) {
     $p = $catalog[$id]; $list = [5=>$p['t5'],10=>$p['t10'],30=>$p['price30'],50=>$p['price']][$size]; $name = $p['name'];

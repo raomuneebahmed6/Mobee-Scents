@@ -509,7 +509,7 @@ img.aimg{display:block;width:100%;height:auto;aspect-ratio:11/10;object-fit:cove
 .pkbody{padding:22px}.pkbody h2{font-size:28px;margin:0 0 6px}.pkcount{font-weight:600;margin:14px 0 10px}
 .pkpick{display:flex;flex-wrap:wrap;gap:7px;max-height:210px;overflow:auto;padding:2px;margin-bottom:16px}
 .pkpick button{font:400 13px var(--text);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:10px;background:#fff;padding:7px 11px;cursor:pointer}.pkpick button.on{background:#000;color:#fff;border-color:#000;border-left-color:var(--c)}.pkpick button:disabled{opacity:.4;cursor:default}
-.pkbody>.btn{width:100%}.btn:disabled{opacity:.45;cursor:not-allowed}
+.pkbody>.btn{width:100%}.pkslots{margin:-4px 0 10px;font-size:13px}.btn:disabled{opacity:.45;cursor:not-allowed}
 @media(max-width:800px){.packs{grid-template-columns:1fr}}
 /* every price is in the plain text face, never the display serif */
 .nowt b,.hero .nowt b,.price,.price b,.price s,.pk .price b{font-family:var(--text);font-variant-numeric:lining-nums;font-weight:600}
@@ -649,3 +649,4 @@ main>.wrap:first-child,main>div>.wrap:first-child{padding-top:18px}
 .dbody{min-height:0}
 @media(max-height:760px){.drawer>header{padding:12px 20px}.drawer>header h3{font-size:22px}.ship{padding:10px 20px}.ship p{margin-bottom:6px}.dbody{padding:2px 20px}.drawer .ups{display:none}.drawer footer{padding:10px 20px 14px}.drawer footer p{margin:4px 0}.drawer footer .btn{margin-top:6px}.dline{padding:10px 0}}
 .done .tick{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:#000;color:#fff;font-size:36px;line-height:72px}
+@media(min-width:1001px) and (max-width:1320px){.nav nav{gap:12px}.nav nav a,.nav .ddb{font-size:13px;white-space:nowrap}}

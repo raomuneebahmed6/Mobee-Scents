@@ -7,6 +7,7 @@ const P = {
   'winter-perfumes': <><path d="M12 2v20M3.5 7l17 10M20.5 7l-17 10M9 3l3 3 3-3M9 21l3-3 3 3"/></>,
   'strong-long-lasting-perfumes': <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l4 2"/></>,
   'unisex-perfumes': <><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></>,
+  'oud-perfumes': <path d="M12 3c4 5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.500 2-6 6-11zM12 11v6"/>,
   'perfumes-under-3000': <><path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1.5"/></>,
 }
 export default function MenuIcon({ slug }) {

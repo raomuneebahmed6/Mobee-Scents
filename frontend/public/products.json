@@ -382,7 +382,8 @@
   "img5": "img/oud-ispahan-5ml.webp",
   "img10": "img/oud-ispahan-10ml.webp",
   "img30": "img/oud-ispahan-30ml.webp",
-  "color": "#a9484a"
+  "color": "#a9484a",
+  "oud": true
  },
  {
   "id": "reef-33",
@@ -409,7 +410,8 @@
   "img5": "img/reef-33-5ml.webp",
   "img10": "img/reef-33-10ml.webp",
   "img30": "img/reef-33-30ml.webp",
-  "color": "#eea044"
+  "color": "#eea044",
+  "oud": true
  },
  {
   "id": "arabian-tonka",
@@ -507,7 +509,8 @@
   "img5": "img/black-oud-5ml.webp",
   "img10": "img/black-oud-10ml.webp",
   "img30": "img/black-oud-30ml.webp",
-  "color": "#6b4a36"
+  "color": "#6b4a36",
+  "oud": true
  },
  {
   "id": "white-oud",
@@ -542,7 +545,8 @@
   "img5": "img/white-oud-5ml.webp",
   "img10": "img/white-oud-10ml.webp",
   "img30": "img/white-oud-30ml.webp",
-  "color": "#f3e6c4"
+  "color": "#f3e6c4",
+  "oud": true
  },
  {
   "id": "pacific-chill",
@@ -961,5 +965,746 @@
   "img10": "img/miss-dior-10ml.webp",
   "img30": "img/miss-dior-30ml.webp",
   "color": "#f5bcc4"
+ },
+ {
+  "id": "rasasi-romance",
+  "name": "Rasasi Romance",
+  "family": "Musk",
+  "gender": "Women",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/rasasi-romance.webp",
+  "tagline": "Raspberry · Jasmine · Sandalwood",
+  "story": "Soft fruit over jasmine and rose, settling into a warm, powdery musk.",
+  "wear": "Every day, whenever you want something soft.",
+  "top": [
+   "Raspberry",
+   "Peach",
+   "Apricot"
+  ],
+  "heart": [
+   "Jasmine",
+   "Rose"
+  ],
+  "base": [
+   "Sandalwood",
+   "Musk",
+   "Amber"
+  ],
+  "longevity": 7,
+  "sillage": 6,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/rasasi-romance-5ml.webp",
+  "img10": "img/rasasi-romance-10ml.webp",
+  "img30": "img/rasasi-romance-30ml.webp",
+  "color": "#e58a8f"
+ },
+ {
+  "id": "dior-poison",
+  "name": "Dior Poison",
+  "family": "Oriental",
+  "gender": "Women",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/dior-poison.webp",
+  "tagline": "Plum · Tuberose · Vanilla",
+  "story": "A rich, spicy floral: plum and coriander, a heady tuberose heart and a warm amber vanilla base.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [
+   "Plum",
+   "Coriander",
+   "Orange Blossom"
+  ],
+  "heart": [
+   "Tuberose",
+   "Jasmine",
+   "Rose"
+  ],
+  "base": [
+   "Vanilla",
+   "Amber",
+   "Sandalwood"
+  ],
+  "longevity": 9,
+  "sillage": 8,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/dior-poison-5ml.webp",
+  "img10": "img/dior-poison-10ml.webp",
+  "img30": "img/dior-poison-30ml.webp",
+  "color": "#8a4a86"
+ },
+ {
+  "id": "good-girl",
+  "name": "Good Girl",
+  "family": "Oriental",
+  "gender": "Women",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/good-girl.webp",
+  "tagline": "Almond · Tuberose · Tonka Bean",
+  "story": "Sweet almond and coffee, white flowers and a tonka and cacao finish.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [
+   "Almond",
+   "Coffee",
+   "Bergamot"
+  ],
+  "heart": [
+   "Tuberose",
+   "Jasmine Sambac"
+  ],
+  "base": [
+   "Tonka Bean",
+   "Cacao",
+   "Vanilla"
+  ],
+  "longevity": 8,
+  "sillage": 7,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/good-girl-5ml.webp",
+  "img10": "img/good-girl-10ml.webp",
+  "img30": "img/good-girl-30ml.webp",
+  "color": "#a5622e"
+ },
+ {
+  "id": "coco-chanel",
+  "name": "Coco Chanel",
+  "family": "Oriental",
+  "gender": "Women",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/coco-chanel.webp",
+  "tagline": "Orange · Rose · Patchouli",
+  "story": "Bright orange, a rose and jasmine heart and an elegant patchouli vanilla base.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [
+   "Orange",
+   "Bergamot"
+  ],
+  "heart": [
+   "Rose",
+   "Jasmine"
+  ],
+  "base": [
+   "Patchouli",
+   "Vanilla",
+   "White Musk"
+  ],
+  "longevity": 8,
+  "sillage": 7,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/coco-chanel-5ml.webp",
+  "img10": "img/coco-chanel-10ml.webp",
+  "img30": "img/coco-chanel-30ml.webp",
+  "color": "#e3c39a"
+ },
+ {
+  "id": "gucci-bloom",
+  "name": "Gucci Bloom",
+  "family": "Musk",
+  "gender": "Women",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/gucci-bloom.webp",
+  "tagline": "Rangoon Creeper · Tuberose · Orris Root",
+  "story": "A full white floral of tuberose and jasmine on a soft orris and musk base.",
+  "wear": "Every day, whenever you want something soft.",
+  "top": [
+   "Rangoon Creeper"
+  ],
+  "heart": [
+   "Tuberose",
+   "Jasmine"
+  ],
+  "base": [
+   "Orris Root",
+   "Musk"
+  ],
+  "longevity": 7,
+  "sillage": 6,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/gucci-bloom-5ml.webp",
+  "img10": "img/gucci-bloom-10ml.webp",
+  "img30": "img/gucci-bloom-30ml.webp",
+  "color": "#f5bcc4"
+ },
+ {
+  "id": "ysl-libre",
+  "name": "YSL Libre",
+  "family": "Oriental",
+  "gender": "Women",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/ysl-libre.webp",
+  "tagline": "Tangerine · Orange Blossom · Vanilla",
+  "story": "Lavender and orange blossom with tangerine, warmed by vanilla and white musk.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [
+   "Tangerine",
+   "Neroli",
+   "Lavender"
+  ],
+  "heart": [
+   "Orange Blossom",
+   "Jasmine Sambac"
+  ],
+  "base": [
+   "Vanilla",
+   "White Musk"
+  ],
+  "longevity": 8,
+  "sillage": 7,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/ysl-libre-5ml.webp",
+  "img10": "img/ysl-libre-10ml.webp",
+  "img30": "img/ysl-libre-30ml.webp",
+  "color": "#f6c27a"
+ },
+ {
+  "id": "black-opium",
+  "name": "Black Opium",
+  "family": "Oriental",
+  "gender": "Women",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/black-opium.webp",
+  "tagline": "Pink Pepper · Coffee · Vanilla",
+  "story": "Coffee and vanilla with white flowers: sweet, dark and made for evenings.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [
+   "Pink Pepper",
+   "Pear"
+  ],
+  "heart": [
+   "Coffee",
+   "Orange Blossom",
+   "Jasmine"
+  ],
+  "base": [
+   "Vanilla",
+   "Patchouli"
+  ],
+  "longevity": 8,
+  "sillage": 8,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/black-opium-5ml.webp",
+  "img10": "img/black-opium-10ml.webp",
+  "img30": "img/black-opium-30ml.webp",
+  "color": "#8a5a39"
+ },
+ {
+  "id": "lv-imagination",
+  "name": "LV Imagination",
+  "family": "Fresh",
+  "gender": "Men",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/lv-imagination.webp",
+  "tagline": "Bergamot · Ginger · Black Tea",
+  "story": "Clean citrus and black tea over ambrox: fresh, bright and polished.",
+  "wear": "Daytime, office and warm weather.",
+  "top": [
+   "Bergamot",
+   "Citron",
+   "Neroli"
+  ],
+  "heart": [
+   "Ginger",
+   "Cinnamon"
+  ],
+  "base": [
+   "Black Tea",
+   "Ambrox"
+  ],
+  "longevity": 7,
+  "sillage": 7,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/lv-imagination-5ml.webp",
+  "img10": "img/lv-imagination-10ml.webp",
+  "img30": "img/lv-imagination-30ml.webp",
+  "color": "#d5ecf6"
+ },
+ {
+  "id": "khamrah-qahwa",
+  "name": "Khamrah Qahwa",
+  "family": "Oriental",
+  "gender": "Unisex",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/khamrah-qahwa.webp",
+  "tagline": "Cinnamon · Praline · Coffee",
+  "story": "Spiced praline and coffee over tonka and vanilla, warm and sweet.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [
+   "Cinnamon",
+   "Cardamom",
+   "Ginger"
+  ],
+  "heart": [
+   "Praline",
+   "Candied Fruits"
+  ],
+  "base": [
+   "Coffee",
+   "Tonka Bean",
+   "Vanilla",
+   "Benzoin"
+  ],
+  "longevity": 9,
+  "sillage": 8,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/khamrah-qahwa-5ml.webp",
+  "img10": "img/khamrah-qahwa-10ml.webp",
+  "img30": "img/khamrah-qahwa-30ml.webp",
+  "color": "#b9692a"
+ },
+ {
+  "id": "bleu-de-chanel",
+  "name": "Bleu de Chanel",
+  "family": "Fresh",
+  "gender": "Men",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/bleu-de-chanel.webp",
+  "tagline": "Grapefruit · Ginger · Incense",
+  "story": "Citrus and mint over ginger, with a smooth incense and woods base.",
+  "wear": "Daytime, office and warm weather.",
+  "top": [
+   "Grapefruit",
+   "Lemon",
+   "Mint",
+   "Pink Pepper"
+  ],
+  "heart": [
+   "Ginger",
+   "Nutmeg",
+   "Jasmine"
+  ],
+  "base": [
+   "Incense",
+   "Cedar",
+   "Sandalwood"
+  ],
+  "longevity": 8,
+  "sillage": 7,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/bleu-de-chanel-5ml.webp",
+  "img10": "img/bleu-de-chanel-10ml.webp",
+  "img30": "img/bleu-de-chanel-30ml.webp",
+  "color": "#4a62a8"
+ },
+ {
+  "id": "kouros",
+  "name": "Kouros",
+  "family": "Woody",
+  "gender": "Men",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/kouros.webp",
+  "tagline": "Aldehydes · Carnation · Leather",
+  "story": "A bold classic: green herbs, spice and a leathery musk that lasts.",
+  "wear": "Evenings and cooler months.",
+  "top": [
+   "Aldehydes",
+   "Artemisia",
+   "Coriander",
+   "Bergamot"
+  ],
+  "heart": [
+   "Carnation",
+   "Patchouli",
+   "Jasmine"
+  ],
+  "base": [
+   "Leather",
+   "Honey",
+   "Musk"
+  ],
+  "longevity": 9,
+  "sillage": 8,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/kouros-5ml.webp",
+  "img10": "img/kouros-10ml.webp",
+  "img30": "img/kouros-30ml.webp",
+  "color": "#e4ecb4"
+ },
+ {
+  "id": "hawas-ice",
+  "name": "Hawas Ice",
+  "family": "Fresh",
+  "gender": "Men",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/hawas-ice.webp",
+  "tagline": "Apple · Plum · Musk",
+  "story": "Icy apple and citrus with a sweet marine trail, built for heat.",
+  "wear": "Daytime, office and warm weather.",
+  "top": [
+   "Apple",
+   "Lemon",
+   "Bergamot",
+   "Star Anise"
+  ],
+  "heart": [
+   "Plum",
+   "Orange Blossom",
+   "Cardamom"
+  ],
+  "base": [
+   "Musk",
+   "Amber",
+   "Driftwood"
+  ],
+  "longevity": 8,
+  "sillage": 8,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/hawas-ice-5ml.webp",
+  "img10": "img/hawas-ice-10ml.webp",
+  "img30": "img/hawas-ice-30ml.webp",
+  "color": "#8fc0e0"
+ },
+ {
+  "id": "clive-christian-1872",
+  "name": "Clive Christian 1872",
+  "family": "Woody",
+  "gender": "Men",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/clive-christian-1872.webp",
+  "tagline": "Petitgrain · Clary Sage · Cedarwood",
+  "story": "A refined citrus woody: petitgrain and clary sage over cedar and musk.",
+  "wear": "Evenings and cooler months.",
+  "top": [
+   "Petitgrain",
+   "Bergamot",
+   "Lime"
+  ],
+  "heart": [
+   "Clary Sage",
+   "Jasmine",
+   "Neroli"
+  ],
+  "base": [
+   "Cedarwood",
+   "Patchouli",
+   "Musk"
+  ],
+  "longevity": 8,
+  "sillage": 7,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/clive-christian-1872-5ml.webp",
+  "img10": "img/clive-christian-1872-10ml.webp",
+  "img30": "img/clive-christian-1872-30ml.webp",
+  "color": "#eaddab"
+ },
+ {
+  "id": "terre-d-hermes",
+  "name": "Terre d'Hermes",
+  "family": "Woody",
+  "gender": "Men",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/terre-d-hermes.webp",
+  "tagline": "Orange · Flint · Vetiver",
+  "story": "Orange and grapefruit, a mineral flint heart and dry vetiver and cedar.",
+  "wear": "Evenings and cooler months.",
+  "top": [
+   "Orange",
+   "Grapefruit"
+  ],
+  "heart": [
+   "Flint",
+   "Pepper",
+   "Geranium"
+  ],
+  "base": [
+   "Vetiver",
+   "Cedar",
+   "Benzoin"
+  ],
+  "longevity": 8,
+  "sillage": 7,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/terre-d-hermes-5ml.webp",
+  "img10": "img/terre-d-hermes-10ml.webp",
+  "img30": "img/terre-d-hermes-30ml.webp",
+  "color": "#e9a93a"
+ },
+ {
+  "id": "ganymede",
+  "name": "Ganymede",
+  "family": "Woody",
+  "gender": "Unisex",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/ganymede.webp",
+  "tagline": "Mandarin · Violet · Akigalawood",
+  "story": "Mineral and leathery: saffron and mandarin, violet and a salty woody base.",
+  "wear": "Evenings and cooler months.",
+  "top": [
+   "Mandarin",
+   "Saffron"
+  ],
+  "heart": [
+   "Violet",
+   "Osmanthus"
+  ],
+  "base": [
+   "Akigalawood",
+   "Immortelle",
+   "Suede"
+  ],
+  "longevity": 9,
+  "sillage": 8,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/ganymede-5ml.webp",
+  "img10": "img/ganymede-10ml.webp",
+  "img30": "img/ganymede-30ml.webp",
+  "color": "#8fa0b5"
+ },
+ {
+  "id": "oud-intense",
+  "name": "Oud Intense",
+  "family": "Woody",
+  "gender": "Unisex",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/oud-intense.webp",
+  "tagline": "Saffron · Rose · Oud",
+  "story": "Deep oud and amber with saffron and rose, for people who like it strong.",
+  "wear": "Evenings and cooler months.",
+  "top": [
+   "Saffron",
+   "Raspberry"
+  ],
+  "heart": [
+   "Rose",
+   "Patchouli"
+  ],
+  "base": [
+   "Oud",
+   "Amber",
+   "Leather"
+  ],
+  "longevity": 9,
+  "sillage": 9,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/oud-intense-5ml.webp",
+  "img10": "img/oud-intense-10ml.webp",
+  "img30": "img/oud-intense-30ml.webp",
+  "color": "#5a3b28",
+  "oud": true
+ },
+ {
+  "id": "royal-musk",
+  "name": "Royal Musk",
+  "family": "Musk",
+  "gender": "Unisex",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/royal-musk.webp",
+  "tagline": "Rose · Violet · White Musk",
+  "story": "A clean, soft musk with a touch of rose and amber.",
+  "wear": "Every day, whenever you want something soft.",
+  "top": [
+   "Rose",
+   "Pink Pepper",
+   "Lily of the Valley"
+  ],
+  "heart": [
+   "Violet",
+   "Rose"
+  ],
+  "base": [
+   "White Musk",
+   "Amber",
+   "Patchouli"
+  ],
+  "longevity": 7,
+  "sillage": 6,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/royal-musk-5ml.webp",
+  "img10": "img/royal-musk-10ml.webp",
+  "img30": "img/royal-musk-30ml.webp",
+  "color": "#f3e6c4",
+  "oud": true
+ },
+ {
+  "id": "ghilaf-e-kaaba",
+  "name": "Ghilaf e Kaaba",
+  "family": "Oriental",
+  "gender": "Unisex",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/ghilaf-e-kaaba.webp",
+  "tagline": "Saffron · Oud · Sandalwood",
+  "story": "A traditional blend of saffron, rose, oud and sandalwood, calm and devotional.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [
+   "Saffron",
+   "Rose"
+  ],
+  "heart": [
+   "Oud",
+   "Amber"
+  ],
+  "base": [
+   "Sandalwood",
+   "Musk"
+  ],
+  "longevity": 9,
+  "sillage": 7,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/ghilaf-e-kaaba-5ml.webp",
+  "img10": "img/ghilaf-e-kaaba-10ml.webp",
+  "img30": "img/ghilaf-e-kaaba-30ml.webp",
+  "color": "#8a4a2c",
+  "oud": true
+ },
+ {
+  "id": "royal-oud",
+  "name": "Royal Oud",
+  "family": "Woody",
+  "gender": "Unisex",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/royal-oud.webp",
+  "tagline": "Pink Pepper · Cedar · Oud",
+  "story": "Peppery and woody: cedar in the heart and a smooth oud underneath.",
+  "wear": "Evenings and cooler months.",
+  "top": [
+   "Pink Pepper",
+   "Lemon",
+   "Bergamot"
+  ],
+  "heart": [
+   "Cedar",
+   "Galbanum",
+   "Angelica"
+  ],
+  "base": [
+   "Oud",
+   "Sandalwood",
+   "Musk"
+  ],
+  "longevity": 8,
+  "sillage": 7,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/royal-oud-5ml.webp",
+  "img10": "img/royal-oud-10ml.webp",
+  "img30": "img/royal-oud-30ml.webp",
+  "color": "#e8a53c",
+  "oud": true
+ },
+ {
+  "id": "oud-maracuja",
+  "name": "Oud Maracuja",
+  "family": "Oriental",
+  "gender": "Unisex",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/oud-maracuja.webp",
+  "tagline": "Passion Fruit · Oud · Leather",
+  "story": "Juicy passion fruit against dark oud and leather.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [
+   "Passion Fruit",
+   "Saffron",
+   "Rose"
+  ],
+  "heart": [
+   "Oud",
+   "Patchouli",
+   "Benzoin"
+  ],
+  "base": [
+   "Leather",
+   "Vanilla",
+   "Labdanum"
+  ],
+  "longevity": 9,
+  "sillage": 8,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/oud-maracuja-5ml.webp",
+  "img10": "img/oud-maracuja-10ml.webp",
+  "img30": "img/oud-maracuja-30ml.webp",
+  "color": "#c0603a",
+  "oud": true
+ },
+ {
+  "id": "oud-wood",
+  "name": "Oud Wood",
+  "family": "Woody",
+  "gender": "Unisex",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/oud-wood.webp",
+  "tagline": "Rosewood · Oud · Tonka Bean",
+  "story": "Smooth, smoky oud with rosewood, cardamom and sandalwood.",
+  "wear": "Evenings and cooler months.",
+  "top": [
+   "Rosewood",
+   "Cardamom",
+   "Pink Pepper"
+  ],
+  "heart": [
+   "Oud",
+   "Sandalwood",
+   "Vetiver"
+  ],
+  "base": [
+   "Tonka Bean",
+   "Amber"
+  ],
+  "longevity": 8,
+  "sillage": 7,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/oud-wood-5ml.webp",
+  "img10": "img/oud-wood-10ml.webp",
+  "img30": "img/oud-wood-30ml.webp",
+  "color": "#6b4a36",
+  "oud": true
  }
 ]

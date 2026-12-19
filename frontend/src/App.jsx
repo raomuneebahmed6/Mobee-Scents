@@ -11,7 +11,7 @@ import Shop from './pages/Shop.jsx'
 import Product from './pages/Product.jsx'
 import Cart from './pages/Cart.jsx'
 import Collection from './pages/Collection.jsx'
-import Testers from './pages/Testers.jsx'
+import Testers, { Gifts } from './pages/Testers.jsx'
 import Reserve from './pages/Reserve.jsx'
 import Custom from './pages/Custom.jsx'
 import Finder from './pages/Finder.jsx'
@@ -28,7 +28,7 @@ function ToTop() {
   return <button className={'totop' + (on ? ' on' : '')} aria-label="Back to top" tabIndex={on ? 0 : -1} onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}>↑</button>
 }
 // the header, the phone menu and the footer use the same names
-const LINKS = [['/', 'Home'], ['/shop', 'Shop'], ['/reserve', 'Reserve'], ['/testers', 'Testers'], ['/custom', 'Customize'], ['/finder', 'Find your scent'], ['/blog', 'Blog'], ['/track', 'Track order'], ['/about', 'About'], ['/contact', 'Contact']]
+const LINKS = [['/', 'Home'], ['/shop', 'Shop'], ['/reserve', 'Reserve'], ['/testers', 'Testers'], ['/gifts', 'Gift boxes'], ['/custom', 'Customize'], ['/finder', 'Find your scent'], ['/blog', 'Blog'], ['/track', 'Track order'], ['/about', 'About'], ['/contact', 'Contact']]
 export default function App() {
   const { count, setOpen, sale } = useCart(), { pathname } = useLocation()
   const [menu, setMenu] = useState(false)
@@ -41,7 +41,7 @@ export default function App() {
     <header className="nav"><nav aria-label="Main"><button className="burger" aria-label="Menu" aria-expanded={menu} onClick={() => setMenu(!menu)}><span/><span/><span/></button><NavLink to="/" end>Home</NavLink><NavLink to="/shop">Shop</NavLink>
       <div className="dd"><button className="ddb" aria-haspopup="true">Collections <i>▾</i></button>
         <div className="ddm">{COLLECTIONS.map(c => <Link key={c.slug} className={'m-' + c.slug} to={'/collection/' + c.slug}><MenuIcon slug={c.slug}/>{c.name}</Link>)}</div></div>
-      <NavLink className="rlink" to="/reserve">Reserve</NavLink><NavLink to="/testers">Testers</NavLink><NavLink to="/finder">Find your scent</NavLink></nav>
+      <NavLink className="rlink" to="/reserve">Reserve</NavLink><NavLink to="/testers">Testers</NavLink><NavLink to="/gifts">Gifts</NavLink><NavLink to="/finder">Find your scent</NavLink></nav>
       <Logo/><nav className="r"><NavLink className="rl" to="/custom">Customize</NavLink><NavLink className="rl" to="/blog">Blog</NavLink><NavLink className="rl" to="/about">About</NavLink><NavLink className="rl" to="/contact">Contact</NavLink><a className="wa" href={waLink('Hi Mobee Scents, I need help choosing a perfume.')} target="_blank" rel="noreferrer">WhatsApp</a>
         <button className="bag" onClick={() => setOpen(true)} aria-label="Open cart"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true"><path d="M3 4h2l2.2 11h11l2-8H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg> Cart <span key={count} className="pop">{count}</span></button></nav>
       {menu && <div className="mnav" role="navigation" aria-label="Menu">
@@ -49,7 +49,7 @@ export default function App() {
         <h4>Collections</h4>
         <div className="mcols">{COLLECTIONS.map(c => <Link key={c.slug} className={'m-' + c.slug} to={'/collection/' + c.slug}><MenuIcon slug={c.slug}/>{c.name}</Link>)}</div>
         <a className="btn mwa" href={waLink('Hi Mobee Scents, I need help choosing a perfume.')} target="_blank" rel="noreferrer">WhatsApp us</a></div>}</header>
-    <main><Routes><Route path="/" element={<Home/>}/><Route path="/shop" element={<Shop/>}/><Route path="/reserve" element={<Reserve/>}/><Route path="/custom" element={<Custom/>}/><Route path="/finder" element={<Finder/>}/><Route path="/about" element={<About/>}/><Route path="/contact" element={<Contact/>}/><Route path="/product/:id" element={<Product/>}/><Route path="/collection/:slug" element={<Collection/>}/><Route path="/testers" element={<Testers/>}/><Route path="/blog" element={<Blog/>}/><Route path="/blog/:slug" element={<Blog/>}/><Route path="/cart" element={<Cart/>}/><Route path="/track" element={<Track/>}/></Routes></main>
+    <main><Routes><Route path="/" element={<Home/>}/><Route path="/shop" element={<Shop/>}/><Route path="/reserve" element={<Reserve/>}/><Route path="/custom" element={<Custom/>}/><Route path="/gifts" element={<Gifts/>}/><Route path="/finder" element={<Finder/>}/><Route path="/about" element={<About/>}/><Route path="/contact" element={<Contact/>}/><Route path="/product/:id" element={<Product/>}/><Route path="/collection/:slug" element={<Collection/>}/><Route path="/testers" element={<Testers/>}/><Route path="/blog" element={<Blog/>}/><Route path="/blog/:slug" element={<Blog/>}/><Route path="/cart" element={<Cart/>}/><Route path="/track" element={<Track/>}/></Routes></main>
     <footer><div className="fbig"><Logo white/><p>{g.footer}</p></div>
       <div className="fquick"><h4>Quick links</h4><div>{LINKS.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}</div></div>
       <div><h4>Collections</h4>{COLLECTIONS.map(c => <Link key={c.slug} to={'/collection/' + c.slug}>{c.name}</Link>)}</div>

@@ -11,6 +11,7 @@ const ICON = {
   winter: <path d="M12 2v20M3.500 7l17 10M20.500 7l-17 10M9 3.500l3 2.500 3-2.500M9 20.500l3-2.500 3 2.500"/>,
   strong: <><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.500 2"/></>,
   unisex: <><circle cx="9" cy="12" r="6"/><circle cx="15" cy="12" r="6"/></>,
+  oud: <path d="M12 3c4 5 6 7.500 6 11a6 6 0 0 1-12 0c0-3.500 2-6 6-11zM12 11v6"/>,
   value: <><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.500" cy="7.500" r="1.500"/></>,
 }
 export default function CollectionTiles({ skip }) {
