@@ -55,7 +55,7 @@ export const COLLECTIONS = [
     intro: 'Scent has no gender. These leather, oud and musk compositions are made to be shared and are worn by everyone.',
     body: ['Choosing a unisex perfume', 'Unisex scents often lean on woods, leather, musk and spice. They are a good gift when you are not sure of someone\'s taste.'],
     faq: [['Are unisex perfumes good for gifting?', 'Yes. They suit most people and work well as a first gift.'], ['Can I get a small size first?', 'Yes, 5 ml and 10 ml testers are available for every fragrance.']] },
-  { slug: 'perfumes-under-3000', name: 'Perfumes under Rs. 3,000', h1: 'Perfumes under Rs. 3,000 in Pakistan', test: p => p.price30 <= 3000,
+  { slug: 'perfumes-under-3000', hidden: true, name: 'Perfumes under Rs. 3,000', h1: 'Perfumes under Rs. 3,000 in Pakistan', test: p => p.price30 <= 3000,
     desc: 'Perfumes under Rs. 3,000 in Pakistan. Our 30 ml bottles start from Rs. 1,200, delivered nationwide.',
     intro: 'Good perfume does not need a big budget. Every Mobee Scents fragrance is available in a 30 ml bottle under Rs. 3,000, and testers start much lower.',
     body: ['Getting the most for your budget', 'Start with a 30 ml bottle or a tester box, find the one you reach for most, then move to 50 ml for better value per millilitre.'],

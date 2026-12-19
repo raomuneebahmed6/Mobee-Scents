@@ -18,6 +18,13 @@ import { homeLd } from '../productSeo.js'
 
 const TABS = [['Men', 'For him'], ['Women', 'For her'], ['Unisex', 'Unisex']]
 
+// The three picks sit side by side, so their descriptions are written to the same length.
+const PICK_TEXT = {
+  'creed-aventus': 'Smoky pineapple and blackcurrant on top, a fresh birch heart, then oakmoss, vanilla and ambergris.',
+  'tuscan-leather': 'Saffron, raspberry and thyme on top, a jasmine and olibanum heart, then leather, suede and amber.',
+  'gucci-rush': 'Gardenia and freesia on top, a jasmine and Turkish rose heart, then vanilla, patchouli and vetiver.',
+}
+
 export default function Home() {
   const [ps, setPs] = useState([]); useEffect(() => { getProducts().then(setPs) }, [])
   const [hc, setHc] = useState('#f5bcc4'), [tab, setTab] = useState('Men'), [open, setOpen] = useState(0), { add, px } = useCart()
@@ -54,7 +61,7 @@ export default function Home() {
     <section className="band"><div className="wrap"><div className="head"><h2>{h.picksTitle}</h2></div>
       <div className="picks">{picks.map(([p, why]) => <article key={p.id} style={{ '--c': p.color }}>
         <Link to={'/product/' + p.id} className="pimg2"><img src={`/img/card/${p.id}.webp?v=2`} alt={`${p.name} impression perfume`} loading="lazy"/></Link>
-        <h3>{p.name}</h3><p className="why1">{why}</p><p>{p.story}</p>
+        <h3>{p.name}</h3><p className="why1">{why}</p><p className="pdesc">{PICK_TEXT[p.id] || p.story}</p>
         <button className="btn" onClick={() => add(p, 50, p.price)}>Add 50 ml, {inr(px(p.price))}</button></article>)}</div></div></section>
 
     <Trust/>
