@@ -57,6 +57,24 @@ async function api(a, body) {
 // run a save, say what happened
 async function act(a, body, done) { try { const d = await api(a, body); Object.assign(D, d); if (done) toast(done); return d } catch (e) { toast(e.message, true) } }
 
+// new orders: look every 30 seconds while the portal is open, then ring, notify and count them
+let polling
+const canNotify = () => 'Notification' in window && Notification.permission === 'granted'
+function beep() { try { const a = new AudioContext(), o = a.createOscillator(), g = a.createGain(); o.frequency.value = 880; g.gain.value = .15; o.connect(g); g.connect(a.destination); o.start(); o.stop(a.currentTime + .35) } catch {} }
+async function pollOrders() {
+  if (!D) return
+  let d; try { d = await api('orders') } catch { return }
+  const seen = new Set(D.orders.map(o => o.id)), fresh = d.orders.filter(o => !seen.has(o.id))
+  D.orders = d.orders
+  if (!fresh.length) return
+  const o = fresh[0], text = o.customer.name + ', ' + o.customer.city + ', ' + rs(o.total) + (fresh.length > 1 ? ' and ' + (fresh.length - 1) + ' more' : '')
+  toast('New order: ' + text); beep()
+  if (canNotify()) navigator.serviceWorker?.ready.then(r => r.showNotification('New Mobee order', { body: text, icon: '/img/admin-icon-192.png', tag: o.id, data: '/admin#orders/' + o.id }))
+  const page = location.hash.slice(1), typing = /INPUT|TEXTAREA|SELECT/.test(document.activeElement?.tagName)
+  if (['', 'dashboard', 'orders'].includes(page) && !typing) return draw()
+  const nav = app.querySelector('a.nav[href="#orders"]'), n = String(D.orders.filter(x => x.status === 'new').length)
+  if (nav) (nav.querySelector('b') || nav.appendChild(h('b'))).textContent = n
+}
 async function boot() {
   let me
   try { me = await (await fetch('/api/admin.php?a=me')).json() } catch { app.replaceChildren(h('p.boot', 'The admin server is not answering. PHP must be running.')); return }
@@ -64,6 +82,7 @@ async function boot() {
   csrf = me.csrf
   try { [D, defaults] = await Promise.all([api('all'), fetch('/site-defaults.json', { cache: 'no-store' }).then(r => r.json())]) } catch (e) { toast(e.message, true); return }
   draw()
+  polling ||= setInterval(pollOrders, 30000)
 }
 function login(ready) {
   const pass = h('input', { type: 'password', required: true, autocomplete: 'current-password', placeholder: 'Password' }), err = h('small.bad')
@@ -130,7 +149,10 @@ function orders(m, id) {
   }
   const sel = h('select', { style: 'width:auto', onchange: e => { filter.status = e.target.value; fill() } }, ['all', 'new', 'paid', 'packed', 'shipped', 'delivered', 'cancelled'].map(s => h('option', { value: s }, s === 'all' ? 'All orders' : nice(s))))
   sel.value = filter.status
-  m.append(title('Orders', D.orders.length + ' in total', h('input', { style: 'width:220px', placeholder: 'Search name, phone, number', value: filter.q, oninput: e => { filter.q = e.target.value; fill() } }), sel, h('button', { onclick: csv }, 'Download CSV')),
+  const alerts = 'Notification' in window && Notification.permission === 'default' ? h('button', { onclick: async () => { await Notification.requestPermission(); draw() } }, 'Turn on order alerts') : null
+  m.append(title('Orders', D.orders.length + ' in total', alerts, h('input', { style: 'width:220px', placeholder: 'Search name, phone, number', value: filter.q, oninput: e => { filter.q = e.target.value; fill() } }), sel, h('button', { onclick: csv }, 'Download CSV')),
+    h('p.note', D.orderEmail ? 'Every new order is also emailed to ' + D.orderEmail + '.' : h('a', { href: '#metasetup' }, 'No email yet: add yours under Notification email on the Meta setup page to get every order by email.')),
+    canNotify() ? h('p.note', 'Order alerts are on for this device while the portal is open.') : null,
     h('div.panel.scroll', h('table', h('thead', h('tr', ['Order', 'Customer', 'City', 'Payment', 'Total', 'Status'].map(t => h('th', t)))), body)))
   fill()
 }

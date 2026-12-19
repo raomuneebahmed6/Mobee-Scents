@@ -34,4 +34,10 @@ if (!$lines) fail('Cart empty');
 $method = in_array($in['method'] ?? '', ['Easypaisa','JazzCash'], true) ? $in['method'] : 'Advance';
 $order = ['id'=>'MS'.date('ymd').strtoupper(substr(bin2hex(random_bytes(3)),0,5)),'created'=>date('c'),'status'=>'new','payment'=>$method,'currency'=>'PKR','customer'=>$customer,'items'=>$lines,'total'=>$total,'sale'=>$pct];
 change('orders', function (&$all) use ($order) { $all[] = $order; });
+// tell the owner; at most 30 emails an hour, so a flood of fake orders cannot flood the inbox
+if (change('mailrate', function (&$m) { $m = array_values(array_filter($m, fn($t) => $t > time() - 3600)); if (count($m) >= 30) return false; $m[] = time(); return true; })) {
+  $items = implode("\n", array_map(fn($l) => $l['qty'] . ' x ' . $l['name'] . ($l['size'] ? ' ' . $l['size'] . ' ml' : '') . ' = Rs. ' . number_format($l['price'] * $l['qty']), $lines));
+  mailOwner('New order ' . $order['id'] . ': Rs. ' . number_format($total) . ', ' . $customer['city'],
+    "New order on mobeescents.com\n\n$items\nTotal: Rs. " . number_format($total) . "\nPays by: $method\n\nName: {$customer['name']}\nPhone: {$customer['phone']}\nAddress: {$customer['address']}, {$customer['city']} {$customer['pincode']}\n\nOpen it: https://mobeescents.com/admin#orders/{$order['id']}\n");
+}
 out(['ok'=>true,'orderId'=>$order['id'],'total'=>$total]);

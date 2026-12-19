@@ -69,7 +69,9 @@ switch ($act) {
     $stats = [];
     foreach (read('stats') as $day => $d) { $d['visitors'] = count($d['who'] ?? []); unset($d['who']); $stats[$day] = $d; }
     out(['orders' => $orders(), 'reviews' => $reviews(), 'products' => products(true), 'boxes' => boxes(), 'sale' => sale(),
-         'content' => (object)read('site'), 'settings' => (object)$settings, 'hasCapiToken' => $token, 'stats' => (object)$stats]);
+         'content' => (object)read('site'), 'settings' => (object)$settings, 'hasCapiToken' => $token, 'orderEmail' => read('team-meta')['notifyEmail'] ?? '', 'stats' => (object)$stats]);
+
+  case 'orders': session_write_close(); out(['orders' => $orders()]);
 
   case 'order':
     $id = clean($in['id'] ?? '', 20); $sent = false; $paid = null;

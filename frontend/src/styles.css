@@ -641,3 +641,11 @@ main>.wrap:first-child,main>div>.wrap:first-child{padding-top:18px}
 .tsteps li:last-child::after{display:none}
 .tsteps li.on{opacity:1;font-weight:600}
 .tsteps li.on::before{background:#1f9d5b;border-color:#1f9d5b}
+
+/* cart: remove, footer on one line, more room for the items on short screens */
+.qty button.rm{width:auto;height:auto;border:0;background:none;color:var(--mut);text-decoration:underline;font-size:13px;padding:4px 0}
+.qty button.rm:hover{background:none;color:#000}
+.drawer footer .sub{display:flex;justify-content:space-between;align-items:center}
+.dbody{min-height:0}
+@media(max-height:760px){.drawer>header{padding:12px 20px}.drawer>header h3{font-size:22px}.ship{padding:10px 20px}.ship p{margin-bottom:6px}.dbody{padding:2px 20px}.drawer .ups{display:none}.drawer footer{padding:10px 20px 14px}.drawer footer p{margin:4px 0}.drawer footer .btn{margin-top:6px}.dline{padding:10px 0}}
+.done .tick{width:72px;height:72px;margin:0 auto 14px;border-radius:50%;background:#000;color:#fff;font-size:36px;line-height:72px}

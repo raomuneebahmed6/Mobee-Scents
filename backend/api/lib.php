@@ -53,3 +53,9 @@ function metaPurchase($o) {
   curl_exec($c); $ok = curl_getinfo($c, CURLINFO_HTTP_CODE) === 200; curl_close($c);
   return $ok;
 }
+
+// email to the owner; the address is set in the portal's Meta setup page
+function mailOwner($subject, $body) {
+  $to = read('team-meta')['notifyEmail'] ?? ''; if (!filter_var($to, FILTER_VALIDATE_EMAIL)) return false;
+  return @mail($to, '=?UTF-8?B?' . base64_encode($subject) . '?=', $body, "From: Mobee Scents <noreply@mobeescents.com>\r\nContent-Type: text/plain; charset=UTF-8\r\nMIME-Version: 1.0");
+}
