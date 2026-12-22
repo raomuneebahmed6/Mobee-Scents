@@ -14,7 +14,7 @@ export default function HeroSlider() {
   return (<section className="hslide" aria-roledescription="carousel" aria-label="Featured perfumes" onMouseEnter={() => setHold(true)} onMouseLeave={() => setHold(false)}
     onTouchStart={e => { x.current = e.touches[0].clientX }} onTouchEnd={e => { const d = e.changedTouches[0].clientX - x.current; if (Math.abs(d) > 40) go(i + (d < 0 ? 1 : -1)) }}>
     {SLIDES.map(({ id, name, line, text, to, cta, left }, n) => <Link key={id} to={to || '/product/' + id} className={'hs' + (left ? ' left' : '') + (n === i ? ' on' : '')} aria-hidden={n !== i} tabIndex={n === i ? 0 : -1}>
-      <picture><source media="(max-width:700px)" srcSet={`/img/slides/${id}-m.webp?v=2`}/><img src={`/img/slides/${id}.webp?v=2`} alt={to ? `${name} at Mobee Scents` : `${name} impression perfume by Mobee Scents`} width="1920" height="800" loading={n ? 'lazy' : 'eager'}/></picture>
+      <picture><source media="(max-width:700px)" srcSet={`/img/slides/${id}-m.webp?v=3`}/><img src={`/img/slides/${id}.webp?v=3`} alt={to ? `${name} at Mobee Scents` : `${name} impression perfume by Mobee Scents`} width="1920" height="800" loading={n ? 'lazy' : 'eager'}/></picture>
       <span className="hstext"><b>{name}</b><em>{line}</em><small>{text}</small><i>{cta || 'Shop now'}</i></span></Link>)}
     <button className="hsa l" onClick={() => go(i - 1)} aria-label="Previous banner">‹</button><button className="hsa r" onClick={() => go(i + 1)} aria-label="Next banner">›</button>
     <div className="hsdots">{SLIDES.map(({ id, name }, n) => <button key={id} className={n === i ? 'on' : ''} onClick={() => go(n)} aria-label={'Show ' + name}/>)}</div>
