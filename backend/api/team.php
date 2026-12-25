@@ -107,11 +107,13 @@ function publishItem(&$it) {
   $m = metaCfg(); if (empty($m['token'])) return ['_all' => 'Meta is not connected yet.'];
   $res = []; $media = array_map('absUrl', $it['media'] ?? []); $cap = $it['caption'] ?? '';
   $video = $media && isVideo($media[0]);
+  $story = ($it['type'] ?? '') === 'story';
   $pt = $m['token']; // Facebook wants the Page's own token, which Meta gives to the owner's user token
   if (!empty($m['pageId'])) { $g = graph('GET', $m['pageId'], ['fields' => 'access_token'], $m['token']); if (!empty($g['access_token'])) $pt = $g['access_token']; }
   foreach ($it['platforms'] ?? [] as $pf) {
     if (!empty($it['posted'][$pf])) continue; // already out; a retry must never post twice
     if ($pf === 'facebook') {
+      if ($story) { $res[$pf] = ['error' => 'Facebook stories cannot be posted from here; use Instagram only']; continue; }
       if (empty($m['pageId'])) { $res[$pf] = ['error' => 'Page ID missing']; continue; }
       if (!$media) $r = graph('POST', "{$m['pageId']}/feed", ['message' => $cap], $pt);
       elseif ($video) $r = graph('POST', "{$m['pageId']}/videos", ['file_url' => $media[0], 'description' => $cap], $pt);
@@ -125,7 +127,8 @@ function publishItem(&$it) {
     } elseif ($pf === 'instagram') {
       if (empty($m['igId'])) { $res[$pf] = ['error' => 'Instagram account ID missing']; continue; }
       if (!$media) { $res[$pf] = ['error' => 'Instagram needs a picture or video']; continue; }
-      if ($video) $c = graph('POST', "{$m['igId']}/media", ['media_type' => 'REELS', 'video_url' => $media[0], 'caption' => $cap, 'share_to_feed' => 'true'], $m['token']);
+      if ($story) $c = graph('POST', "{$m['igId']}/media", ['media_type' => 'STORIES', ($video ? 'video_url' : 'image_url') => $media[0]], $m['token']); // without media_type Instagram makes a feed post
+      elseif ($video) $c = graph('POST', "{$m['igId']}/media", ['media_type' => 'REELS', 'video_url' => $media[0], 'caption' => $cap, 'share_to_feed' => 'true'], $m['token']);
       elseif (count($media) === 1) $c = graph('POST', "{$m['igId']}/media", ['image_url' => $media[0], 'caption' => $cap], $m['token']);
       else {
         $kids = []; $c = [];
@@ -133,7 +136,7 @@ function publishItem(&$it) {
         if (!$c) $c = graph('POST', "{$m['igId']}/media", ['media_type' => 'CAROUSEL', 'children' => implode(',', $kids), 'caption' => $cap], $m['token']);
       }
       if (isset($c['error'])) { $res[$pf] = $c; continue; }
-      for ($i = 0; $i < 20 && ($video || count($media) > 1); $i++) { // videos are processed first
+      for ($i = 0; $i < 20; $i++) { // pictures and videos are processed first; publishing early gives error 9007
         $s = graph('GET', $c['id'], ['fields' => 'status_code'], $m['token']);
         if (($s['status_code'] ?? '') === 'FINISHED') break; if (($s['status_code'] ?? '') === 'ERROR') { $c = ['error' => 'Instagram could not process the file']; break; } sleep(3);
       }
