@@ -103,6 +103,18 @@ function graph($method, $path, $params, $token) {
   return $d;
 }
 
+// Facebook does not take the reel cover from the video, so the picture is uploaded and marked as the preferred one.
+function fbThumb($videoId, $cover, $token) {
+  if (!preg_match('#^/uploads/team/[A-Za-z0-9_\-]+\.(jpg|jpeg|png)$#', $cover)) return ['error' => 'The cover must be an uploaded JPG or PNG'];
+  $file = realpath(__DIR__ . '/..') . $cover;
+  if (!is_file($file)) return ['error' => 'The cover file is missing'];
+  $c = curl_init('https://graph.facebook.com/v21.0/' . rawurlencode($videoId) . '/thumbnails');
+  curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60, CURLOPT_POST => true, CURLOPT_POSTFIELDS => ['source' => new CURLFile($file), 'is_preferred' => 'true', 'access_token' => $token]]);
+  $d = json_decode((string)curl_exec($c), true); curl_close($c);
+  if (!empty($d['success'])) return ['success' => true];
+  return ['error' => ($d['error']['message'] ?? 'Facebook did not accept the cover') . (isset($d['error']['code']) ? ' (code ' . $d['error']['code'] . ')' : '')];
+}
+
 function publishItem(&$it) {
   $m = metaCfg(); if (empty($m['token'])) return ['_all' => 'Meta is not connected yet.'];
   $res = []; $media = array_map('absUrl', $it['media'] ?? []); $cap = $it['caption'] ?? '';
@@ -124,11 +136,13 @@ function publishItem(&$it) {
         if (!$r) { $params = ['message' => $cap]; foreach ($ids as $i => $id) $params["attached_media[$i]"] = json_encode(['media_fbid' => $id]); $r = graph('POST', "{$m['pageId']}/feed", $params, $pt); }
       }
       $res[$pf] = isset($r['error']) ? $r : ['id' => $r['post_id'] ?? $r['id'] ?? ''];
+      if ($video && !empty($it['cover']) && !empty($r['id'])) // the video is already out, so a refused cover is not a failed post
+        for ($i = 0; $i < 4; $i++) { if (!empty(fbThumb($r['id'], $it['cover'], $pt)['success'])) break; sleep(5); }
     } elseif ($pf === 'instagram') {
       if (empty($m['igId'])) { $res[$pf] = ['error' => 'Instagram account ID missing']; continue; }
       if (!$media) { $res[$pf] = ['error' => 'Instagram needs a picture or video']; continue; }
       if ($story) $c = graph('POST', "{$m['igId']}/media", ['media_type' => 'STORIES', ($video ? 'video_url' : 'image_url') => $media[0]], $m['token']); // without media_type Instagram makes a feed post
-      elseif ($video) $c = graph('POST', "{$m['igId']}/media", ['media_type' => 'REELS', 'video_url' => $media[0], 'caption' => $cap, 'share_to_feed' => 'true'], $m['token']);
+      elseif ($video) $c = graph('POST', "{$m['igId']}/media", ['media_type' => 'REELS', 'video_url' => $media[0], 'caption' => $cap, 'share_to_feed' => 'true'] + (empty($it['cover']) ? [] : ['cover_url' => absUrl($it['cover'])]), $m['token']);
       elseif (count($media) === 1) $c = graph('POST', "{$m['igId']}/media", ['image_url' => $media[0], 'caption' => $cap], $m['token']);
       else {
         $kids = []; $c = [];
@@ -187,6 +201,7 @@ switch ($act) {
     if (isset($in['agent'])) $f['agent'] = isset(AGENTS[$in['agent']]) ? $in['agent'] : 'planner';
     if (isset($in['platforms'])) $f['platforms'] = array_values(array_intersect((array)$in['platforms'], ['facebook', 'instagram']));
     if (isset($in['media'])) $f['media'] = array_values(array_filter(array_map('mediaUrl', array_slice((array)$in['media'], 0, 10))));
+    if (isset($in['cover'])) $f['cover'] = (string)mediaUrl($in['cover']);
     if (isset($in['scheduledAt'])) { $ts = $in['scheduledAt'] === '' ? 0 : strtotime((string)$in['scheduledAt']); if ($in['scheduledAt'] !== '' && !$ts) fail('The posting time is not a valid date'); $f['scheduledAt'] = $ts ? date('c', $ts) : ''; }
     if (isset($in['status'])) {
       if (!in_array($in['status'], STATUSES, true)) fail('Unknown status');
@@ -215,6 +230,15 @@ switch ($act) {
     });
     if (!$owner && $saved && ($saved['status'] ?? '') === 'review' && !$wasReview) notifyOwner(($saved['type'] === 'reel' || (!empty($saved['media'][0]) && isVideo($saved['media'][0])) ? 'Video ready to post: ' : 'Post ready to review: ') . $saved['title'], 'On ' . implode(' and ', $saved['platforms'] ?? []) . ($saved['scheduledAt'] ? ', planned for ' . $saved['scheduledAt'] : '') . "\n\n" . mb_substr($saved['caption'] ?? '', 0, 500));
     out(['item' => $saved, 'warnings' => lint($saved)]);
+  }
+
+  case 'fb_thumb': { // put the cover on a reel that is already on Facebook
+    if (!$owner) fail('Only the owner can change a posted reel', 403);
+    $id = clean($in['id'] ?? '', 20); $it = null; foreach (team()['items'] as $x) if ($x['id'] === $id) $it = $x;
+    $vid = is_array($it['posted'] ?? null) ? ($it['posted']['facebook'] ?? '') : '';
+    if (!$vid || empty($it['cover'])) fail('This reel needs a cover and must already be on Facebook');
+    $m = metaCfg(); $g = graph('GET', $m['pageId'], ['fields' => 'access_token'], $m['token']);
+    out(fbThumb($vid, $it['cover'], $g['access_token'] ?? $m['token']));
   }
 
   case 'decide': {
