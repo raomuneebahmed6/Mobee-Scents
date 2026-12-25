@@ -1,4 +1,5 @@
 // One source for product page SEO, used by the React page and by scripts/prerender.mjs
+import { tierOf } from './tiers.js'
 export const SITE = 'https://mobeescents.com'
 const rs = n => 'Rs. ' + n.toLocaleString('en-IN')
 const who = p => p.gender === 'Unisex' ? 'men and women' : p.gender.toLowerCase()
@@ -8,7 +9,7 @@ export function productFaq(p) {
   return [
     [`What does ${p.name} smell like?`, `${p.story || p.tagline}${notes.length ? ` It has ${notes.join(', ')}.` : ''}`],
     ['When should I wear it?', p.wear],
-    [`What is the price of ${p.name} in Pakistan?`, `${rs(p.price)} for 50 ml and ${rs(p.price30)} for 30 ml. Testers are ${rs(p.t10)} for 10 ml and ${rs(p.t5)} for 5 ml. Orders are paid in advance, and a 50 ml bottle holds 25 ml of perfume oil.`],
+    [`What is the price of ${p.name} in Pakistan?`, `${rs(p.price)} for 50 ml and ${rs(p.price30)} for 30 ml. Testers are ${rs(p.t10)} for 10 ml and ${rs(p.t5)} for 5 ml. Orders are paid in advance, and a 50 ml bottle holds ${tierOf(p)[50][0]} ml of perfume oil.`],
     ['Is this the original brand perfume?', 'No. It is a Mobee Scents impression: our own fragrance inspired by the style of a popular scent. We are not affiliated with the original brand.'],
   ]
 }

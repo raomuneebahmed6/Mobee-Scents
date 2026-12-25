@@ -1756,5 +1756,40 @@
   "color": "#6b4a36",
   "oud": true,
   "tier": "luxury"
+ },
+ {
+  "id": "amber",
+  "name": "Amber",
+  "family": "Oriental",
+  "gender": "Unisex",
+  "price": 3000,
+  "price30": 1500,
+  "badge": "New",
+  "img": "img/amber.webp",
+  "tagline": "Bergamot · Amber · Vanilla",
+  "story": "Warm golden amber and labdanum on vanilla, benzoin and musk: soft, rich and long on the skin.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [
+   "Bergamot",
+   "Pink Pepper"
+  ],
+  "heart": [
+   "Amber",
+   "Labdanum"
+  ],
+  "base": [
+   "Vanilla",
+   "Benzoin",
+   "Musk"
+  ],
+  "longevity": 8,
+  "sillage": 7,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/amber-5ml.webp",
+  "img10": "img/amber-10ml.webp",
+  "img30": "img/amber-30ml.webp",
+  "color": "#c8821e",
+  "tier": "premium"
  }
 ]
