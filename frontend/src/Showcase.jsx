@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { inr } from './api.js'
 import { useCart } from './cart.jsx'
 
-// Home page turntable: the bottles stand on an oval tray and take turns at the front.
+// Home page turntable: arched photos of the bottles stand on an oval tray and take turns at the front.
 export const SHOWCASE = ['creed-aventus', 'gucci-rush', 'dior-sauvage', 'tuscan-leather', 'miss-dior', 'janan-sports', 'janan-gold']
 
 export default function Showcase({ products, onColor }) {
@@ -25,11 +25,12 @@ export default function Showcase({ products, onColor }) {
       <div className="stage3">
         <div className="tray" aria-hidden="true"/>
         {list.map((p, i) => {
-          const angle = ((i - at) / n) * 2 * Math.PI, depth = (Math.cos(angle) + 1) / 2
-          return <button key={p.id} className="bt" style={{ '--x': Math.sin(angle).toFixed(3), '--d': depth.toFixed(3), zIndex: 10 + Math.round(depth * 50) }}
-            onClick={() => { let step = (i - at) % n; if (step > n / 2) step -= n; if (step < -n / 2) step += n; setAt(at + step) }}
-            aria-label={'Show ' + p.name} aria-current={p === cur}>
-            <img src={p.img.replace('.webp', '-cut.webp')} alt={`${p.name} impression perfume by Mobee Scents`} fetchPriority={i === 0 ? 'high' : 'auto'}/></button>
+          // k = places from the front: 0 is the front one, negative stands to the left
+          let k = (((i - at) % n) + n) % n; if (k > n / 2) k -= n
+          const far = Math.min(Math.abs(k), 3)
+          return <button key={p.id} className={'bt k' + far} style={{ '--s': Math.sign(k), zIndex: 10 - far }} tabIndex={far > 2 ? -1 : 0}
+            onClick={() => setAt(at + k)} aria-label={'Show ' + p.name} aria-current={p === cur}>
+            <img src={`/img/card/${p.id}.webp?v=4`} width="800" height="1000" alt={`${p.name} impression perfume by Mobee Scents`} fetchPriority={i === 0 ? 'high' : 'auto'}/></button>
         })}
       </div>
       {cur && <div className="now">
