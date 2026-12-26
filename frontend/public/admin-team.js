@@ -32,7 +32,8 @@ const lintOf = it => { // same rules as the server, so the warning shows before 
   return w
 }
 const isVid = u => /\.(mp4|mov)(\?|$)/i.test(u)
-const mediaEl = (u, cls) => isVid(u) ? h('video' + (cls || ''), { src: u, muted: true, controls: true, preload: 'metadata' }) : h('img' + (cls || ''), { src: u, alt: '', loading: 'lazy' })
+// A video with a cover shows the cover and downloads nothing until it is played: a list of reels stays quick.
+const mediaEl = (u, cls, cover) => isVid(u) ? h('video' + (cls || ''), { src: u, muted: true, controls: true, ...(cover ? { poster: cover, preload: 'none' } : { preload: 'metadata' }) }) : h('img' + (cls || ''), { src: u, alt: '', loading: 'lazy' })
 
 const tokenLeft = () => { const ti = T.meta?.tokenInfo; if (!ti || ti.error || ti.valid === undefined) return null; if (!ti.valid) return { days: -1, text: 'The Meta token no longer works. Make a new one in the Meta setup page.', bad: true }; if (!ti.expires) return { days: 9999, text: 'The Meta token does not expire.' }; const days = Math.ceil((ti.expires * 1000 - Date.now()) / 864e5), on = new Date(ti.expires * 1000).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }); return { days, bad: days <= 10, text: days <= 0 ? 'The Meta token has expired (' + on + '). Make a new one in the Meta setup page.' : 'Meta token works until ' + on + ' (' + days + ' days left).' + (days <= 10 ? ' Make a new one soon.' : '') } }
 const teamchat = (m, sub) => team(m, sub, 'teamchat'), metaads = (m, sub) => team(m, sub, 'metaads'), metasetup = (m, sub) => team(m, sub, 'metasetup')
@@ -90,7 +91,7 @@ function itemCard(it, mode) {
   const decide = async (d, extra) => { if (await tact('decide', { id: it.id, do: d, ...extra })) { toast(d === 'approve' ? 'Approved and scheduled' : d === 'now' ? (T.items.find(i => i.id === it.id)?.status === 'published' ? 'Posted' : 'Tried to post, see the result below') : 'Done'); location.hash.startsWith('#team') && draw() } }
   const edit = () => { document.querySelector('main').replaceChildren(title('Edit item', null, h('a.btn', { href: '#team/' + (mode || 'approve') }, 'Back')), itemForm(it)) }
   const posted = Object.keys(it.posted || {})
-  return h('div.panel.item2', h('div.media', it.media?.length ? mediaEl(it.media[0]) : h('div.nomedia', ic('pictures'), h('small', 'No picture')), it.media?.length > 1 ? h('b.more', '+' + (it.media.length - 1)) : null),
+  return h('div.panel.item2', h('div.media', it.media?.length ? mediaEl(it.media[0], '', it.cover) : h('div.nomedia', ic('pictures'), h('small', 'No picture')), it.media?.length > 1 ? h('b.more', '+' + (it.media.length - 1)) : null),
     h('div.info', h('div.row', h('b', it.title), statTag(it.status), h('small', nice(it.type)), (it.platforms || []).map(p => h('span.chip', PF[p]))),
       h('p.cap', it.caption || h('i', 'No caption yet')),
       w.length ? h('ul.lint', w.map(([l, t]) => h('li.' + l, t))) : null,
@@ -123,7 +124,7 @@ function reels() {
   const cols = [['idea', 'Ideas'], ['rendering', 'Being made'], ['review', 'Needs your OK'], ['scheduled', 'Scheduled'], ['published', 'Posted']]
   const vids = T.items.filter(i => i.type === 'reel' || i.media?.some(isVid))
   return [h('p.note', 'Every reel and video, from idea to posted. The Reel Editor updates this as it works.'), vids.length ? h('div.board', cols.map(([k, l]) => h('div.col', h('h3', l, h('small', ' ' + vids.filter(i => i.status === k).length)),
-    vids.filter(i => i.status === k).map(i => h('div.kcard', i.media?.[0] ? mediaEl(i.media[0]) : null, h('b', i.title), h('small', i.scheduledAt ? when(i.scheduledAt) : 'no time set'), i.error ? h('small.bad', i.error) : null, h('a', { href: '#team/' + (k === 'review' ? 'approve' : 'queue') }, k === 'review' ? 'Open to approve' : 'Open'))))))
+    vids.filter(i => i.status === k).map(i => h('div.kcard', i.media?.[0] ? mediaEl(i.media[0], '', i.cover) : null, h('b', i.title), h('small', i.scheduledAt ? when(i.scheduledAt) : 'no time set'), i.error ? h('small.bad', i.error) : null, h('a', { href: '#team/' + (k === 'review' ? 'approve' : 'queue') }, k === 'review' ? 'Open to approve' : 'Open'))))))
     : h('div.panel', empty('No reels yet. The Reel Editor will add them here.', 'pictures'))]
 }
 function results() {
@@ -150,7 +151,7 @@ function readyCard(it) {
   const back = async () => { const n = prompt('What should the team change?'); if (n !== null && await tact('decide', { id: it.id, do: 'reject', note: n })) draw() }
   const edit = () => { document.querySelector('main').replaceChildren(title('Edit', null, h('a.btn', { href: '#ready' }, 'Back')), itemForm(it)) }
   return h('div.panel.rcard',
-    h('div.rmedia', it.media?.length ? mediaEl(it.media[0]) : h('div.nomedia', ic('pictures'), h('small', 'No picture')), it.media?.length > 1 ? h('b.more', '+' + (it.media.length - 1)) : null),
+    h('div.rmedia', it.media?.length ? mediaEl(it.media[0], '', it.cover) : h('div.nomedia', ic('pictures'), h('small', 'No picture')), it.media?.length > 1 ? h('b.more', '+' + (it.media.length - 1)) : null),
     h('div.rinfo', h('div.row', h('b', it.title), h('small', nice(it.type))),
       h('div.rline', h('small', 'Posts on'), h('b', plats)),
       h('div.rline', h('small', 'When'), h('b', it.scheduledAt ? when(it.scheduledAt) : 'Right away when you press Post')),
@@ -194,7 +195,7 @@ function shortCard(it, done) {
   const act = async (d, q) => { if (confirm(q) && await tact('decide', { id: it.id, do: d })) done() }
   const edit = () => { done(true); document.querySelector('main').replaceChildren(title('Edit', null, h('button', { onclick: () => draw() }, 'Back')), itemForm(it)) }
   return h('div.panel.rcard',
-    h('div.rmedia', it.media?.length ? mediaEl(it.media[0]) : h('div.nomedia', ic('pictures'))),
+    h('div.rmedia', it.media?.length ? mediaEl(it.media[0], '', it.cover) : h('div.nomedia', ic('pictures'))),
     h('div.rinfo', h('div.row', h('b', it.title), statTag(it.status)),
       h('div.rline', h('small', 'Posts on'), h('b', (it.platforms || []).map(p => PF[p]).join(' and '))),
       h('div.rline', h('small', it.status === 'published' ? 'Posted' : 'Goes out'), h('b', when(it.status === 'published' ? it.publishedAt : it.scheduledAt))),
@@ -214,7 +215,7 @@ function openItem(id, repaint) {
 function rthumb(it, repaint) {
   const u = it.media?.[0]
   return h('button.rt.' + kindOf(it), { onclick: () => openItem(it.id, repaint), title: it.title },
-    u ? (isVid(u) ? h('video', { src: u + '#t=1', muted: true, preload: 'metadata' }) : h('img', { src: u, alt: it.title, loading: 'lazy' })) : h('div.nomedia', ic('pictures')),
+    u ? (isVid(u) && it.cover ? h('img', { src: it.cover, alt: it.title, loading: 'lazy' }) : isVid(u) ? h('video', { src: u + '#t=1', muted: true, preload: 'metadata' }) : h('img', { src: u, alt: it.title, loading: 'lazy' })) : h('div.nomedia', ic('pictures')),
     h('span', it.title.replace(' (Instagram story)', '')), h('small', pday(it.status === 'published' ? it.publishedAt : it.scheduledAt)))
 }
 async function ready(m, sub) {
