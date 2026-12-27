@@ -24,7 +24,11 @@ def soft(size, box, blur):
 for size in (10, 5):
     src = Image.open(f'brand/ai/tester/t{size}.png').convert('RGB'); W, H = src.size
     lb, lq = AT[str(size)]['label'], AT[str(size)]['liquid']
-    for p in P:
+    # the same photo with the cap off: only the top of the vial is taken from it, so everything else stays put
+    bare = src.copy()
+    zone = {10: (455, 150, 665, 500), 5: (455, 420, 665, 700)}[size]
+    bare.paste(Image.open(f'brand/ai/tester/t{size}-open.png').convert('RGB'), (0, 0), soft(src.size, zone, 10))
+    for p, (src, tail) in [(p, v) for p in P for v in ((Image.open(f'brand/ai/tester/t{size}.png').convert('RGB'), ''), (bare, '-open'))]:
         c = tuple(int(p['color'][i:i + 2], 16) for i in (1, 3, 5))
         # wall (and, a little, the stone) in a soft shade of the perfume; liquid in its full colour
         out = ImageChops.multiply(src, Image.new('RGB', src.size, mix(c, .55)))
@@ -35,5 +39,16 @@ for size in (10, 5):
         out.paste(ImageChops.multiply(paper, label(lb[2] - lb[0], lb[3] - lb[1], p['name'], size).convert('RGB')), lb[:2])
         cw = round(W); ch = round(cw * 1.25)
         out = out.crop((0, max(0, (H - ch) // 2), cw, max(0, (H - ch) // 2) + ch)).resize((800, 1000), Image.LANCZOS)
-        out.save(f"frontend/public/img/scene/{p['id']}-{size}ml.webp", 'WEBP', quality=84)
+        out.save(f"frontend/public/img/scene/{p['id']}-{size}ml{tail}.webp", 'WEBP', quality=84)
+# the wall behind the pump's button, shown while the button is pressed down (filled row by row from both sides)
+import numpy as np
+for size, (x0, y0, x1, y1) in {10: (516, 340, 608, 424), 5: (521, 541, 603, 616)}.items():
+    k = 800 / 1122
+    a, b, c, d = int(x0 * k) - 2, int(y0 * k) - 3, int(x1 * k + .999) + 2, int(y1 * k)
+    for p in P:
+        im = np.array(Image.open(f"frontend/public/img/scene/{p['id']}-{size}ml-open.webp").convert('RGB'), float)
+        t = np.linspace(0, 1, c - a)[None, :, None]
+        fill = im[b:d, a - 3:a].mean(1)[:, None] * (1 - t) + im[b:d, c:c + 3].mean(1)[:, None] * t
+        Image.fromarray(fill.round().astype('uint8')).save(f"frontend/public/img/scene/{p['id']}-{size}ml-nohead.webp", 'WEBP', quality=90)
+    print(size, 'patch', [a, b, c - a, d - b])
 print('done', len(P))

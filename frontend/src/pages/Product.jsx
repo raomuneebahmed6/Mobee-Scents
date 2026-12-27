@@ -10,7 +10,7 @@ import { useCart } from '../cart.jsx'
 import { useSEO } from '../seo.js'
 import { productSEO, productFaq } from '../productSeo.js'
 import Reviews from '../Reviews.jsx'
-import Sprayer from '../Sprayer.jsx'
+import Sprayer, { TesterSprayer } from '../Sprayer.jsx'
 import NoteRows from '../NoteRows.jsx'
 // line icons for the promises under the buy buttons and the questions
 const PATH = {
@@ -27,7 +27,7 @@ const Icon = ({ n }) => <svg viewBox="0 0 24 24" width="22" height="22" fill="no
 const promiseIcon = t => /oil/i.test(t) ? 'drop' : /dispatch/i.test(t) ? 'truck' : /ship/i.test(t) ? 'gift' : /return/i.test(t) ? 'back' : 'shield'
 const faqIcon = q => /smell/i.test(q) ? 'nose' : /wear/i.test(q) ? 'sun' : /price/i.test(q) ? 'tag' : /original/i.test(q) ? 'shield' : 'truck'
 // the photograph shown for each size
-const sizePhoto = (p, size) => size === 50 ? `/img/photo/${p.id}.webp?v=4` : size === 30 ? `/img/gallery/box-${p.id}.webp` : `/img/scene/${p.id}-${size}ml.webp?v=2`
+const sizePhoto = (p, size) => size === 50 ? `/img/photo/${p.id}.webp?v=4` : size === 30 ? `/img/gallery/box-${p.id}.webp?v=2` : `/img/scene/${p.id}-${size}ml.webp?v=2`
 const Bar = ({ l, v }) => <div className="meter"><span>{l}</span><i><u style={{ width: v * 10 + '%' }}/></i><b>{v}/10</b></div>
 export default function Product() {
   const { id } = useParams(), { add, px, sale } = useCart(), [all, setAll] = useState([]), [size, setSize] = useState(50), [bar, setBar] = useState(false), [shot, setShot] = useState(null), buy = useRef(null)
@@ -45,7 +45,7 @@ export default function Product() {
   if (!all.length) return <p className="wrap">Loading…</p>; if (!p) return <p className="wrap">Perfume not found. <Link to="/shop">Back to shop</Link></p>
   const notes = [['Top notes', p.top], ['Heart notes', p.heart], ['Base notes', p.base]].filter(([, v]) => v.length)
   const sections = [...productFaq(p), ['Delivery and returns', S.product.delivery]]
-  const shots = [[`/img/cards/${p.id}.webp`, `${p.name} fragrance notes`], [`/img/${p.id}.webp`, `${p.name} 50 ml bottle on white`]]
+  const shots = [...[['angle', 'box turned'], ['open', 'box opened'], ['flat', 'box laid flat']].map(([a, l]) => [`/img/gallery/box-${p.id}-${a}.webp?v=2`, `${p.name} 30 ml with its ${l}`]), [`/img/cards/${p.id}.webp`, `${p.name} fragrance notes`], [`/img/${p.id}.webp`, `${p.name} 50 ml bottle on white`]]
   const views = [...SIZES.map(([sz]) => sz), ...shots.map(([src]) => src)]
   const show = v => typeof v === 'number' ? (setSize(v), setShot(null)) : setShot(v)
   const step = d => show(views[(views.indexOf(shot ?? size) + d + views.length) % views.length])
@@ -55,6 +55,7 @@ export default function Product() {
       <div className="stage">
         <div className="pimg photo"><img className="shot" key={shot || size} src={shot || sizePhoto(p, size)} alt={shot ? shots.find(([x]) => x === shot)?.[1] : `${p.name} impression perfume, Mobee Scents ${size} ml`} fetchPriority="high"/>
           {!shot && size === 50 && <Sprayer p={p} key={p.id}/>}
+          {!shot && size < 30 && <TesterSprayer p={p} size={size} key={p.id + size}/>}
           <span className="stag">{tierOf(p).name}</span>
           <button className="sw l" onClick={() => step(-1)} aria-label="Previous picture">‹</button><button className="sw r" onClick={() => step(1)} aria-label="Next picture">›</button></div>
         <div className="thumbs">{SIZES.map(([sz]) => <button key={sz} className={!shot && sz === size ? 'on' : ''} onClick={() => show(sz)} aria-label={`Show ${sz} ml`}><img src={sizePhoto(p, sz)} alt="" width="800" height="1000" loading="lazy"/><span>{sz} ml</span></button>)}
@@ -78,7 +79,7 @@ export default function Product() {
         {p.longevity && <div className="perf"><Bar l="Longevity" v={p.longevity}/><Bar l="Projection" v={p.sillage}/></div>}
         <p className="disc">{S.general.disclaimer}</p></div></section>
     <section className="pabout"><div className="wrap">
-      <figure><img src={`/img/gallery/box-${p.id}.webp`} alt={`${p.name} with its Mobee Scents box`} width="800" height="1000" loading="lazy"/></figure>
+      <figure><img src={`/img/gallery/box-${p.id}-open.webp?v=2`} alt={`${p.name} with its Mobee Scents box`} width="800" height="1000" loading="lazy"/></figure>
       <div>
         <h2>About {p.name}</h2>
         <ul className="facts"><li><small>Family</small><b>{p.family}</b></li><li><small>For</small><b>{p.gender === 'Unisex' ? 'Men and women' : p.gender}</b></li>{p.longevity && <li><small>Longevity</small><b>{p.longevity}/10</b></li>}<li><small>Collection</small><b>{tierOf(p).name.replace('Mobee ', '')}</b></li></ul>
