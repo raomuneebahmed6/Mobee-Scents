@@ -1,5 +1,5 @@
-/* Mobee admin, in the shop's own look: Cormorant Garamond and Jost, black, white, cream and gold */
-:root{--ink:#000;--bg:#fbf8f3;--card:#fff;--cream:#faf5ec;--line:#ebe3d5;--mut:#6f6a63;--gold:#b88a3e;--gold2:#cfae6e;--red:#c0392f;--green:#1f9d55;--display:'Cormorant Garamond',Garamond,serif;--text:'Jost','Century Gothic',system-ui,sans-serif}
+/* Mobee admin, in the shop's own look: Jost, black, white, cream and gold */
+:root{--ink:#000;--bg:#fbf8f3;--card:#fff;--cream:#faf5ec;--line:#ebe3d5;--mut:#6f6a63;--gold:#b88a3e;--gold2:#cfae6e;--red:#c0392f;--green:#1f9d55;--display:'Jost','Century Gothic',system-ui,sans-serif;--text:'Jost','Century Gothic',system-ui,sans-serif}
 *{box-sizing:border-box}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.6 var(--text);font-variant-numeric:lining-nums;-webkit-font-smoothing:antialiased}
 h1,h2,h3{font-family:var(--display);font-weight:600;line-height:1.15;margin:0}
@@ -26,7 +26,7 @@ button:disabled{opacity:.4;cursor:default}
 .side{position:fixed;inset:0 auto 0 0;width:250px;background:#000;color:#fff;display:flex;flex-direction:column;padding:22px 14px;gap:3px;overflow:auto}
 .brand{display:flex;flex-direction:column;align-items:center;gap:4px;padding:0 0 20px;margin-bottom:10px;border-bottom:1px solid #ffffff1f}
 .brand img{width:130px;height:auto}
-.brand span{font:italic 500 17px var(--display);color:var(--gold2)}
+.brand span{font:500 17px var(--display);color:var(--gold2)}
 .side a.nav{display:flex;align-items:center;gap:13px;color:#d9d4cb;text-decoration:none;padding:10px 16px;border-radius:40px;transition:background .2s,color .2s}
 .side a.nav span{flex:1}
 .side a.nav:hover{background:#ffffff14;color:#fff}
@@ -235,3 +235,5 @@ button.share{background:#1fa855;border-color:#1fa855;color:#fff}
 .hcard th,.hcard td{font-size:.8rem;overflow:hidden;width:auto}
 .hcard th:first-child{width:17%}
 .hcard td input{width:100%;max-width:60px;font-size:.85rem}
+/* No slanted writing anywhere (owner's rule) */
+em,i,address,cite,dfn,var{font-style:normal}
