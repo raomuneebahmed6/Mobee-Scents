@@ -24,7 +24,7 @@ RewriteCond %{REQUEST_FILENAME} !-d
 RewriteRule ^ index.html [L]
 # pages are always re-checked, so an update never leaves a visitor with an old page that asks for files that are gone
 <IfModule mod_headers.c>
-<FilesMatch "(\.html|^admin(-hisab)?\.(js|css)|site-defaults\.json)$">
+<FilesMatch "(\.html|^admin(-hisab|-parse)?\.(js|css)|site-defaults\.json)$">
 Header set Cache-Control "no-cache"
 </FilesMatch>
 </IfModule>

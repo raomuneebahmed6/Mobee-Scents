@@ -160,6 +160,18 @@ function orderForm(m) {
     if (['Easypaisa', 'JazzCash', 'Bank', 'Cash'].includes(x.method)) o.method = x.method
     draw(); toast('Check every box, then press Save order')
   }
+  // pasted chat or notes: fills the boxes, free and without any key
+  const fill = () => {
+    const x = mobeeText.order(o.text, D.products)
+    if (!x.items.length && !x.phone && !x.total) return toast('Nothing to fill from this text. Write lines like: Name: Ali, Sauvage 30ml 2, Total 2700', true)
+    for (const k of ['customer', 'phone', 'address', 'date', 'total', 'courier', 'method']) if (x[k]) o[k] = x[k]
+    if (x.items.length) o.items = x.items
+    if (x.paid) o.paidNow = x.paid
+    if (!x.total) o.total = o.items.reduce((a, i) => a + listPriceOf(i) * i.qty, 0) || o.total
+    const check = [x.total ? '' : 'Total price list se lagaya hai.', x.unread.length ? 'Ye lines form mein nahi gayin: ' + x.unread.join(' | ') : ''].filter(Boolean).join(' ')
+    if (check) o.note = (o.note ? o.note + ' | ' : '') + check.slice(0, 600)
+    draw(); toast('Filled in. Check every box, then press Save order')
+  }
   const suggest = () => { const t = o.items.reduce((a, i) => a + listPriceOf(i) * i.qty, 0); if (t) { o.total = t; total.value = t } }
   const total = num(o.total, v => o.total = v)
   const line = (i, k) => h('div.hline', h('div.hgrid',
@@ -176,11 +188,11 @@ function orderForm(m) {
   m.append(
     h('div.row', button('Back', () => { hOrder = null; draw() })),
     h('div.panel', panelTitle('phone', 'Screenshots of the chat and payment'),
-      h('p', H.hasKey ? 'Add screenshots or paste the chat, then press Read for me. Check what it filled in before saving.' : 'Add screenshots to keep them with the order. To have them read for you, add the free key in Hisab, Settings.'),
+      h('p', H.hasKey ? 'Paste the chat and press Fill from text, or add screenshots and press Read for me. Check what was filled in before saving.' : 'Paste the chat and press Fill from text. Screenshots are kept with the order; to have them read too, add the free key in Hisab, Settings.'),
       o.files.length ? h('div.row', o.files.map((f, n) => h('a.btn', { href: `/api/admin.php?a=cost_file&order=${o.id}&n=${n}`, target: '_blank', rel: 'noreferrer' }, 'Saved file ' + (n + 1)))) : null,
       o.added.length ? h('p', o.added.length + ' file(s) ready to be saved with this order.') : null,
       h('textarea', { rows: 3, placeholder: 'Or paste the chat text or your notes here', oninput: e => o.text = e.target.value }, o.text),
-      h('div.row', button('Choose screenshots', () => addFiles.click()), H.hasKey ? button('Read for me', read, true) : null, addFiles)),
+      h('div.row', button('Fill from text', fill, true), button('Choose screenshots', () => addFiles.click()), H.hasKey ? button('Read for me', read, true) : null, addFiles)),
     h('form', { onsubmit: save },
       h('div.panel', panelTitle('team', 'Customer'), h('div.hgrid',
         field('Order date', txt(o.date, v => o.date = v, 'date')), field('Taken by', partnerPick(o.by, v => { o.by = v })),
@@ -216,6 +228,17 @@ async function shrink(file) {
 const blankLine = () => ({ written: '', product: '', size: 50, qty: 1, oil: 0, solution: 0, bottle: 0, other: 0 })
 const blankBill = () => ({ paidBy: 'aman', id: '', vendor: H.bills[0]?.vendor || '', date: today(), billNo: '', total: 0, items: [blankLine()], extra: { delivery: 0, oil: 0, solution: 0, bottle: 0, other: 0 }, note: '', warnings: [] })
 
+// the vendor's bill pasted as text: fills the form, free and without any key
+let hText = ''
+function billFromText() {
+  const x = mobeeText.bill(hText, D.products)
+  if (!x.items.length) return toast('No perfume line found. Write one perfume per line, for example: Sauvage 30ml x4: oil 800, bottle 400', true)
+  const b = blankBill()
+  Object.assign(b, { vendor: x.vendor || b.vendor, date: x.date || b.date, billNo: x.billNo, total: x.total, items: x.items, extra: x.extra })
+  b.note = x.unread.length ? 'Ye lines samajh nahi ayin, khud check karein: ' + x.unread.join(' | ') : ''
+  hBill = b; hText = ''; draw(); toast('Filled in. Check every box, then press Confirm bill')
+}
+
 function hBills(m) {
   if (hBill) return hEditor(m)
   const up = h('input', { type: 'file', accept: 'image/*,application/pdf', hidden: true, onchange: async e => {
@@ -226,6 +249,10 @@ function hBills(m) {
     if (!hBill) hLoad('cost&month=' + H.month) // the file is kept even when reading it failed
   } })
   m.append(
+    h('div.panel', panelTitle('chat', 'Paste the bill as text'),
+      h('p', 'One perfume on each line. The form is filled for you; nothing is saved until you confirm it.'),
+      h('textarea', { rows: 6, placeholder: 'Sauvage 30ml x4: oil 800, solution 200, bottle 400\nAventus 50ml x2: oil 1000, solution 200, bottle 300\nDelivery 300\nTotal 3200', oninput: e => hText = e.target.value }, hText),
+      h('div.row', button('Fill the form', billFromText, true))),
     h('div.panel', panelTitle('content', 'Add a vendor bill'),
       h('p', H.hasKey ? 'Upload a photo or PDF. It is read for you, then you check it and press Confirm.' : 'Upload a photo or PDF to keep it, then type its amounts. Automatic reading starts when you add the AI key in Settings.'),
       h('div.row', h('button.primary', { type: 'button', onclick: () => up.click() }, 'Upload bill'), h('button', { type: 'button', onclick: () => { hBill = blankBill(); draw() } }, 'Type a bill'), up)),
