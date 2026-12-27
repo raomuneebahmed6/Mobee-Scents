@@ -226,7 +226,7 @@ async function shrink(file) {
   } catch { return file }
 }
 const blankLine = () => ({ written: '', product: '', size: 50, qty: 1, oil: 0, solution: 0, bottle: 0, other: 0 })
-const blankBill = () => ({ paidBy: 'aman', id: '', vendor: H.bills[0]?.vendor || '', date: today(), billNo: '', total: 0, items: [blankLine()], extra: { delivery: 0, oil: 0, solution: 0, bottle: 0, other: 0 }, note: '', warnings: [] })
+const blankBill = () => ({ paid: null, previous: 0, paidBy: 'aman', id: '', vendor: H.bills[0]?.vendor || '', date: today(), billNo: '', total: 0, items: [blankLine()], extra: { delivery: 0, oil: 0, solution: 0, bottle: 0, other: 0 }, note: '', warnings: [] })
 
 // the vendor's bill pasted as text: fills the form, free and without any key
 let hText = ''
@@ -234,7 +234,7 @@ function billFromText() {
   const x = mobeeText.bill(hText, D.products)
   if (!x.items.length) return toast('No perfume line found. Write one perfume per line, for example: Sauvage 30ml x4: oil 800, bottle 400', true)
   const b = blankBill()
-  Object.assign(b, { vendor: x.vendor || b.vendor, date: x.date || b.date, billNo: x.billNo, total: x.total, items: x.items, extra: x.extra })
+  Object.assign(b, { vendor: x.vendor || b.vendor, date: x.date || b.date, billNo: x.billNo, total: x.total, paid: x.paid, previous: x.previous, items: x.items, extra: x.extra })
   b.note = x.unread.length ? 'Ye lines samajh nahi ayin, khud check karein: ' + x.unread.join(' | ') : ''
   hBill = b; hText = ''; draw(); toast('Filled in. Check every box, then press Confirm bill')
 }
@@ -256,11 +256,23 @@ function hBills(m) {
     h('div.panel', panelTitle('content', 'Add a vendor bill'),
       h('p', H.hasKey ? 'Upload a photo or PDF. It is read for you, then you check it and press Confirm.' : 'Upload a photo or PDF to keep it, then type its amounts. Automatic reading starts when you add the AI key in Settings.'),
       h('div.row', h('button.primary', { type: 'button', onclick: () => up.click() }, 'Upload bill'), h('button', { type: 'button', onclick: () => { hBill = blankBill(); draw() } }, 'Type a bill'), up)),
+    hVendor(),
     h('div.panel', panelTitle('orders', 'All bills'), hTable(['Date', 'Vendor', 'Total', 'State', 'Check', ''],
       H.bills.map(b => [b.date || '-', b.vendor || '-', money2(b.total), h('span.tag.' + (b.status === 'confirmed' ? 'paid' : 'new'), b.status === 'confirmed' ? 'confirmed' : 'to check'),
         b.warnings.length ? h('span.tag.cancelled', b.warnings.length + ' warning' + (b.warnings.length > 1 ? 's' : '')) : h('span.tag.paid', 'ok'),
         h('button', { type: 'button', onclick: () => { hBill = structuredClone(b); draw() } }, 'Open')]),
       'No bills yet.')))
+}
+
+// what is owed to the vendor, and payments made apart from a bill
+function hVendor() {
+  const v = { date: today(), amount: 0, by: 'aman', note: '' }
+  return h('div.panel', panelTitle('money', 'Vendor account'),
+    h('p.hbig', H.vendorOwed >= 0 ? 'Still to pay the vendor: ' + money2(H.vendorOwed) : 'Paid in advance to the vendor: ' + money2(-H.vendorOwed)),
+    h('form.hform', { onsubmit: e => { e.preventDefault(); hLoad('cost_vendorpay', v, 'Payment saved') } },
+      field('Date', txt(v.date, x => v.date = x, 'date')), field('Amount Rs.', num(0, x => v.amount = x)), field('Who paid', partnerPick(v.by, x => v.by = x)), field('Note', txt('', x => v.note = x)),
+      h('button.primary', 'Record payment')),
+    H.vendorPays.length ? hTable(['Date', 'Amount', 'Paid by', 'Note', ''], H.vendorPays.map(x => [x.date, money2(x.amount), PARTNERS[x.by], x.note || '-', hRemove('vendorpays', x.id)]), '') : null)
 }
 
 function hEditor(m) {
@@ -289,6 +301,8 @@ function hEditor(m) {
     h('div.panel', h('div.hgrid',
       field('Vendor', txt(b.vendor, v => b.vendor = v)), field('Bill date', txt(b.date, v => b.date = v, 'date')), field('Bill number', txt(b.billNo, v => b.billNo = v)),
       field('Total written on the bill Rs.', n(b, 'total')),
+      field('Paid to vendor now Rs. (empty = all)', h('input', { type: 'number', min: 0, step: 'any', inputMode: 'decimal', value: b.paid ?? '', oninput: e => b.paid = e.target.value === '' ? null : +e.target.value })),
+      field('Old balance written on the bill Rs.', n(b, 'previous')),
       field('Paid by', pick([['', 'Choose'], ...Object.entries(PARTNERS)], b.paidBy, v => b.paidBy = v)))),
     h('div.panel', panelTitle('bottle', 'Perfumes on this bill'), h('p', 'Amounts are for the whole line (all its bottles), not for one bottle.'), b.items.map(line),
       h('button', { type: 'button', onclick: () => { b.items.push(blankLine()); draw() } }, 'Add a perfume line')),
@@ -315,12 +329,13 @@ function hCosts(m) {
 }
 
 function hSettings(m) {
-  const s = { courier: H.settings.courier, rate50: H.settings.rate50, rate30: H.settings.rate30, webTo: H.settings.webTo }
+  const s = { vendorOpening: H.settings.vendorOpening, courier: H.settings.courier, rate50: H.settings.rate50, rate30: H.settings.rate30, webTo: H.settings.webTo }
   const key = h('input', { type: 'password', placeholder: H.hasKey ? 'A key is saved. Paste a new one to replace it.' : 'Paste your Google AI Studio key', autocomplete: 'off' })
   m.append(
     h('div.panel', panelTitle('truck', 'Numbers used in the hisab'),
       h('form.hform', { onsubmit: e => { e.preventDefault(); hLoad('cost_settings', s, 'Saved') } },
         field('Who receives website order money', pick([['', 'Choose'], ...Object.entries(PARTNERS)], s.webTo, v => s.webTo = v)),
+        field('Owed to vendor from before the portal Rs.', num(s.vendorOpening, v => s.vendorOpening = v)),
         field('Courier you pay per website parcel Rs.', num(s.courier, v => s.courier = v)),
         field('Agreed vendor rate, one 50 ml bottle Rs.', num(s.rate50, v => s.rate50 = v)),
         field('Agreed vendor rate, one 30 ml bottle Rs.', num(s.rate30, v => s.rate30 = v)),

@@ -2,7 +2,7 @@
 // Vendor bills, what each perfume costs to make, website and WhatsApp orders, the month's profit,
 // and what the two partners (50/50) owe each other.
 // Loaded by admin.php after the sign-in check. Everything lives in data/, which the web cannot open.
-const COST_EMPTY = ['bills' => [], 'sales' => [], 'expenses' => [], 'transfers' => [], 'settings' => ['courier' => 0, 'rate50' => 0, 'rate30' => 0, 'webTo' => '']];
+const COST_EMPTY = ['bills' => [], 'sales' => [], 'expenses' => [], 'transfers' => [], 'vendorpays' => [], 'settings' => ['courier' => 0, 'rate50' => 0, 'rate30' => 0, 'webTo' => '', 'vendorOpening' => 0]];
 const PARTNERS = ['aman' => 'Amman', 'muneeb' => 'Muneeb'];
 const METHODS = ['Easypaisa', 'JazzCash', 'Bank', 'Cash'];
 const PARTS = ['oil', 'solution', 'bottle', 'other'];
@@ -24,7 +24,9 @@ function cleanBill($in, $ids) {
   $extra = [];
   foreach (['delivery', ...PARTS] as $p) $extra[$p] = money($in['extra'][$p] ?? 0);
   return ['vendor' => clean($in['vendor'] ?? '', 80), 'date' => day($in['date'] ?? ''), 'billNo' => clean($in['billNo'] ?? '', 40),
-          'total' => money($in['total'] ?? 0), 'paidBy' => who($in['paidBy'] ?? ''), 'items' => $items, 'extra' => $extra, 'note' => clean($in['note'] ?? '', 500)];
+          'total' => money($in['total'] ?? 0), 'previous' => money($in['previous'] ?? 0),
+          // what was handed over with this bill; empty means all of it
+          'paid' => ($in['paid'] ?? '') === '' ? null : money($in['paid']), 'paidBy' => who($in['paidBy'] ?? ''), 'items' => $items, 'extra' => $extra, 'note' => clean($in['note'] ?? '', 500)];
 }
 
 // Cost of one bottle on each line: its own amounts, plus its share of the amounts written for the whole bill.
@@ -41,6 +43,21 @@ function lineCosts($b) {
     $out[$k] = $total / $i['qty'];
   }
   return $out;
+}
+
+function billPaid($b) { return $b['paid'] ?? $b['total']; }
+
+// What is still owed to the vendor: the balance from before the portal, plus confirmed bills, minus
+// everything paid. $before limits it to what had happened before one bill.
+function vendorOwed($d, $before = null) {
+  $owed = $d['settings']['vendorOpening'] ?? 0;
+  foreach ($d['bills'] as $b) {
+    if ($b['status'] !== 'confirmed') continue;
+    if ($before && ($b['id'] === $before['id'] || $b['date'] > $before['date'])) continue;
+    $owed += $b['total'] - billPaid($b);
+  }
+  foreach ($d['vendorpays'] as $p) if (!$before || $p['date'] < $before['date']) $owed -= $p['amount'];
+  return round($owed, 2);
 }
 
 // average cost of one bottle for every "perfume|size", from confirmed bills
@@ -150,8 +167,9 @@ function partners($d, $orders) {
   }
   foreach ($d['bills'] as $b) {
     if ($b['status'] !== 'confirmed') continue;
-    if (!empty($b['paidBy'])) $p[$b['paidBy']]['bills'] += $b['total']; else $loose['bills'] += $b['total'];
+    if (!empty($b['paidBy'])) $p[$b['paidBy']]['bills'] += billPaid($b); else $loose['bills'] += billPaid($b);
   }
+  foreach ($d['vendorpays'] as $v) $p[$v['by']]['bills'] += $v['amount'];
   foreach ($d['expenses'] as $e) $p[$e['by']]['expenses'] += $e['amount'];
   foreach ($d['transfers'] as $t) { $p[$t['from']]['sent'] += $t['amount']; $p[$t['from'] === 'aman' ? 'muneeb' : 'aman']['got'] += $t['amount']; }
   foreach ($p as &$x) $x['holds'] = round($x['received'] - $x['bills'] - $x['expenses'] - $x['courier'] - $x['sent'] + $x['got']);
@@ -317,7 +335,7 @@ function costing($act, $in, $post) {
     $in['open'] = $status === 'draft' ? $id : '';
   }
   if ($act === 'cost_delete') {
-    $kind = in_array($in['kind'] ?? '', ['bills', 'sales', 'expenses', 'transfers'], true) ? $in['kind'] : fail('Unknown');
+    $kind = in_array($in['kind'] ?? '', ['bills', 'sales', 'expenses', 'transfers', 'vendorpays'], true) ? $in['kind'] : fail('Unknown');
     $gone = change('costing', function (&$d) use ($kind, $in) {
       $d += COST_EMPTY; $hit = null;
       foreach ($d[$kind] as $k => $x) if ($x['id'] === ($in['id'] ?? '')) { $hit = $x; unset($d[$kind][$k]); }
@@ -373,6 +391,11 @@ function costing($act, $in, $post) {
       }
     });
   }
+  if ($act === 'cost_vendorpay') { // money paid to the vendor apart from a bill
+    $v = ['id' => bin2hex(random_bytes(6)), 'date' => day($in['date'] ?? ''), 'amount' => money($in['amount'] ?? 0), 'by' => who($in['by'] ?? ''), 'note' => clean($in['note'] ?? '', 200)];
+    if (!$v['date'] || !$v['amount'] || !$v['by']) fail('Fill in the date, amount and who paid');
+    change('costing', function (&$d) use ($v) { $d += COST_EMPTY; $d['vendorpays'][] = $v; }, COST_EMPTY);
+  }
   if ($act === 'cost_transfer') { // money one partner handed to the other
     $t = ['id' => bin2hex(random_bytes(6)), 'date' => day($in['date'] ?? ''), 'from' => who($in['from'] ?? ''), 'amount' => money($in['amount'] ?? 0), 'note' => clean($in['note'] ?? '', 200)];
     if (!$t['date'] || !$t['from'] || !$t['amount']) fail('Fill in the date, who paid and the amount');
@@ -386,7 +409,7 @@ function costing($act, $in, $post) {
   if ($act === 'cost_settings') {
     change('costing', function (&$d) use ($in) {
       $d += COST_EMPTY;
-      foreach (['courier', 'rate50', 'rate30'] as $k) if (isset($in[$k])) $d['settings'][$k] = money($in[$k]);
+      foreach (['courier', 'rate50', 'rate30', 'vendorOpening'] as $k) if (isset($in[$k])) $d['settings'][$k] = money($in[$k]);
       if (isset($in['webTo'])) $d['settings']['webTo'] = who($in['webTo']);
     }, COST_EMPTY);
     $key = trim((string)($in['aiKey'] ?? ''));
@@ -400,7 +423,12 @@ function costing($act, $in, $post) {
   // the answer to every action is the fresh picture
   $d = costData();
   $month = preg_match('/^\d{4}-\d{2}$/', $in['month'] ?? ($_GET['month'] ?? '')) ? ($in['month'] ?? $_GET['month']) : (new DateTime('now', new DateTimeZone('Asia/Karachi')))->format('Y-m');
-  $bills = array_map(fn($b) => $b + ['warnings' => billWarnings($b, $d['bills'], $d['settings'], $names)], $d['bills']);
+  $bills = array_map(function ($b) use ($d, $names) {
+    $w = billWarnings($b, $d['bills'], $d['settings'], $names);
+    $was = vendorOwed($d, $b);
+    if (!empty($b['previous']) && abs($b['previous'] - $was) > 1) $w[] = 'The bill says Rs. ' . number_format($b['previous']) . ' was still owed from before, but the portal makes it Rs. ' . number_format($was) . '.';
+    return $b + ['warnings' => $w];
+  }, $d['bills']);
   usort($bills, fn($a, $b) => strcmp($b['added'], $a['added']));
   $inMonth = fn($x) => str_starts_with($x['date'], $month);
   $newest = fn($list) => array_reverse(array_values(array_filter($list, $inMonth)));
@@ -410,6 +438,6 @@ function costing($act, $in, $post) {
   $unpaid = [];
   foreach ($orders as $o) if (empty($o['paidAt']) && $o['status'] !== 'cancelled') $unpaid[] = ['id' => $o['id'], 'date' => substr($o['created'], 0, 10), 'customer' => $o['customer']['name'] ?? '', 'phone' => $o['customer']['phone'] ?? '', 'total' => $o['total']];
   out(['bills' => $bills, 'costs' => (object)unitCosts($d['bills']), 'stock' => (object)stock($d, $orders), 'month' => $month, 'report' => report($d, $orders, $month, $names, $byId),
-       'partners' => partners($d, $orders), 'sales' => $sales, 'webUnpaid' => $unpaid, 'expenses' => $newest($d['expenses']), 'transfers' => array_reverse($d['transfers']),
+       'partners' => partners($d, $orders), 'vendorOwed' => vendorOwed($d), 'vendorPays' => array_reverse($d['vendorpays']), 'sales' => $sales, 'webUnpaid' => $unpaid, 'expenses' => $newest($d['expenses']), 'transfers' => array_reverse($d['transfers']),
        'settings' => $d['settings'], 'hasKey' => !empty(read('ai')['gemini']), 'open' => $in['open'] ?? '', 'draft' => $draft]);
 }

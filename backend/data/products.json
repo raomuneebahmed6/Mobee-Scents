@@ -1791,5 +1791,146 @@
   "img30": "img/amber-30ml.webp",
   "color": "#c8821e",
   "tier": "premium"
+ },
+ {
+  "id": "marj",
+  "name": "Marj",
+  "family": "Woody",
+  "gender": "Unisex",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/marj.webp",
+  "tagline": "Bergamot · Rose · Oud",
+  "story": "Bergamot and honey over rose and saffron, drying down to a warm oud, amber and musk.",
+  "wear": "Evenings and cooler months.",
+  "top": [
+   "Bergamot",
+   "Pink Pepper",
+   "Honey"
+  ],
+  "heart": [
+   "Rose",
+   "Saffron",
+   "Cinnamon"
+  ],
+  "base": [
+   "Oud",
+   "Amber",
+   "Musk"
+  ],
+  "longevity": 9,
+  "sillage": 8,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/marj-5ml.webp",
+  "img10": "img/marj-10ml.webp",
+  "img30": "img/marj-30ml.webp",
+  "color": "#d9a24a",
+  "tier": "luxury"
+ },
+ {
+  "id": "althair",
+  "name": "Althair",
+  "family": "Oriental",
+  "gender": "Unisex",
+  "price": 3500,
+  "price30": 2000,
+  "badge": "New",
+  "img": "img/althair.webp",
+  "tagline": "Orange Blossom · Bourbon Vanilla · Praline",
+  "story": "A creamy bourbon vanilla with cinnamon and orange blossom over praline and woods.",
+  "wear": "Dinners, weddings and winter nights.",
+  "top": [
+   "Orange Blossom",
+   "Bergamot",
+   "Cinnamon"
+  ],
+  "heart": [
+   "Bourbon Vanilla",
+   "Elemi"
+  ],
+  "base": [
+   "Praline",
+   "Guaiac Wood",
+   "Musk"
+  ],
+  "longevity": 9,
+  "sillage": 8,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/althair-5ml.webp",
+  "img10": "img/althair-10ml.webp",
+  "img30": "img/althair-30ml.webp",
+  "color": "#e2a95a",
+  "tier": "luxury"
+ },
+ {
+  "id": "fan-di-fendi",
+  "name": "Fan di Fendi",
+  "family": "Musk",
+  "gender": "Women",
+  "price": 3000,
+  "price30": 1500,
+  "badge": "New",
+  "img": "img/fan-di-fendi.webp",
+  "tagline": "Pear · Rose · Leather",
+  "story": "Juicy pear and blackcurrant, a rose and jasmine heart and a soft leather and patchouli base.",
+  "wear": "Every day, whenever you want something soft.",
+  "top": [
+   "Pear",
+   "Blackcurrant",
+   "Mandarin"
+  ],
+  "heart": [
+   "Rose",
+   "Jasmine"
+  ],
+  "base": [
+   "Leather",
+   "Patchouli"
+  ],
+  "longevity": 8,
+  "sillage": 7,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/fan-di-fendi-5ml.webp",
+  "img10": "img/fan-di-fendi-10ml.webp",
+  "img30": "img/fan-di-fendi-30ml.webp",
+  "color": "#eab07a",
+  "tier": "premium"
+ },
+ {
+  "id": "fawakeh",
+  "name": "Fawakeh",
+  "family": "Fresh",
+  "gender": "Unisex",
+  "price": 3000,
+  "price30": 1500,
+  "badge": "New",
+  "img": "img/fawakeh.webp",
+  "tagline": "Mango · Strawberry · Musk",
+  "story": "A bright fruit blend of mango, citrus and strawberry on a soft musk.",
+  "wear": "Daytime, office and warm weather.",
+  "top": [
+   "Mango",
+   "Citrus"
+  ],
+  "heart": [
+   "Strawberry",
+   "Spices"
+  ],
+  "base": [
+   "Musk"
+  ],
+  "longevity": 8,
+  "sillage": 7,
+  "t5": 350,
+  "t10": 650,
+  "img5": "img/fawakeh-5ml.webp",
+  "img10": "img/fawakeh-10ml.webp",
+  "img30": "img/fawakeh-30ml.webp",
+  "color": "#e8904a",
+  "tier": "premium"
  }
 ]

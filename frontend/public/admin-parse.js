@@ -79,13 +79,16 @@
   }
 
   function bill(text, products) {
-    const out = { vendor: '', date: '', billNo: '', total: 0, items: [], extra: { delivery: 0, oil: 0, solution: 0, bottle: 0, other: 0 }, unread: [] }
+    const out = { vendor: '', date: '', billNo: '', total: 0, paid: null, previous: 0, items: [], extra: { delivery: 0, oil: 0, solution: 0, bottle: 0, other: 0 }, unread: [] }
     for (let raw of tidy(text).split('\n')) {
       raw = raw.trim(); if (!raw) continue
       let m
       if ((m = raw.match(/^(?:vendor|supplier)\s*(?:name)?\s*[:=\-]\s*(.+)$/i))) { out.vendor = m[1].trim(); continue }
       if ((m = raw.match(/^(?:bill|invoice|inv)\s*(?:no|number|#)\.?\s*[:=#\-]?\s*([\w\-\/]+)/i))) { out.billNo = m[1]; continue }
       if (/^(?:date|tareekh|tarikh|تاریخ)\b/i.test(raw) || /^[\d\/.\-]{6,10}$/.test(raw)) { const d = dateIn(raw); if (d) { out.date = d; continue } }
+      if ((m = raw.match(new RegExp('^(?:previous|sabqa|sabiqa|pichla|old balance|سابقہ)\\D{0,20}' + NUM, 'i')))) { out.previous = +m[1]; continue }
+      if ((m = raw.match(new RegExp('^(?:paid|cash|naqad|nakad|advance|نقد)\\D{0,20}' + NUM, 'i')))) { out.paid = +m[1]; continue }
+      if (/^(?:balance|baqaya|bakaya|remaining|بقایا)/i.test(raw)) continue
       let { size, qty, rest } = sizeAndQty(raw)
       if (!size && !qty && (m = raw.match(new RegExp('^(?:' + TOTAL + ')\\s*(?:bill|amount)?\\s*[:=\\-]?\\s*(?:rs\\.?|pkr)?\\s*' + NUM, 'i')))) { out.total = +m[1]; continue }
       const found = perfume(rest, products)
