@@ -93,7 +93,7 @@ function login(ready) {
   pass.focus?.()
 }
 
-const PAGES = [['dashboard', 'Dashboard', 'dashboard'], ['ready', 'Ready to post', 'eye'], ['team', 'Team and social', 'team'], ['teamchat', 'Team chat', 'chat'], ['metaads', 'Meta Ads', 'money'], ['metasetup', 'Meta setup', 'connect'], ['hisab', 'Hisab', 'money'], ['aman', 'Aman orders', 'orders'], ['muneeb', 'Muneeb orders', 'orders'], ['orders', 'Orders', 'orders'], ['reviews', 'Reviews', 'reviews'], ['products', 'Perfumes and sale', 'bottle'], ['content', 'Website content', 'content'], ['pictures', 'Pictures', 'pictures'], ['connect', 'Connect and tracking', 'connect'], ['security', 'Security', 'security']]
+const PAGES = [['dashboard', 'Dashboard', 'dashboard'], ['ready', 'Ready to post', 'eye'], ['team', 'Team and social', 'team'], ['teamchat', 'Team chat', 'chat'], ['metaads', 'Meta Ads', 'money'], ['metasetup', 'Meta setup', 'connect'], ['hisab', 'Hisab', 'money'], ['aman', 'Amman orders', 'orders'], ['muneeb', 'Muneeb orders', 'orders'], ['orders', 'Orders', 'orders'], ['reviews', 'Reviews', 'reviews'], ['products', 'Perfumes and sale', 'bottle'], ['content', 'Website content', 'content'], ['pictures', 'Pictures', 'pictures'], ['connect', 'Connect and tracking', 'connect'], ['security', 'Security', 'security']]
 window.addEventListener('hashchange', () => D && draw())
 function draw() {
   const [page = 'dashboard', sub] = location.hash.slice(1).split('/')

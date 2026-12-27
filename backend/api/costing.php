@@ -3,7 +3,7 @@
 // and what the two partners (50/50) owe each other.
 // Loaded by admin.php after the sign-in check. Everything lives in data/, which the web cannot open.
 const COST_EMPTY = ['bills' => [], 'sales' => [], 'expenses' => [], 'transfers' => [], 'settings' => ['courier' => 0, 'rate50' => 0, 'rate30' => 0, 'webTo' => '']];
-const PARTNERS = ['aman' => 'Aman', 'muneeb' => 'Muneeb'];
+const PARTNERS = ['aman' => 'Amman', 'muneeb' => 'Muneeb'];
 const METHODS = ['Easypaisa', 'JazzCash', 'Bank', 'Cash'];
 const PARTS = ['oil', 'solution', 'bottle', 'other'];
 
@@ -172,7 +172,7 @@ function stock($d, $orders) {
 
 // Reads photos or PDFs with Google's Gemini on its free tier. Handwriting can be misread, so the result is
 // only a draft. Plain HTTPS: the site has no Composer packages and is deployed by copying files.
-function askGemini($files, $prompt, $schema, $key) {
+function askGemini($files, $prompt, $schema, $key, &$error) {
   $input = [];
   foreach ($files as [$path, $mime]) $input[] = ['type' => $mime === 'application/pdf' ? 'document' : 'image', 'data' => base64_encode(file_get_contents($path)), 'mime_type' => $mime];
   $input[] = ['type' => 'text', 'text' => $prompt];
@@ -193,10 +193,47 @@ function askGemini($files, $prompt, $schema, $key) {
       $error = 'the answer was not complete';
       continue;
     }
-    $error = clean($d['error']['message'] ?? 'no answer from Google', 200);
-    if ($code === 401 || $code === 403 || str_contains($error, 'API key')) fail('The free AI key was not accepted. Check it under Hisab, Settings.');
+    $error = clean($d['error']['message'] ?? $d[0]['error']['message'] ?? 'no answer from Google', 200); // Google may wrap errors in a list
+    if ($code === 401 || $code === 403 || str_contains($error, 'API key')) { $error = 'the free key was not accepted'; break; }
   }
-  fail("It could not be read now ($error). Try again later or type it in.", 502);
+  return null;
+}
+
+// Claude, paid: only used when the free reading is not set up or cannot answer.
+function askClaude($files, $prompt, $schema, $key, &$error) {
+  $strict = function ($s) use (&$strict) { // Claude wants every object closed
+    if (($s['type'] ?? '') === 'object') { $s['additionalProperties'] = false; $s['properties'] = array_map($strict, $s['properties']); }
+    if (isset($s['items'])) $s['items'] = $strict($s['items']);
+    return $s;
+  };
+  $content = [];
+  foreach ($files as [$path, $mime]) $content[] = ['type' => $mime === 'application/pdf' ? 'document' : 'image', 'source' => ['type' => 'base64', 'media_type' => $mime, 'data' => base64_encode(file_get_contents($path))]];
+  $content[] = ['type' => 'text', 'text' => $prompt];
+  set_time_limit(240);
+  $c = curl_init('https://api.anthropic.com/v1/messages');
+  curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_POST => true, CURLOPT_TIMEOUT => 200,
+    CURLOPT_POSTFIELDS => json_encode(['model' => 'claude-opus-5-6', 'max_tokens' => 16000, 'fallbacks' => 'default',
+      'output_config' => ['effort' => 'high', 'format' => ['type' => 'json_schema', 'schema' => $strict($schema)]],
+      'messages' => [['role' => 'user', 'content' => $content]]]),
+    CURLOPT_HTTPHEADER => ['content-type: application/json', 'x-api-key: ' . $key, 'anthropic-version: 2026-10-21', 'anthropic-beta: server-side-fallback-2026-07-01']]);
+  $raw = curl_exec($c); $code = curl_getinfo($c, CURLINFO_HTTP_CODE); curl_close($c);
+  $d = json_decode((string)$raw, true);
+  if ($code !== 200 || !is_array($d)) { $error = $code === 401 ? 'the Claude key was not accepted' : clean($d['error']['message'] ?? 'no answer from Claude', 200); return null; }
+  $text = ''; foreach ($d['content'] ?? [] as $block) if (($block['type'] ?? '') === 'text') $text .= $block['text'];
+  $read = ($d['stop_reason'] ?? '') === 'end_turn' ? json_decode($text, true) : null;
+  if (!is_array($read)) $error = 'the answer was not complete';
+  return $read;
+}
+
+function askAI($files, $prompt, $schema) {
+  $keys = read('ai'); $errors = [];
+  foreach (['gemini' => 'askGemini', 'claude' => 'askClaude'] as $name => $ask) {
+    if (empty($keys[$name])) continue;
+    $error = ''; $read = $ask($files, $prompt, $schema, $keys[$name], $error);
+    if ($read !== null) return $read;
+    $errors[] = $error;
+  }
+  fail('It could not be read now (' . implode('; ', $errors) . '). Try again later or type it in.', 502);
 }
 
 function shape() {
@@ -204,7 +241,7 @@ function shape() {
   return [$obj, ['type' => 'number'], ['type' => 'string'], ['type' => 'integer']];
 }
 
-function readBill($file, $mime, $key, $names) {
+function readBill($file, $mime, $names) {
   [$obj, $num, $str, $int] = shape();
   $schema = $obj(['vendor' => $str, 'date' => $str, 'billNo' => $str, 'total' => $num,
     'items' => ['type' => 'array', 'items' => $obj(['written' => $str, 'product' => $str, 'size' => $int, 'qty' => $int, 'oil' => $num, 'solution' => $num, 'bottle' => $num, 'other' => $num])],
@@ -214,13 +251,13 @@ function readBill($file, $mime, $key, $names) {
     . "extra: amounts written once for the whole bill, such as delivery charges, or oil, solution or bottles not divided by perfume.\n"
     . "total: the bill's own written total, even if it does not add up. date: as YYYY-MM-DD, empty if none.\n"
     . "note: in Roman Urdu, say briefly what you could not read or were unsure about, or leave empty. Use 0 for an amount that is not written or cannot be read.\n\nPerfumes (id = name):\n" . perfumeList($names);
-  return askGemini([[$file, $mime]], $prompt, $schema, $key);
+  return askAI([[$file, $mime]], $prompt, $schema);
 }
 
 function perfumeList($names) { return implode("\n", array_map(fn($id, $n) => "$id = $n", array_keys($names), $names)); }
 
 // WhatsApp chat and payment screenshots, or typed text, turned into a draft order
-function readOrder($files, $text, $key, $names) {
+function readOrder($files, $text, $names) {
   [$obj, $num, $str, $int] = shape();
   $schema = $obj(['customer' => $str, 'phone' => $str, 'address' => $str, 'date' => $str,
     'items' => ['type' => 'array', 'items' => $obj(['product' => $str, 'size' => $int, 'qty' => $int])],
@@ -230,7 +267,7 @@ function readOrder($files, $text, $key, $names) {
     . "total: the price agreed for the whole order. paid: money a payment screenshot or the chat shows as actually sent, not merely promised. method: Easypaisa, JazzCash, Bank, Cash or empty. courier: courier charges the shop pays, if said. date: YYYY-MM-DD, empty if none.\n"
     . "note: in Roman Urdu, anything the owner should check, such as a perfume you could not match or a payment that is promised but not shown. Use 0 or empty for what is not there.\n\nPerfumes (id = name):\n" . perfumeList($names)
     . ($text !== '' ? "\n\nTyped notes:\n$text" : '');
-  return askGemini($files, $prompt, $schema, $key);
+  return askAI($files, $prompt, $schema);
 }
 
 // photos and PDFs sent with a form, checked before anything is done with them
@@ -278,14 +315,16 @@ function costing($act, $in, $post) {
     $id = bin2hex(random_bytes(6)); $hash = hash_file('sha256', $f['tmp_name']);
     if (!move_uploaded_file($f['tmp_name'], DATA . "bills/$id.$ext")) fail('Could not save the file', 500);
     $bill = cleanBill([], $ids) + ['id' => $id, 'file' => "$id.$ext", 'mime' => $mime, 'hash' => $hash, 'status' => 'draft', 'added' => date('c')];
+    $bill['paidBy'] = 'aman'; // Amman pays the vendor
     change('costing', function (&$d) use ($bill) { $d += COST_EMPTY; $d['bills'][] = $bill; }, COST_EMPTY);
     $act = 'cost_read'; $in = ['id' => $id];
   }
   if ($act === 'cost_read') {
-    $b = $find(costData(), $in['id'] ?? ''); $key = read('ai')['gemini'] ?? '';
+    $b = $find(costData(), $in['id'] ?? ''); $key = !empty(read('ai'));
     if ($key && !empty($b['file'])) {
       session_write_close();
-      $read = cleanBill(readBill(DATA . 'bills/' . $b['file'], $b['mime'], $key, $names), $ids);
+      $read = cleanBill(readBill(DATA . 'bills/' . $b['file'], $b['mime'], $names), $ids);
+      unset($read['paidBy']); // the bill does not say who of the partners paid
       change('costing', function (&$d) use ($b, $read) { foreach ($d['bills'] as &$x) if ($x['id'] === $b['id']) $x = array_merge($x, $read, ['status' => 'draft']); });
     }
     $in['open'] = $b['id'];
@@ -319,12 +358,11 @@ function costing($act, $in, $post) {
   }
   $draft = null;
   if ($act === 'cost_scan') { // screenshots or text to a draft order; nothing is saved
-    $key = read('ai')['gemini'] ?? '';
-    if (!$key) fail('Add the free AI key in Hisab, Settings first');
+    if (empty(read('ai'))) fail('Add an AI key in Hisab, Settings first');
     $files = sentFiles('files'); $text = clean($in['text'] ?? '', 4000);
     if (!$files && $text === '') fail('Choose a screenshot or type the order first');
     session_write_close();
-    $draft = readOrder(array_map(fn($f) => [$f[0], $f[1]], $files), $text, $key, $names);
+    $draft = readOrder(array_map(fn($f) => [$f[0], $f[1]], $files), $text, $names);
   }
   if ($act === 'cost_order') { // add or change an order taken by hand, with its screenshots
     $o = json_decode((string)($in['order'] ?? ''), true) ?: [];
@@ -347,7 +385,7 @@ function costing($act, $in, $post) {
       $kept[] = ['file' => $name, 'mime' => $mime, 'hash' => $hash];
     }
     $first = money($o['paidNow'] ?? 0);
-    $pay = $first ? ['id' => bin2hex(random_bytes(4)), 'date' => $s['date'], 'amount' => $first, 'to' => who($o['paidTo'] ?? '') ?: $s['by'], 'method' => in_array($o['method'] ?? '', METHODS, true) ? $o['method'] : ''] : null;
+    $pay = $first ? ['id' => bin2hex(random_bytes(4)), 'date' => $s['date'], 'amount' => $first, 'to' => who($o['paidTo'] ?? '') ?: 'aman', 'method' => in_array($o['method'] ?? '', METHODS, true) ? $o['method'] : ''] : null;
     change('costing', function (&$d) use ($id, $s, $kept, $pay) {
       $d += COST_EMPTY;
       if ($id === '') $d['sales'][] = $s + ['id' => bin2hex(random_bytes(6)), 'payments' => $pay ? [$pay] : [], 'files' => $kept, 'added' => date('c')];
@@ -382,7 +420,11 @@ function costing($act, $in, $post) {
       if (isset($in['webTo'])) $d['settings']['webTo'] = who($in['webTo']);
     }, COST_EMPTY);
     $key = trim((string)($in['aiKey'] ?? ''));
-    if ($key !== '') { if (!preg_match('/^[A-Za-z0-9_\-.]{30,200}$/', $key)) fail('That does not look like a Google AI Studio key'); change('ai', function (&$a) use ($key) { $a = ['gemini' => $key]; }); }
+    if ($key !== '') {
+      if (!preg_match('/^[A-Za-z0-9_\-.]{30,250}$/', $key)) fail('That does not look like an API key');
+      $which = str_starts_with($key, 'sk-ant-') ? 'claude' : 'gemini';
+      change('ai', function (&$a) use ($which, $key) { $a[$which] = $key; });
+    }
     if (!empty($in['removeKey'])) change('ai', function (&$a) { $a = []; });
   }
 
@@ -400,5 +442,5 @@ function costing($act, $in, $post) {
   foreach ($orders as $o) if (empty($o['paidAt']) && $o['status'] !== 'cancelled') $unpaid[] = ['id' => $o['id'], 'date' => substr($o['created'], 0, 10), 'customer' => $o['customer']['name'] ?? '', 'phone' => $o['customer']['phone'] ?? '', 'total' => $o['total']];
   out(['bills' => $bills, 'costs' => (object)unitCosts($d['bills']), 'stock' => (object)stock($d, $orders), 'month' => $month, 'report' => report($d, $orders, $month, $names, $byId),
        'partners' => partners($d, $orders), 'sales' => $sales, 'webUnpaid' => $unpaid, 'expenses' => $newest($d['expenses']), 'transfers' => array_reverse($d['transfers']),
-       'settings' => $d['settings'], 'hasKey' => !empty(read('ai')['gemini']), 'open' => $in['open'] ?? '', 'draft' => $draft]);
+       'settings' => $d['settings'], 'hasKey' => !empty(read('ai')), 'hasGemini' => !empty(read('ai')['gemini']), 'hasClaude' => !empty(read('ai')['claude']), 'open' => $in['open'] ?? '', 'draft' => $draft]);
 }

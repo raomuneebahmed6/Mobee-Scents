@@ -1,6 +1,6 @@
 // Hisab: vendor bills, cost of every perfume, website and WhatsApp orders, profit, and the two partners' 50/50 money.
 let H = null, hTab = 'report', hMonth = new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' }).slice(0, 7), hBill = null, hOrder = null, hPay = ''
-const PARTNERS = { aman: 'Aman', muneeb: 'Muneeb' }
+const PARTNERS = { aman: 'Amman', muneeb: 'Muneeb' }
 const today = () => new Date().toLocaleDateString('en-CA', { timeZone: 'Asia/Karachi' })
 const pName = id => D.products.find(p => p.id === id)?.name || id
 const money2 = n => rs(Math.round(n || 0))
@@ -62,7 +62,7 @@ function hReport(m) {
       stat('money', 'Sales', money2(r.revenue), `${r.orders} orders: website ${money2(r.website)}, WhatsApp ${money2(r.manual)}`),
       stat('drop', 'Cost of bottles sold', money2(r.cogs), 'from your vendor bills'),
       stat('truck', 'Courier and other spending', money2(r.courier + r.expenses), `courier ${money2(r.courier)}, other ${money2(r.expenses)}`),
-      stat('money', r.profit < 0 ? 'Loss' : 'Profit', money2(Math.abs(r.profit)), `Aman ${money2(Math.abs(half))}, Muneeb ${money2(Math.abs(half))}`)),
+      stat('money', r.profit < 0 ? 'Loss' : 'Profit', money2(Math.abs(r.profit)), `Amman ${money2(Math.abs(half))}, Muneeb ${money2(Math.abs(half))}`)),
     hShares(), hDue(),
     h('div.panel', panelTitle('bottle', 'Sold this month'), hTable(['Item', 'Sold', 'Sales', 'Cost', 'Earned'],
       r.rows.map(x => [x.name, x.qty, money2(x.revenue), x.complete ? money2(x.cost) : 'cost missing', x.complete ? money2(x.revenue - x.cost) : '-']),
@@ -75,11 +75,11 @@ function hShares() {
   const P = H.partners, e = P.each, loose = P.loose
   const row = (label, k, minus) => [label, ...Object.keys(PARTNERS).map(p => (minus && e[p][k] ? '- ' : '') + money2(e[p][k]))]
   const t = { date: today(), from: P.from, amount: P.owes, note: '' }
-  return h('div.panel', panelTitle('team', '50/50 between Aman and Muneeb'),
+  return h('div.panel', panelTitle('team', '50/50 between Amman and Muneeb'),
     h('p.hbig', P.owes ? `${PARTNERS[P.from]} has to give ${PARTNERS[P.from === 'aman' ? 'muneeb' : 'aman']} ${money2(P.owes)}` : 'Both are even. Nobody owes anything.'),
     h('p', 'Counted from the start: money each one received, minus what each one paid from their pocket.'),
     loose.website || loose.bills ? h('p.bad', [loose.website ? `Website money ${money2(loose.website)} is not counted: choose who receives it in Settings.` : '', loose.bills ? `Vendor bills of ${money2(loose.bills)} have no "Paid by": open them and choose.` : ''].join(' ')) : null,
-    hTable(['', 'Aman', 'Muneeb'], [row('Money received', 'received'), row('Vendor bills paid', 'bills', true), row('Courier paid', 'courier', true), row('Other spending', 'expenses', true), row('Given to partner', 'sent', true), row('Got from partner', 'got'), ['Cash with each (minus: from own pocket)', money2(e.aman.holds), money2(e.muneeb.holds)]], ''),
+    hTable(['', 'Amman', 'Muneeb'], [row('Money received', 'received'), row('Vendor bills paid', 'bills', true), row('Courier paid', 'courier', true), row('Other spending', 'expenses', true), row('Given to partner', 'sent', true), row('Got from partner', 'got'), ['Cash with each (minus: from own pocket)', money2(e.aman.holds), money2(e.muneeb.holds)]], ''),
     h('form.hform', { onsubmit: ev => { ev.preventDefault(); hLoad('cost_transfer', t, 'Saved') } },
       field('Date', txt(t.date, v => t.date = v, 'date')), field('Who paid the other', partnerPick(t.from, v => t.from = v)), field('Amount Rs.', num(t.amount, v => t.amount = v)), field('Note', txt('', v => t.note = v)),
       h('button', 'Record this payment')),
@@ -99,7 +99,7 @@ function hDue(who) {
 }
 const orderText = s => s.items.map(i => `${i.qty} x ${pName(i.product)} ${i.size} ml`).join(', ')
 function payForm(s) {
-  const p = { id: s.id, date: today(), amount: s.due, to: s.by, method: 'Easypaisa' }
+  const p = { id: s.id, date: today(), amount: s.due, to: 'aman', method: 'Easypaisa' }
   return h('form.hpay', { onsubmit: e => { e.preventDefault(); hLoad('cost_pay', p, 'Payment saved') } },
     txt(p.date, v => p.date = v, 'date'), num(p.amount, v => p.amount = v), partnerPick(p.to, v => p.to = v),
     pick(['Easypaisa', 'JazzCash', 'Bank', 'Cash'].map(x => [x, x]), p.method, v => p.method = v),
@@ -116,7 +116,7 @@ function hSpending(who) {
     hTable(['Date', 'What for', 'Amount', 'Paid by', ''], list.map(x => [x.date, x.label, money2(x.amount), PARTNERS[x.by], hRemove('expenses', x.id)]), 'No other spending added.'))
 }
 
-const blankOrder = who => ({ id: '', date: today(), by: who, customer: '', phone: '', address: '', items: [{ product: '', size: 50, qty: 1 }], total: 0, courier: H.settings.courier || 0, status: 'pending', note: '', paidNow: 0, paidTo: who, method: 'Easypaisa', files: [], added: [], text: '' })
+const blankOrder = who => ({ id: '', date: today(), by: who, customer: '', phone: '', address: '', items: [{ product: '', size: 50, qty: 1 }], total: 0, courier: H.settings.courier || 0, status: 'pending', note: '', paidNow: 0, paidTo: 'aman', method: 'Easypaisa', files: [], added: [], text: '' })
 const listPriceOf = i => { const p = D.products.find(x => x.id === i.product); return p ? Math.round(({ 50: p.price, 30: p.price30, 10: p.t10, 5: p.t5 }[i.size] || 0) * (1 - (D.sale?.percent || 0) / 100)) : 0 }
 
 function partnerPage(m, who) {
@@ -136,7 +136,7 @@ function partnerPage(m, who) {
     hDue(who),
     h('div.panel', panelTitle('orders', `${name}'s orders of ${H.month}`), hTable(['Date', 'Customer', 'Order', 'Total', 'Received', 'State', ''],
       mine.filter(s => s.date.startsWith(H.month)).map(s => [s.date, `${s.customer || '-'} ${s.phone}`, orderText(s), money2(s.total), s.due ? `${money2(s.paid)}, ${money2(s.due)} pending` : money2(s.paid), h('span.tag.' + (s.status === 'cancelled' ? 'cancelled' : s.status === 'delivered' ? 'paid' : 'new'), s.status),
-        button('Open', () => { hOrder = { ...structuredClone(s), paidNow: 0, paidTo: s.by, method: 'Easypaisa', added: [], text: '' }; draw() })]),
+        button('Open', () => { hOrder = { ...structuredClone(s), paidNow: 0, paidTo: 'aman', method: 'Easypaisa', added: [], text: '' }; draw() })]),
       'No orders added for this month.')),
     hSpending(who))
 }
@@ -214,7 +214,7 @@ async function shrink(file) {
   } catch { return file }
 }
 const blankLine = () => ({ written: '', product: '', size: 50, qty: 1, oil: 0, solution: 0, bottle: 0, other: 0 })
-const blankBill = () => ({ paidBy: '', id: '', vendor: H.bills[0]?.vendor || '', date: today(), billNo: '', total: 0, items: [blankLine()], extra: { delivery: 0, oil: 0, solution: 0, bottle: 0, other: 0 }, note: '', warnings: [] })
+const blankBill = () => ({ paidBy: 'aman', id: '', vendor: H.bills[0]?.vendor || '', date: today(), billNo: '', total: 0, items: [blankLine()], extra: { delivery: 0, oil: 0, solution: 0, bottle: 0, other: 0 }, note: '', warnings: [] })
 
 function hBills(m) {
   if (hBill) return hEditor(m)
@@ -289,7 +289,7 @@ function hCosts(m) {
 
 function hSettings(m) {
   const s = { courier: H.settings.courier, rate50: H.settings.rate50, rate30: H.settings.rate30, webTo: H.settings.webTo }
-  const key = h('input', { type: 'password', placeholder: H.hasKey ? 'A key is saved. Paste a new one to replace it.' : 'Paste your Google AI Studio key', autocomplete: 'off' })
+  const key = h('input', { type: 'password', placeholder: H.hasKey ? 'A key is saved. Paste another to add or replace it.' : 'Paste a Google AI Studio key or a Claude API key', autocomplete: 'off' })
   m.append(
     h('div.panel', panelTitle('truck', 'Numbers used in the hisab'),
       h('form.hform', { onsubmit: e => { e.preventDefault(); hLoad('cost_settings', s, 'Saved') } },
@@ -299,8 +299,10 @@ function hSettings(m) {
         field('Agreed vendor rate, one 30 ml bottle Rs.', num(s.rate30, v => s.rate30 = v)),
         h('button.primary', 'Save')),
       h('p', 'If a bill charges more than the agreed rate for a bottle, you get a warning. Leave 0 for no rate.')),
-    h('div.panel', panelTitle('security', 'Free automatic reading of bills and screenshots'),
-      h('p', 'Uses Google Gemini on its free plan. Open aistudio.google.com/apikey, sign in with your Google account, press Create API key, and paste it here yourself. Do not turn on billing, and it stays free, with a daily limit. On the free plan Google may use what is sent to improve its products, so it can see the bills and customer chats you ask it to read.'),
+    h('div.panel', panelTitle('security', 'Automatic reading of bills and screenshots'),
+      h('p', 'Free: Google Gemini. Open aistudio.google.com/apikey, press Create API key and paste it here yourself. Do not turn on billing, and it stays free, with a daily limit. On the free plan Google may use what is sent to improve its products, so it can see the bills and chats you ask it to read.'),
+      h('p', 'Backup (paid): a Claude API key from console.anthropic.com. It is used only when the free one is missing or cannot answer, and each such reading is charged to your Claude API credit.'),
+      h('p', `Free key: ${H.hasGemini ? 'saved' : 'not added'}. Claude backup: ${H.hasClaude ? 'saved' : 'not added'}.`),
       h('form.row', { onsubmit: e => { e.preventDefault(); if (key.value) hLoad('cost_settings', { aiKey: key.value }, 'Key saved') } }, key, h('button.primary', 'Save key'),
-        H.hasKey ? button('Remove key', () => confirm('Remove the saved key? Nothing will be read automatically.') && hLoad('cost_settings', { removeKey: true }, 'Key removed')) : null)))
+        H.hasKey ? button('Remove keys', () => confirm('Remove the saved keys? Nothing will be read automatically.') && hLoad('cost_settings', { removeKey: true }, 'Keys removed')) : null)))
 }
