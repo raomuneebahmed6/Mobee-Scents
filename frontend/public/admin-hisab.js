@@ -289,7 +289,7 @@ function hCosts(m) {
 
 function hSettings(m) {
   const s = { courier: H.settings.courier, rate50: H.settings.rate50, rate30: H.settings.rate30, webTo: H.settings.webTo }
-  const key = h('input', { type: 'password', placeholder: H.hasKey ? 'A key is saved. Paste another to add or replace it.' : 'Paste a Google AI Studio key or a Claude API key', autocomplete: 'off' })
+  const key = h('input', { type: 'password', placeholder: H.hasKey ? 'A key is saved. Paste a new one to replace it.' : 'Paste your Google AI Studio key', autocomplete: 'off' })
   m.append(
     h('div.panel', panelTitle('truck', 'Numbers used in the hisab'),
       h('form.hform', { onsubmit: e => { e.preventDefault(); hLoad('cost_settings', s, 'Saved') } },
@@ -299,10 +299,8 @@ function hSettings(m) {
         field('Agreed vendor rate, one 30 ml bottle Rs.', num(s.rate30, v => s.rate30 = v)),
         h('button.primary', 'Save')),
       h('p', 'If a bill charges more than the agreed rate for a bottle, you get a warning. Leave 0 for no rate.')),
-    h('div.panel', panelTitle('security', 'Automatic reading of bills and screenshots'),
-      h('p', 'Free: Google Gemini. Open aistudio.google.com/apikey, press Create API key and paste it here yourself. Do not turn on billing, and it stays free, with a daily limit. On the free plan Google may use what is sent to improve its products, so it can see the bills and chats you ask it to read.'),
-      h('p', 'Backup (paid): a Claude API key from console.anthropic.com. It is used only when the free one is missing or cannot answer, and each such reading is charged to your Claude API credit.'),
-      h('p', `Free key: ${H.hasGemini ? 'saved' : 'not added'}. Claude backup: ${H.hasClaude ? 'saved' : 'not added'}.`),
+    h('div.panel', panelTitle('security', 'Free automatic reading of bills and screenshots'),
+      h('p', 'Uses Google Gemini on its free plan. Open aistudio.google.com/apikey, press Create API key and paste it here yourself. Do not turn on billing: then it can never charge you. It has a daily limit, and when that is used up you type by hand. On the free plan Google may use what is sent to improve its products, so it can see the bills and chats you ask it to read.'),
       h('form.row', { onsubmit: e => { e.preventDefault(); if (key.value) hLoad('cost_settings', { aiKey: key.value }, 'Key saved') } }, key, h('button.primary', 'Save key'),
-        H.hasKey ? button('Remove keys', () => confirm('Remove the saved keys? Nothing will be read automatically.') && hLoad('cost_settings', { removeKey: true }, 'Keys removed')) : null)))
+        H.hasKey ? button('Remove key', () => confirm('Remove the saved key? Nothing will be read automatically.') && hLoad('cost_settings', { removeKey: true }, 'Key removed')) : null)))
 }
