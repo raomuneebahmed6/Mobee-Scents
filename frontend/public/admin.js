@@ -93,7 +93,7 @@ function login(ready) {
   pass.focus?.()
 }
 
-const PAGES = [['dashboard', 'Dashboard', 'dashboard'], ['ready', 'Ready to post', 'eye'], ['team', 'Team and social', 'team'], ['teamchat', 'Team chat', 'chat'], ['metaads', 'Meta Ads', 'money'], ['metasetup', 'Meta setup', 'connect'], ['orders', 'Orders', 'orders'], ['reviews', 'Reviews', 'reviews'], ['products', 'Perfumes and sale', 'bottle'], ['content', 'Website content', 'content'], ['pictures', 'Pictures', 'pictures'], ['connect', 'Connect and tracking', 'connect'], ['security', 'Security', 'security']]
+const PAGES = [['dashboard', 'Dashboard', 'dashboard'], ['ready', 'Ready to post', 'eye'], ['team', 'Team and social', 'team'], ['teamchat', 'Team chat', 'chat'], ['metaads', 'Meta Ads', 'money'], ['metasetup', 'Meta setup', 'connect'], ['hisab', 'Hisab', 'money'], ['aman', 'Aman orders', 'orders'], ['muneeb', 'Muneeb orders', 'orders'], ['orders', 'Orders', 'orders'], ['reviews', 'Reviews', 'reviews'], ['products', 'Perfumes and sale', 'bottle'], ['content', 'Website content', 'content'], ['pictures', 'Pictures', 'pictures'], ['connect', 'Connect and tracking', 'connect'], ['security', 'Security', 'security']]
 window.addEventListener('hashchange', () => D && draw())
 function draw() {
   const [page = 'dashboard', sub] = location.hash.slice(1).split('/')
@@ -110,7 +110,7 @@ function draw() {
       PAGES.map(([k, l, i]) => h('a.nav' + (k === page ? '.on' : ''), { href: '#' + k }, ic(i), h('span', l), count[k] ? h('b', String(count[k])) : null)),
       h('div.foot', h('a.btn', { href: '/', target: '_blank', rel: 'noreferrer' }, ic('view'), 'View website'), h('button', { onclick: async () => { await api('logout', {}); D = null; boot() } }, ic('out'), 'Sign out'))),
     main)
-  ;({ dashboard, ready, team, teamchat, metaads, metasetup, orders, reviews, products, content, pictures, connect, security }[page] || dashboard)(main, sub)
+  ;({ dashboard, ...(typeof hisab === 'function' ? { hisab, aman, muneeb } : {}), ready, team, teamchat, metaads, metasetup, orders, reviews, products, content, pictures, connect, security }[page] || dashboard)(main, sub)
 }
 const title = (t, p, ...right) => h('div.title', h('div', h('h1', t), p ? h('p', p) : null), h('div.row', right))
 const tag = s => h('span.tag.' + s, s === 'new' ? 'new, unpaid' : s)

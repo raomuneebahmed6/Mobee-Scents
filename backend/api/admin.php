@@ -11,7 +11,7 @@ session_start();
 
 $act = $_GET['a'] ?? '';
 $post = ($_SERVER['REQUEST_METHOD'] ?? '') === 'POST';
-$in = $post && !isset($_FILES['file']) ? body() : $_POST;
+$in = $post && !str_starts_with($_SERVER['CONTENT_TYPE'] ?? '', 'multipart/') ? body() : $_POST;
 $hash = read('admin')['hash'] ?? '';
 $key = is_file(DATA . 'admin-key.txt') ? trim(file_get_contents(DATA . 'admin-key.txt')) : '';
 $ready = $hash !== '' || strlen($key) >= 8;
@@ -41,6 +41,7 @@ if ($post && !hash_equals($_SESSION['csrf'], $_SERVER['HTTP_X_CSRF'] ?? '')) fai
 $root = realpath(__DIR__ . '/..');
 $statuses = ['new', 'paid', 'packed', 'shipped', 'delivered', 'cancelled'];
 $orders = fn() => array_reverse(array_map(function ($o) { if ($o['status'] === 'placed') $o['status'] = 'new'; return $o; }, read('orders')));
+if (str_starts_with($act, 'cost')) { require __DIR__ . '/costing.php'; costing($act, $in, $post); }
 $reviews = fn() => array_reverse(array_map(function ($r) { unset($r['ip']); return $r; }, read('reviews')));
 
 // every picture on the site, and which ones the owner has replaced

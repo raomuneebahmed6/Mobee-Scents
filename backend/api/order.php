@@ -27,8 +27,10 @@ foreach (array_slice((array)($in['items'] ?? []), 0, 40) as $it) {
   elseif (isset($catalog[$id]) && in_array($size, [5,10,30,50], true)) {
     $p = $catalog[$id]; $list = [5=>$p['t5'],10=>$p['t10'],30=>$p['price30'],50=>$p['price']][$size]; $name = $p['name'];
   } else continue;
+  // the bottles inside a pack, kept with the order so their cost can be counted later
+  $inside = isset($boxes[$id]) ? array_map(fn($x, $ml) => [$x, $ml], $picks, array_slice(isset($boxes[$id]['sizes']) ? $boxes[$id]['sizes'] : array_fill(0, count($picks), (int)($boxes[$id]['size'] ?? 0)), 0, count($picks))) : [];
   $price = $disc($list); $total += $price * $q;
-  $lines[] = ['id'=>$id,'name'=>$name,'size'=>$size,'qty'=>$q,'listPrice'=>$list,'price'=>$price];
+  $lines[] = ['id'=>$id,'name'=>$name,'size'=>$size,'qty'=>$q,'listPrice'=>$list,'price'=>$price] + ($inside ? ['picks'=>$inside] : []);
 }
 if (!$lines) fail('Cart empty');
 $method = in_array($in['method'] ?? '', ['Easypaisa','JazzCash'], true) ? $in['method'] : 'Advance';
