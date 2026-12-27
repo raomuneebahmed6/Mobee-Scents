@@ -177,7 +177,8 @@ function orderForm(m) {
   const line = (i, k) => h('div.hline', h('div.hgrid',
     field('Perfume', pick(perfumes(), i.product, v => { i.product = v; suggest() })),
     field('Size', pick([[50, '50 ml'], [30, '30 ml'], [10, '10 ml'], [5, '5 ml']], i.size, v => { i.size = +v; suggest() })),
-    field('Bottles', num(i.qty, v => { i.qty = Math.round(v) || 1; suggest() }))),
+    field('Bottles', num(i.qty, v => { i.qty = Math.round(v) || 1; suggest() })),
+    field('Oil ml in each (empty = usual)', num(i.oilMl, v => i.oilMl = v))),
     o.items.length > 1 ? button('Remove', () => { o.items.splice(k, 1); draw() }) : null)
   const save = e => {
     e.preventDefault()
@@ -225,7 +226,7 @@ async function shrink(file) {
     return blob ? new File([blob], 'bill.jpg', { type: 'image/jpeg' }) : file
   } catch { return file }
 }
-const blankLine = () => ({ written: '', product: '', size: 50, qty: 1, oil: 0, solution: 0, bottle: 0, other: 0 })
+const blankLine = () => ({ written: '', product: '', size: 50, qty: 1, oilMl: 0, oil: 0, solution: 0, bottle: 0, other: 0 })
 const blankBill = () => ({ paid: null, previous: 0, paidBy: 'aman', id: '', vendor: H.bills[0]?.vendor || '', date: today(), billNo: '', total: 0, items: [blankLine()], extra: { delivery: 0, oil: 0, solution: 0, bottle: 0, other: 0 }, note: '', warnings: [] })
 
 // the vendor's bill pasted as text: fills the form, free and without any key
@@ -290,7 +291,7 @@ function hEditor(m) {
       field('Perfume', pick(perfumes(), i.product, v => i.product = v)),
       field('Size ml', pick([[50, '50 ml'], [30, '30 ml'], [10, '10 ml'], [5, '5 ml']], i.size, v => i.size = +v)),
       field('Bottles', num(i.qty, v => i.qty = Math.round(v))),
-      field('Oil Rs.', n(i, 'oil')), field('Solution Rs.', n(i, 'solution')), field('Bottle Rs.', n(i, 'bottle')), field('Other Rs.', n(i, 'other'))),
+      field('Oil ml', n(i, 'oilMl')), field('Oil Rs.', n(i, 'oil')), field('Solution Rs.', n(i, 'solution')), field('Bottle Rs.', n(i, 'bottle')), field('Other Rs.', n(i, 'other'))),
     h('button', { type: 'button', onclick: () => { b.items.splice(k, 1); draw() } }, 'Remove line'))
   m.append(
     h('div.row', h('button', { type: 'button', onclick: () => { hBill = null; draw() } }, 'Back to bills'),
@@ -315,27 +316,54 @@ function hEditor(m) {
   recount()
 }
 
+// every perfume as a card: the vendor's oil rate, and what each size costs, sells for and earns
+let hFind = ''
+const usualOil = (p, ml) => ml === 50 ? ({ luxury: 25, classic: 15 }[p.tier] || 20) : ml === 30 ? ({ luxury: 15, classic: 9 }[p.tier] || 12) : ml / 2
+function costCard(p) {
+  const r = H.rates[p.id], off = 1 - (D.sale?.percent || 0) / 100
+  const stock = [50, 30, 10, 5].reduce((a, ml) => { const s = H.stock[p.id + '|' + ml] || {}; return { bought: a.bought + (s.bought || 0), sold: a.sold + (s.sold || 0) } }, { bought: 0, sold: 0 })
+  const line = ml => {
+    const list = { 50: p.price, 30: p.price30, 10: p.t10, 5: p.t5 }[ml], price = Math.round((list || 0) * off)
+    const bottle = ml >= 30 ? H.settings['bottle' + ml] : 0
+    const cost = h('td'), earn = h('td')
+    const count = oil => {
+      const c = r ? r.rate * oil + bottle + H.delivery : H.costs[p.id + '|' + ml]?.avg
+      cost.textContent = c ? money2(c) : '-'
+      earn.textContent = c && price ? money2(price - c) : '-'
+      earn.className = c && price && price < c ? 'bad' : ''
+    }
+    const oil = usualOil(p, ml)
+    count(oil)
+    return h('tr', h('td', ml + ' ml'), h('td', h('input', { type: 'number', min: 0, step: 'any', inputMode: 'decimal', value: oil, disabled: !r, oninput: e => count(+e.target.value || 0) })), cost, h('td', price ? money2(price) : '-'), earn)
+  }
+  return h('article.hcard' + (r ? '' : '.norate'),
+    h('header', h('img', { src: `/img/card/${p.id}.webp?v=4`, alt: '', loading: 'lazy' }),
+      h('div', h('h4', p.name), h('small', { luxury: 'Luxury', classic: 'Classic' }[p.tier] || 'Premium'),
+        h('b', r ? `Oil: ${money2(r.rate)} / ml` : 'Oil rate: waiting for a bill'),
+        r ? h('small', `25 ml = ${money2(r.rate * 25)}. Bill of ${r.date}` + (r.tester ? '. Estimate only: taken from a tester, whose price includes its bottle.' : '')) : null)),
+    h('table', h('thead', h('tr', ['Size', 'Oil ml', 'Cost', 'Sale', 'Profit'].map(t => h('th', t)))), h('tbody', [50, 30, 10].map(line))),
+    h('footer', `Bought ${stock.bought}, sold ${stock.sold}, left ${stock.bought - stock.sold}`))
+}
 function hCosts(m) {
-  const keys = [...new Set([...Object.keys(H.costs), ...Object.keys(H.stock)])].sort()
-  m.append(h('div.panel', panelTitle('drop', 'Cost and stock of every perfume'),
-    h('p', 'Cost is the average of your confirmed bills. "Left" is bottles on bills minus bottles sold; a number below zero means a bill or some stock is missing.'),
-    hTable(['Perfume', 'Size', 'Average cost', 'Last bill', 'Sale price', 'Earned per bottle', 'Bought', 'Sold', 'Left'],
-      keys.map(k => {
-        const [id, size] = k.split('|'), c = H.costs[k], s = H.stock[k] || {}, p = D.products.find(x => x.id === id)
-        const list = p && { 50: p.price, 30: p.price30, 10: p.t10, 5: p.t5 }[size], price = list ? Math.round(list * (1 - (D.sale?.percent || 0) / 100)) : 0
-        const left = (s.bought || 0) - (s.sold || 0)
-        return [pName(id), size + ' ml', c ? money2(c.avg) : 'no bill', c ? money2(c.last) : '-', price ? money2(price) : '-', c && price ? money2(price - c.avg) : '-', s.bought || 0, s.sold || 0, h('span' + (left < 0 ? '.bad' : ''), String(left))]
-      }), 'Confirm a vendor bill and the cost of each perfume appears here.')))
+  const all = [...D.products].sort((a, b) => (H.rates[b.id] ? 1 : 0) - (H.rates[a.id] ? 1 : 0) || a.name.localeCompare(b.name))
+  const grid = h('div.hcards')
+  const show = () => { grid.replaceChildren(...all.filter(p => p.name.toLowerCase().includes(hFind.toLowerCase())).map(costCard)) }
+  m.append(h('div.panel', panelTitle('drop', `Cost of every perfume (${Object.keys(H.rates).length} of ${all.length} have a rate)`),
+    h('p', `Cost = oil used x the vendor's rate, plus the empty bottle (50 ml ${money2(H.settings.bottle50)}, 30 ml ${money2(H.settings.bottle30)}) and ${money2(H.delivery)} delivery. Solution has no rate. Change "Oil ml" to see another strength.`),
+    h('input', { type: 'search', placeholder: 'Find a perfume', value: hFind, oninput: e => { hFind = e.target.value; show() } })), grid)
+  show()
 }
 
 function hSettings(m) {
-  const s = { vendorOpening: H.settings.vendorOpening, courier: H.settings.courier, rate50: H.settings.rate50, rate30: H.settings.rate30, webTo: H.settings.webTo }
+  const s = { bottle50: H.settings.bottle50, bottle30: H.settings.bottle30, vendorOpening: H.settings.vendorOpening, courier: H.settings.courier, rate50: H.settings.rate50, rate30: H.settings.rate30, webTo: H.settings.webTo }
   const key = h('input', { type: 'password', placeholder: H.hasKey ? 'A key is saved. Paste a new one to replace it.' : 'Paste your Google AI Studio key', autocomplete: 'off' })
   m.append(
     h('div.panel', panelTitle('truck', 'Numbers used in the hisab'),
       h('form.hform', { onsubmit: e => { e.preventDefault(); hLoad('cost_settings', s, 'Saved') } },
         field('Who receives website order money', pick([['', 'Choose'], ...Object.entries(PARTNERS)], s.webTo, v => s.webTo = v)),
         field('Owed to vendor from before the portal Rs.', num(s.vendorOpening, v => s.vendorOpening = v)),
+        field('Empty 50 ml bottle Rs.', num(s.bottle50, v => s.bottle50 = v)),
+        field('Empty 30 ml bottle Rs.', num(s.bottle30, v => s.bottle30 = v)),
         field('Courier you pay per website parcel Rs.', num(s.courier, v => s.courier = v)),
         field('Agreed vendor rate, one 50 ml bottle Rs.', num(s.rate50, v => s.rate50 = v)),
         field('Agreed vendor rate, one 30 ml bottle Rs.', num(s.rate30, v => s.rate30 = v)),

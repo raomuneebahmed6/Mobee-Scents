@@ -2,12 +2,12 @@
 // Vendor bills, what each perfume costs to make, website and WhatsApp orders, the month's profit,
 // and what the two partners (50/50) owe each other.
 // Loaded by admin.php after the sign-in check. Everything lives in data/, which the web cannot open.
-const COST_EMPTY = ['bills' => [], 'sales' => [], 'expenses' => [], 'transfers' => [], 'vendorpays' => [], 'settings' => ['courier' => 0, 'rate50' => 0, 'rate30' => 0, 'webTo' => '', 'vendorOpening' => 0]];
+const COST_EMPTY = ['bills' => [], 'sales' => [], 'expenses' => [], 'transfers' => [], 'vendorpays' => [], 'settings' => ['courier' => 0, 'rate50' => 0, 'rate30' => 0, 'webTo' => '', 'vendorOpening' => 0, 'bottle50' => 250, 'bottle30' => 200]];
 const PARTNERS = ['aman' => 'Amman', 'muneeb' => 'Muneeb'];
 const METHODS = ['Easypaisa', 'JazzCash', 'Bank', 'Cash'];
 const PARTS = ['oil', 'solution', 'bottle', 'other'];
 
-function costData() { $d = read('costing', COST_EMPTY); return array_merge(COST_EMPTY, $d); }
+function costData() { $d = array_merge(COST_EMPTY, read('costing', COST_EMPTY)); $d['settings'] += COST_EMPTY['settings']; return $d; }
 function money($v) { return is_numeric($v) ? max(0, round((float)$v, 2)) : 0; }
 function who($v) { return isset(PARTNERS[$v]) ? $v : ''; }
 function day($v) { return preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$v) ? $v : ''; }
@@ -17,7 +17,8 @@ function cleanBill($in, $ids) {
   $items = [];
   foreach (array_slice((array)($in['items'] ?? []), 0, 200) as $it) {
     $row = ['product' => in_array($it['product'] ?? '', $ids, true) ? $it['product'] : '', 'written' => clean($it['written'] ?? '', 120),
-            'size' => max(0, min(1000, (int)($it['size'] ?? 0))), 'qty' => max(0, min(100000, (int)($it['qty'] ?? 0)))];
+            'size' => max(0, min(1000, (int)($it['size'] ?? 0))), 'qty' => max(0, min(100000, (int)($it['qty'] ?? 0))),
+            'oilMl' => money($it['oilMl'] ?? 0)]; // millilitres of oil in the whole line
     foreach (PARTS as $p) $row[$p] = money($it[$p] ?? 0);
     $items[] = $row;
   }
@@ -77,6 +78,46 @@ function unitCosts($bills) {
   return $sum;
 }
 
+// The vendor's price of each perfume's oil, per millilitre, from the newest confirmed bill that says how much
+// oil it was. Solution has no price of its own. A tester line's price includes its bottle, so it is only
+// used when there is nothing better.
+function oilRates($bills) {
+  $out = [];
+  usort($bills, fn($a, $b) => strcmp($a['date'], $b['date']));
+  foreach ($bills as $b) {
+    if ($b['status'] !== 'confirmed') continue;
+    foreach ($b['items'] as $i) {
+      if ($i['product'] === '' || empty($i['oilMl']) || !$i['oil']) continue;
+      $tester = $i['size'] < 30;
+      if ($tester && isset($out[$i['product']]) && !$out[$i['product']]['tester']) continue;
+      $out[$i['product']] = ['rate' => round($i['oil'] / $i['oilMl'], 2), 'date' => $b['date'], 'tester' => $tester];
+    }
+  }
+  return $out;
+}
+
+// the vendor's delivery charge spread over every bottle he has delivered
+function deliveryEach($bills) {
+  $money = 0; $units = 0;
+  foreach ($bills as $b) if ($b['status'] === 'confirmed') { $money += $b['extra']['delivery']; $units += array_sum(array_column($b['items'], 'qty')); }
+  return $units ? round($money / $units, 2) : 0;
+}
+
+// how much oil a bottle gets when the order does not say: it changes with the customer
+function usualOil($product, $ml) {
+  $by = [50 => ['luxury' => 25, 'premium' => 20, 'classic' => 15], 30 => ['luxury' => 15, 'premium' => 12, 'classic' => 9]];
+  if (isset($by[$ml])) return $by[$ml][$product['tier'] ?? 'premium'] ?? $by[$ml]['premium'];
+  return $ml / 2; // a 10 ml tester takes 5 ml
+}
+
+// what one sold bottle cost: its oil at the vendor's rate, the empty bottle and its share of delivery.
+// Testers' bottles are inside the oil price. Without a rate, the average of the bills is used.
+function bottleCost($d, $rates, $costs, $delivery, $product, $id, $ml, $oil = 0) {
+  if (!isset($rates[$id])) return $costs["$id|$ml"]['avg'] ?? null;
+  $bottle = $ml === 50 || $ml === 30 ? $d['settings']['bottle' . $ml] : 0;
+  return round($rates[$id]['rate'] * ($oil ?: usualOil($product, $ml)) + $bottle + $delivery, 2);
+}
+
 // things on a bill the owner should look at before paying or saving
 function billWarnings($b, $all, $settings, $names) {
   $w = [];
@@ -92,10 +133,14 @@ function billWarnings($b, $all, $settings, $names) {
   }
   $before = unitCosts(array_filter($all, fn($o) => $o['id'] !== $b['id'] && $o['date'] <= ($b['date'] ?: '9999')));
   $costs = lineCosts($b);
+  $earlier = oilRates(array_filter($all, fn($o) => $o['id'] !== $b['id'] && $o['date'] <= ($b['date'] ?: '9999')));
   foreach ($b['items'] as $k => $i) {
     $name = $names[$i['product']] ?? $i['written'];
     if ($i['product'] === '') { $w[] = "\"{$i['written']}\": choose which perfume this is."; continue; }
     if ($i['qty'] < 1 || $i['size'] < 1) { $w[] = "$name: quantity or size is missing."; continue; }
+    $was = $earlier[$i['product']] ?? null;
+    if ($was && !empty($i['oilMl']) && $was['tester'] === ($i['size'] < 30) && $i['oil'] / $i['oilMl'] > $was['rate'] * 1.02)
+      $w[] = "$name: oil is now Rs. " . number_format($i['oil'] / $i['oilMl'], 2) . ' per ml; on the bill of ' . $was['date'] . ' it was Rs. ' . number_format($was['rate'], 2) . '.';
     $old = $before[$i['product'] . '|' . $i['size']]['last'] ?? 0;
     if ($old && $costs[$k] > $old * 1.1) $w[] = "$name {$i['size']} ml now costs Rs. " . number_format($costs[$k]) . ' a bottle; last time it was Rs. ' . number_format($old) . '.';
     $rate = $settings['rate' . $i['size']] ?? 0;
@@ -115,13 +160,14 @@ function listPrice($p, $ml) { return (float)($p[[50 => 'price', 30 => 'price30',
 
 // profit and loss of one month ("2026-12"): sales, what those bottles cost, courier and other spending
 function report($d, $orders, $month, $names, $products) {
-  $costs = unitCosts($d['bills']);
+  $costs = unitCosts($d['bills']); $rates = oilRates($d['bills']); $delivery = deliveryEach($d['bills']);
   $inMonth = fn($when) => $when && (new DateTime($when, new DateTimeZone('Asia/Karachi')))->setTimezone(new DateTimeZone('Asia/Karachi'))->format('Y-m') === $month;
   $rows = []; $missing = []; $r = ['website' => 0, 'manual' => 0, 'orders' => 0, 'cogs' => 0, 'courier' => 0, 'expenses' => 0, 'bought' => 0];
-  $sold = function ($label, $qty, $revenue, $pairs) use (&$rows, &$missing, &$r, $costs, $names) {
+  $sold = function ($label, $qty, $revenue, $pairs) use (&$rows, &$missing, &$r, $d, $rates, $costs, $delivery, $names, $products) {
     $cost = 0; $known = (bool)$pairs;
-    foreach ($pairs as [$id, $ml]) {
-      $c = $costs["$id|$ml"]['avg'] ?? null;
+    foreach ($pairs as $pair) {
+      [$id, $ml] = $pair;
+      $c = bottleCost($d, $rates, $costs, $delivery, $products[$id] ?? [], $id, (int)$ml, $pair[2] ?? 0);
       if ($c === null) { $known = false; $missing[($names[$id] ?? $id) . " $ml ml"] = true; } else $cost += $c * $qty;
     }
     if (!$pairs) $missing["$label (contents not recorded)"] = true;
@@ -141,7 +187,7 @@ function report($d, $orders, $month, $names, $products) {
     if ($s['status'] === 'cancelled') continue;
     $r['manual'] += $s['total']; $r['orders']++;
     $weights = array_map(fn($i) => $i['qty'] * listPrice($products[$i['product']] ?? [], $i['size']), $s['items']);
-    foreach ($s['items'] as $k => $i) $sold(($names[$i['product']] ?? $i['product']) . " {$i['size']} ml", $i['qty'], $s['total'] * $weights[$k] / array_sum($weights), [[$i['product'], $i['size']]]);
+    foreach ($s['items'] as $k => $i) $sold(($names[$i['product']] ?? $i['product']) . " {$i['size']} ml", $i['qty'], $s['total'] * $weights[$k] / array_sum($weights), [[$i['product'], $i['size'], $i['oilMl'] ?? 0]]);
   }
   foreach ($d['expenses'] as $e) if ($inMonth($e['date'])) $r['expenses'] += $e['amount'];
   foreach ($d['bills'] as $b) if ($b['status'] === 'confirmed' && $inMonth($b['date'])) $r['bought'] += $b['total'];
@@ -232,10 +278,10 @@ function shape() {
 function readBill($file, $mime, $names) {
   [$obj, $num, $str, $int] = shape();
   $schema = $obj(['vendor' => $str, 'date' => $str, 'billNo' => $str, 'total' => $num,
-    'items' => ['type' => 'array', 'items' => $obj(['written' => $str, 'product' => $str, 'size' => $int, 'qty' => $int, 'oil' => $num, 'solution' => $num, 'bottle' => $num, 'other' => $num])],
+    'items' => ['type' => 'array', 'items' => $obj(['written' => $str, 'product' => $str, 'size' => $int, 'qty' => $int, 'oilMl' => $num, 'oil' => $num, 'solution' => $num, 'bottle' => $num, 'other' => $num])],
     'extra' => $obj(['delivery' => $num, 'oil' => $num, 'solution' => $num, 'bottle' => $num, 'other' => $num]), 'note' => $str]);
   $prompt = "This is a bill from the vendor who makes perfumes for Mobee Scents, a small shop in Pakistan. It may be handwritten or printed, in Urdu, Roman Urdu or English, and amounts are in Pakistani rupees. The owner uses what you read to work out the cost of each bottle and to check the vendor's arithmetic, so copy what is written and never correct or complete it.\n\n"
-    . "items: one entry for each perfume on the bill. written is the name exactly as on the bill. product is the matching id from the list below, or empty if you are not sure. size is the bottle size in ml, qty the number of bottles. oil, solution, bottle and other are the rupee amounts for that whole line (all its bottles). If the bill gives only one amount for a line, put it in other. If it gives a per-bottle rate, multiply by qty.\n"
+    . "items: one entry for each perfume on the bill. written is the name exactly as on the bill. product is the matching id from the list below, or empty if you are not sure. size is the bottle size in ml, qty the number of bottles. oilMl is the millilitres of oil for the whole line, often written in brackets after the name; a bracket of 25 ml means a 50 ml bottle and 5 ml means a 10 ml tester. oil, solution, bottle and other are the rupee amounts for that whole line (all its bottles). If the bill gives only one amount for a line, put it in other. If it gives a per-bottle rate, multiply by qty.\n"
     . "extra: amounts written once for the whole bill, such as delivery charges, or oil, solution or bottles not divided by perfume.\n"
     . "total: the bill's own written total, even if it does not add up. date: as YYYY-MM-DD, empty if none.\n"
     . "note: in Roman Urdu, say briefly what you could not read or were unsure about, or leave empty. Use 0 for an amount that is not written or cannot be read.\n\nPerfumes (id = name):\n" . perfumeList($names);
@@ -357,7 +403,7 @@ function costing($act, $in, $post) {
     $items = [];
     foreach (array_slice((array)($o['items'] ?? []), 0, 50) as $i) {
       if (!in_array($i['product'] ?? '', $ids, true) || !in_array((int)($i['size'] ?? 0), [5, 10, 30, 50], true)) fail('Choose the perfume and size on every line');
-      $items[] = ['product' => $i['product'], 'size' => (int)$i['size'], 'qty' => max(1, min(1000, (int)($i['qty'] ?? 1)))];
+      $items[] = ['product' => $i['product'], 'size' => (int)$i['size'], 'qty' => max(1, min(1000, (int)($i['qty'] ?? 1))), 'oilMl' => min(100, money($i['oilMl'] ?? 0))];
     }
     $s = ['date' => day($o['date'] ?? ''), 'by' => who($o['by'] ?? ''), 'customer' => clean($o['customer'] ?? '', 80), 'phone' => clean($o['phone'] ?? '', 30),
           'address' => clean($o['address'] ?? '', 300), 'items' => $items, 'total' => money($o['total'] ?? 0), 'courier' => money($o['courier'] ?? 0),
@@ -409,7 +455,7 @@ function costing($act, $in, $post) {
   if ($act === 'cost_settings') {
     change('costing', function (&$d) use ($in) {
       $d += COST_EMPTY;
-      foreach (['courier', 'rate50', 'rate30', 'vendorOpening'] as $k) if (isset($in[$k])) $d['settings'][$k] = money($in[$k]);
+      foreach (['courier', 'rate50', 'rate30', 'vendorOpening', 'bottle50', 'bottle30'] as $k) if (isset($in[$k])) $d['settings'][$k] = money($in[$k]);
       if (isset($in['webTo'])) $d['settings']['webTo'] = who($in['webTo']);
     }, COST_EMPTY);
     $key = trim((string)($in['aiKey'] ?? ''));
@@ -438,6 +484,6 @@ function costing($act, $in, $post) {
   $unpaid = [];
   foreach ($orders as $o) if (empty($o['paidAt']) && $o['status'] !== 'cancelled') $unpaid[] = ['id' => $o['id'], 'date' => substr($o['created'], 0, 10), 'customer' => $o['customer']['name'] ?? '', 'phone' => $o['customer']['phone'] ?? '', 'total' => $o['total']];
   out(['bills' => $bills, 'costs' => (object)unitCosts($d['bills']), 'stock' => (object)stock($d, $orders), 'month' => $month, 'report' => report($d, $orders, $month, $names, $byId),
-       'partners' => partners($d, $orders), 'vendorOwed' => vendorOwed($d), 'vendorPays' => array_reverse($d['vendorpays']), 'sales' => $sales, 'webUnpaid' => $unpaid, 'expenses' => $newest($d['expenses']), 'transfers' => array_reverse($d['transfers']),
+       'partners' => partners($d, $orders), 'vendorOwed' => vendorOwed($d), 'rates' => (object)oilRates($d['bills']), 'delivery' => deliveryEach($d['bills']), 'vendorPays' => array_reverse($d['vendorpays']), 'sales' => $sales, 'webUnpaid' => $unpaid, 'expenses' => $newest($d['expenses']), 'transfers' => array_reverse($d['transfers']),
        'settings' => $d['settings'], 'hasKey' => !empty(read('ai')['gemini']), 'open' => $in['open'] ?? '', 'draft' => $draft]);
 }

@@ -89,7 +89,11 @@
       if ((m = raw.match(new RegExp('^(?:previous|sabqa|sabiqa|pichla|old balance|سابقہ)\\D{0,20}' + NUM, 'i')))) { out.previous = +m[1]; continue }
       if ((m = raw.match(new RegExp('^(?:paid|cash|naqad|nakad|advance|نقد)\\D{0,20}' + NUM, 'i')))) { out.paid = +m[1]; continue }
       if (/^(?:balance|baqaya|bakaya|remaining|بقایا)/i.test(raw)) continue
-      let { size, qty, rest } = sizeAndQty(raw)
+      // "oil 25ml 2400", or "25ml oil" on a line that also names the bottle size
+      let oilMl = 0, told = raw
+      const oilAt = raw.match(/(?:oil|tel|تیل)\s*[:(]?\s*(\d+(?:\.\d+)?)\s*ml\b\)?/i) || ((raw.match(/\d\s*ml\b/gi) || []).length > 1 ? raw.match(/\(?\s*(\d+(?:\.\d+)?)\s*ml\s*(?:oil|tel|تیل)\s*\)?/i) : null)
+      if (oilAt) { oilMl = +oilAt[1]; told = raw.replace(oilAt[0], ' oil ') }
+      let { size, qty, rest } = sizeAndQty(told)
       if (!size && !qty && (m = raw.match(new RegExp('^(?:' + TOTAL + ')\\s*(?:bill|amount)?\\s*[:=\\-]?\\s*(?:rs\\.?|pkr)?\\s*' + NUM, 'i')))) { out.total = +m[1]; continue }
       const found = perfume(rest, products)
       const isPerfume = size || qty || found.whole
@@ -103,7 +107,7 @@
       }
       if (isPerfume) {
         const count = qty || 1
-        const item = { written: raw, product: found.id, size: size || 50, qty: count, oil: 0, solution: 0, bottle: 0, other: 0 }
+        const item = { written: raw, product: found.id, size: size || 50, qty: count, oilMl, oil: 0, solution: 0, bottle: 0, other: 0 }
         for (const [key, value] of Object.entries(parts)) item[key === 'delivery' ? 'other' : key] += value * (each ? count : 1)
         if (!any) { // only one amount on the line: the last number that is not part of the name
           const nums = left.replace(new RegExp('\\b(?:' + TOTAL + ')\\b', 'ig'), ' ').match(/\d+(?:\.\d+)?/g)

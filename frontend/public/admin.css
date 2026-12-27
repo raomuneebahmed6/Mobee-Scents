@@ -217,3 +217,21 @@ button.share{background:#1fa855;border-color:#1fa855;color:#fff}
 .bad{color:var(--red)}
 @media(max-width:700px){.htable thead{display:none}.htable,.htable tbody,.htable tr,.htable td{display:block;width:100%;min-width:0;box-sizing:border-box}.htable tr{border-top:1px solid var(--line);padding:8px 0}.htable td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.htable td::before{content:attr(data-l);color:var(--mut);text-align:left}}
 .hbig{font-size:20px;font-weight:600}.hpay{display:flex;flex-wrap:wrap;gap:6px}.hpay input,.hpay select{width:auto;max-width:130px}textarea+.row{margin-top:10px}
+
+.hcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:14px}
+.hcard{background:#fff;border:1px solid #e8e2d8;border-radius:16px;padding:14px;min-width:0}
+.hcard header{display:flex;gap:12px;align-items:flex-start}
+.hcard header img{width:84px;height:105px;object-fit:cover;border-radius:10px}
+.hcard h4{margin:0 0 2px;font-size:1.05rem}
+.hcard header b,.hcard header small{display:block}
+.hcard header b{margin:6px 0 2px}
+.hcard table{width:100%;border-collapse:collapse;margin:10px 0 6px;font-size:.85rem}
+.hcard th{text-align:left;font-weight:500;opacity:.65;padding:4px 2px}
+.hcard td{padding:4px 2px;border-top:1px solid #eee8de;white-space:nowrap}
+.hcard td input{width:56px;padding:4px 6px;min-height:0}
+.hcard footer{font-size:.8rem;opacity:.65}
+.hcard.norate header b{opacity:.55;font-weight:500}
+.hcard table{min-width:0;table-layout:fixed}
+.hcard th,.hcard td{font-size:.8rem;overflow:hidden;width:auto}
+.hcard th:first-child{width:17%}
+.hcard td input{width:100%;max-width:60px;font-size:.85rem}
