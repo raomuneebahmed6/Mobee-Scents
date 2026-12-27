@@ -318,7 +318,7 @@ function hEditor(m) {
 
 // every perfume as a card: the vendor's oil rate, and what each size costs, sells for and earns
 let hFind = ''
-const usualOil = (p, ml) => ml === 50 ? ({ luxury: 25, classic: 15 }[p.tier] || 20) : ml === 30 ? ({ luxury: 15, classic: 9 }[p.tier] || 12) : ml / 2
+const usualOil = (p, ml) => ml === 50 ? (p.price >= 3500 ? 25 : p.price >= 3000 ? 20 : 15) : ml === 30 ? (p.price >= 3500 ? 15 : p.price >= 3000 ? 12 : 9) : ml / 2
 function costCard(p) {
   const r = H.rates[p.id], off = 1 - (D.sale?.percent || 0) / 100
   const stock = [50, 30, 10, 5].reduce((a, ml) => { const s = H.stock[p.id + '|' + ml] || {}; return { bought: a.bought + (s.bought || 0), sold: a.sold + (s.sold || 0) } }, { bought: 0, sold: 0 })

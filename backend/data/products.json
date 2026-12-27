@@ -46,8 +46,8 @@
   "name": "Creed Aventus",
   "family": "Fresh",
   "gender": "Men",
-  "price": 3500,
-  "price30": 2000,
+  "price": 3000,
+  "price30": 1500,
   "badge": "Niche",
   "img": "img/creed-aventus.webp",
   "tagline": "Pineapple · Birch · Musk",
@@ -126,8 +126,8 @@
   "name": "Dior Sauvage",
   "family": "Fresh",
   "gender": "Men",
-  "price": 3000,
-  "price30": 1500,
+  "price": 2500,
+  "price30": 1200,
   "badge": "Popular",
   "img": "img/dior-sauvage.webp",
   "tagline": "Calabrian Bergamot · Sichuan Pepper · Ambroxan",
@@ -155,7 +155,7 @@
   "img10": "img/dior-sauvage-10ml.webp",
   "img30": "img/dior-sauvage-30ml.webp",
   "color": "#6cc3f0",
-  "tier": "premium"
+  "tier": "classic"
  },
  {
   "id": "office-for-men",
@@ -178,8 +178,8 @@
    "Patchouli"
   ],
   "tagline": "Bergamot · Jasmine · Woods",
-  "price": 2500,
-  "price30": 1200,
+  "price": 3000,
+  "price30": 1500,
   "t10": 650,
   "t5": 350,
   "img": "img/office-for-men.webp",
@@ -187,7 +187,7 @@
   "img10": "img/office-for-men-10ml.webp",
   "img30": "img/office-for-men-30ml.webp",
   "color": "#d5ecf6",
-  "tier": "classic"
+  "tier": "luxury"
  },
  {
   "id": "tuscan-leather",
@@ -224,15 +224,15 @@
   "img10": "img/tuscan-leather-10ml.webp",
   "img30": "img/tuscan-leather-30ml.webp",
   "color": "#c57a35",
-  "tier": "luxury"
+  "tier": "premium"
  },
  {
   "id": "silk-musk",
   "name": "Silk Musk",
   "family": "Musk",
   "gender": "Unisex",
-  "price": 2500,
-  "price30": 1200,
+  "price": 3000,
+  "price30": 1500,
   "badge": "Everyday Musk",
   "img": "img/silk-musk.webp",
   "tagline": "Aldehydes · Iris · Sandalwood",
@@ -259,7 +259,7 @@
   "img10": "img/silk-musk-10ml.webp",
   "img30": "img/silk-musk-30ml.webp",
   "color": "#f6d5da",
-  "tier": "classic"
+  "tier": "luxury"
  },
  {
   "id": "one-million",
@@ -281,8 +281,8 @@
    "Amber"
   ],
   "tagline": "Blood Mandarin · Cinnamon · Leather",
-  "price": 3000,
-  "price30": 1500,
+  "price": 3500,
+  "price30": 2000,
   "t10": 650,
   "t5": 350,
   "img": "img/one-million.webp",
@@ -325,15 +325,15 @@
   "img10": "img/afnan-9pm-10ml.webp",
   "img30": "img/afnan-9pm-30ml.webp",
   "color": "#b9692a",
-  "tier": "premium"
+  "tier": "luxury"
  },
  {
   "id": "dunhill-desire",
   "name": "Dunhill Desire",
   "family": "Woody",
   "gender": "Men",
-  "price": 3000,
-  "price30": 1500,
+  "price": 2500,
+  "price30": 1200,
   "badge": "Classic",
   "img": "img/dunhill-desire.webp",
   "tagline": "Apple · Rose · Vanilla",
@@ -363,7 +363,7 @@
   "img10": "img/dunhill-desire-10ml.webp",
   "img30": "img/dunhill-desire-30ml.webp",
   "color": "#d4505a",
-  "tier": "premium"
+  "tier": "classic"
  },
  {
   "id": "oud-ispahan",
@@ -394,11 +394,11 @@
   "img30": "img/oud-ispahan-30ml.webp",
   "color": "#a9484a",
   "oud": true,
-  "tier": "luxury"
+  "tier": "premium"
  },
  {
   "id": "reef-33",
-  "name": "Reef 33",
+  "name": "Reef 33 Black",
   "family": "Woody",
   "gender": "Unisex",
   "story": "A bold saffron and oud blend with a green rosemary heart.",
@@ -423,7 +423,7 @@
   "img30": "img/reef-33-30ml.webp",
   "color": "#eea044",
   "oud": true,
-  "tier": "luxury"
+  "tier": "premium"
  },
  {
   "id": "arabian-tonka",
@@ -456,7 +456,7 @@
   "img10": "img/arabian-tonka-10ml.webp",
   "img30": "img/arabian-tonka-30ml.webp",
   "color": "#c98a4c",
-  "tier": "premium"
+  "tier": "luxury"
  },
  {
   "id": "santal-33",
@@ -480,8 +480,8 @@
    "Leather"
   ],
   "tagline": "Cardamom · Iris · Sandalwood",
-  "price": 3500,
-  "price30": 2000,
+  "price": 2500,
+  "price30": 1200,
   "t10": 650,
   "t5": 350,
   "img": "img/santal-33.webp",
@@ -489,7 +489,7 @@
   "img10": "img/santal-33-10ml.webp",
   "img30": "img/santal-33-30ml.webp",
   "color": "#e3c39a",
-  "tier": "luxury"
+  "tier": "classic"
  },
  {
   "id": "black-oud",
@@ -515,8 +515,8 @@
    "White Musk"
   ],
   "tagline": "Lemon · Rose · Leather",
-  "price": 3500,
-  "price30": 2000,
+  "price": 3000,
+  "price30": 1500,
   "t10": 650,
   "t5": 350,
   "img": "img/black-oud.webp",
@@ -562,7 +562,7 @@
   "img30": "img/white-oud-30ml.webp",
   "color": "#f3e6c4",
   "oud": true,
-  "tier": "luxury"
+  "tier": "premium"
  },
  {
   "id": "pacific-chill",
@@ -595,7 +595,7 @@
   "img10": "img/pacific-chill-10ml.webp",
   "img30": "img/pacific-chill-30ml.webp",
   "color": "#c3eadb",
-  "tier": "premium"
+  "tier": "luxury"
  },
  {
   "id": "david-beckham",
@@ -620,8 +620,8 @@
    "Patchouli"
   ],
   "tagline": "Grapefruit · Cardamom · Vetiver",
-  "price": 2500,
-  "price30": 1200,
+  "price": 3000,
+  "price30": 1500,
   "t10": 650,
   "t5": 350,
   "img": "img/david-beckham.webp",
@@ -629,7 +629,7 @@
   "img10": "img/david-beckham-10ml.webp",
   "img30": "img/david-beckham-30ml.webp",
   "color": "#e4ecb4",
-  "tier": "classic"
+  "tier": "luxury"
  },
  {
   "id": "black-ice",
@@ -653,8 +653,8 @@
    "Musk"
   ],
   "tagline": "Cardamom · Vetiver · Vanilla",
-  "price": 2500,
-  "price30": 1200,
+  "price": 3500,
+  "price30": 2000,
   "t10": 650,
   "t5": 350,
   "img": "img/black-ice.webp",
@@ -662,7 +662,7 @@
   "img10": "img/black-ice-10ml.webp",
   "img30": "img/black-ice-30ml.webp",
   "color": "#8fa0b5",
-  "tier": "classic"
+  "tier": "premium"
  },
  {
   "id": "cartier-pasha",
@@ -688,8 +688,8 @@
    "Amber"
   ],
   "tagline": "Mint · Oakmoss · Sandalwood",
-  "price": 3000,
-  "price30": 1500,
+  "price": 3500,
+  "price30": 2000,
   "t10": 650,
   "t5": 350,
   "img": "img/cartier-pasha.webp",
@@ -728,7 +728,7 @@
   "img10": "img/ombre-leather-10ml.webp",
   "img30": "img/ombre-leather-30ml.webp",
   "color": "#a3602f",
-  "tier": "luxury"
+  "tier": "premium"
  },
  {
   "id": "thomas-kosmala-4",
@@ -760,7 +760,7 @@
   "img10": "img/thomas-kosmala-4-10ml.webp",
   "img30": "img/thomas-kosmala-4-30ml.webp",
   "color": "#f6c27a",
-  "tier": "luxury"
+  "tier": "premium"
  },
  {
   "id": "acqua-profondo",
@@ -793,7 +793,7 @@
   "img10": "img/acqua-profondo-10ml.webp",
   "img30": "img/acqua-profondo-30ml.webp",
   "color": "#4f86bd",
-  "tier": "premium"
+  "tier": "luxury"
  },
  {
   "id": "romantic-coffee",
@@ -817,8 +817,8 @@
    "Musk"
   ],
   "tagline": "Nutmeg · Jasmine · Coffee",
-  "price": 3000,
-  "price30": 1500,
+  "price": 3500,
+  "price30": 2000,
   "t10": 650,
   "t5": 350,
   "img": "img/romantic-coffee.webp",
@@ -866,7 +866,7 @@
   "img10": "img/red-tobacco-10ml.webp",
   "img30": "img/red-tobacco-30ml.webp",
   "color": "#c23b33",
-  "tier": "premium"
+  "tier": "luxury"
  },
  {
   "id": "gucci-rush",
@@ -898,7 +898,7 @@
   "img10": "img/gucci-rush-10ml.webp",
   "img30": "img/gucci-rush-30ml.webp",
   "color": "#e9786a",
-  "tier": "premium"
+  "tier": "luxury"
  },
  {
   "id": "gucci-flora",
@@ -948,8 +948,8 @@
    "Tuberose"
   ],
   "tagline": "Ylang-Ylang · Damask Rose · Tuberose",
-  "price": 3000,
-  "price30": 1500,
+  "price": 3500,
+  "price30": 2000,
   "t10": 650,
   "t5": 350,
   "img": "img/jadore.webp",
@@ -1036,8 +1036,8 @@
   "name": "Dior Poison",
   "family": "Oriental",
   "gender": "Women",
-  "price": 3000,
-  "price30": 1500,
+  "price": 2500,
+  "price30": 1200,
   "badge": "New",
   "img": "img/dior-poison.webp",
   "tagline": "Plum · Tuberose · Vanilla",
@@ -1066,7 +1066,7 @@
   "img10": "img/dior-poison-10ml.webp",
   "img30": "img/dior-poison-30ml.webp",
   "color": "#8a4a86",
-  "tier": "premium"
+  "tier": "classic"
  },
  {
   "id": "good-girl",
@@ -1137,7 +1137,7 @@
   "img10": "img/coco-chanel-10ml.webp",
   "img30": "img/coco-chanel-30ml.webp",
   "color": "#e3c39a",
-  "tier": "premium"
+  "tier": "luxury"
  },
  {
   "id": "gucci-bloom",
@@ -1170,7 +1170,7 @@
   "img10": "img/gucci-bloom-10ml.webp",
   "img30": "img/gucci-bloom-30ml.webp",
   "color": "#f5bcc4",
-  "tier": "premium"
+  "tier": "luxury"
  },
  {
   "id": "ysl-libre",
@@ -1205,7 +1205,7 @@
   "img10": "img/ysl-libre-10ml.webp",
   "img30": "img/ysl-libre-30ml.webp",
   "color": "#f6c27a",
-  "tier": "premium"
+  "tier": "luxury"
  },
  {
   "id": "black-opium",
@@ -1240,15 +1240,15 @@
   "img10": "img/black-opium-10ml.webp",
   "img30": "img/black-opium-30ml.webp",
   "color": "#8a5a39",
-  "tier": "premium"
+  "tier": "luxury"
  },
  {
   "id": "lv-imagination",
   "name": "LV Imagination",
   "family": "Fresh",
   "gender": "Men",
-  "price": 3500,
-  "price30": 2000,
+  "price": 3000,
+  "price30": 1500,
   "badge": "New",
   "img": "img/lv-imagination.webp",
   "tagline": "Bergamot · Ginger · Black Tea",
@@ -1282,8 +1282,8 @@
   "name": "Khamrah Qahwa",
   "family": "Oriental",
   "gender": "Unisex",
-  "price": 3000,
-  "price30": 1500,
+  "price": 3500,
+  "price30": 2000,
   "badge": "New",
   "img": "img/khamrah-qahwa.webp",
   "tagline": "Cinnamon · Praline · Coffee",
@@ -1319,8 +1319,8 @@
   "name": "Bleu de Chanel",
   "family": "Fresh",
   "gender": "Men",
-  "price": 3000,
-  "price30": 1500,
+  "price": 2500,
+  "price30": 1200,
   "badge": "New",
   "img": "img/bleu-de-chanel.webp",
   "tagline": "Grapefruit · Ginger · Incense",
@@ -1350,15 +1350,15 @@
   "img10": "img/bleu-de-chanel-10ml.webp",
   "img30": "img/bleu-de-chanel-30ml.webp",
   "color": "#4a62a8",
-  "tier": "premium"
+  "tier": "classic"
  },
  {
   "id": "kouros",
   "name": "Kouros",
   "family": "Woody",
   "gender": "Men",
-  "price": 3000,
-  "price30": 1500,
+  "price": 2500,
+  "price30": 1200,
   "badge": "New",
   "img": "img/kouros.webp",
   "tagline": "Aldehydes · Carnation · Leather",
@@ -1388,15 +1388,15 @@
   "img10": "img/kouros-10ml.webp",
   "img30": "img/kouros-30ml.webp",
   "color": "#e4ecb4",
-  "tier": "premium"
+  "tier": "classic"
  },
  {
   "id": "hawas-ice",
   "name": "Hawas Ice",
   "family": "Fresh",
   "gender": "Men",
-  "price": 3000,
-  "price30": 1500,
+  "price": 2500,
+  "price30": 1200,
   "badge": "New",
   "img": "img/hawas-ice.webp",
   "tagline": "Apple · Plum · Musk",
@@ -1426,15 +1426,15 @@
   "img10": "img/hawas-ice-10ml.webp",
   "img30": "img/hawas-ice-30ml.webp",
   "color": "#8fc0e0",
-  "tier": "premium"
+  "tier": "classic"
  },
  {
   "id": "clive-christian-1872",
   "name": "Clive Christian 1872",
   "family": "Woody",
   "gender": "Men",
-  "price": 3500,
-  "price30": 2000,
+  "price": 3000,
+  "price30": 1500,
   "badge": "New",
   "img": "img/clive-christian-1872.webp",
   "tagline": "Petitgrain · Clary Sage · Cedarwood",
@@ -1470,8 +1470,8 @@
   "name": "Terre d'Hermes",
   "family": "Woody",
   "gender": "Men",
-  "price": 3000,
-  "price30": 1500,
+  "price": 2500,
+  "price30": 1200,
   "badge": "New",
   "img": "img/terre-d-hermes.webp",
   "tagline": "Orange · Flint · Vetiver",
@@ -1499,15 +1499,15 @@
   "img10": "img/terre-d-hermes-10ml.webp",
   "img30": "img/terre-d-hermes-30ml.webp",
   "color": "#e9a93a",
-  "tier": "premium"
+  "tier": "classic"
  },
  {
   "id": "ganymede",
   "name": "Ganymede",
   "family": "Woody",
   "gender": "Unisex",
-  "price": 3500,
-  "price30": 2000,
+  "price": 3000,
+  "price30": 1500,
   "badge": "New",
   "img": "img/ganymede.webp",
   "tagline": "Mandarin · Violet · Akigalawood",
@@ -1570,7 +1570,7 @@
   "img30": "img/oud-intense-30ml.webp",
   "color": "#5a3b28",
   "oud": true,
-  "tier": "luxury"
+  "tier": "premium"
  },
  {
   "id": "royal-musk",
@@ -1680,7 +1680,7 @@
   "img30": "img/royal-oud-30ml.webp",
   "color": "#e8a53c",
   "oud": true,
-  "tier": "luxury"
+  "tier": "premium"
  },
  {
   "id": "oud-maracuja",
@@ -1718,7 +1718,7 @@
   "img30": "img/oud-maracuja-30ml.webp",
   "color": "#c0603a",
   "oud": true,
-  "tier": "luxury"
+  "tier": "premium"
  },
  {
   "id": "oud-wood",
@@ -1755,15 +1755,15 @@
   "img30": "img/oud-wood-30ml.webp",
   "color": "#6b4a36",
   "oud": true,
-  "tier": "luxury"
+  "tier": "premium"
  },
  {
   "id": "amber",
   "name": "Amber",
   "family": "Oriental",
   "gender": "Unisex",
-  "price": 3000,
-  "price30": 1500,
+  "price": 3500,
+  "price30": 2000,
   "badge": "New",
   "img": "img/amber.webp",
   "tagline": "Bergamot · Amber · Vanilla",
@@ -1797,8 +1797,8 @@
   "name": "Marj",
   "family": "Woody",
   "gender": "Unisex",
-  "price": 3500,
-  "price30": 2000,
+  "price": 3000,
+  "price30": 1500,
   "badge": "New",
   "img": "img/marj.webp",
   "tagline": "Bergamot · Rose · Oud",
@@ -1834,8 +1834,8 @@
   "name": "Althair",
   "family": "Oriental",
   "gender": "Unisex",
-  "price": 3500,
-  "price30": 2000,
+  "price": 3000,
+  "price30": 1500,
   "badge": "New",
   "img": "img/althair.webp",
   "tagline": "Orange Blossom · Bourbon Vanilla · Praline",
@@ -1898,15 +1898,15 @@
   "img10": "img/fan-di-fendi-10ml.webp",
   "img30": "img/fan-di-fendi-30ml.webp",
   "color": "#eab07a",
-  "tier": "premium"
+  "tier": "luxury"
  },
  {
   "id": "fawakeh",
   "name": "Fawakeh",
   "family": "Fresh",
   "gender": "Unisex",
-  "price": 3000,
-  "price30": 1500,
+  "price": 3500,
+  "price30": 2000,
   "badge": "New",
   "img": "img/fawakeh.webp",
   "tagline": "Mango · Strawberry · Musk",

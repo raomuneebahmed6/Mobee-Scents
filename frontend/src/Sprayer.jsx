@@ -1,34 +1,29 @@
 import { useEffect, useState } from 'react'
 import PHOTOS from './notePhotos.json'
+import SPOTS from './sprayer.json'
 import Spray from './Spray.jsx'
 import spraySound from './spraySound.js'
-import PUMPS from './pumps.json'
 
-// Press the sprayer: the cap lifts off, the bottle mists and the notes float out around it.
-// note name -> ingredient photo in /img/notes (first match wins), shared with brand/make_cards.py
+// Press the sprayer on the photograph: the real cap lifts off, a real pump is underneath, it mists and the notes float out.
 const photo = n => { const hit = PHOTOS.find(([k]) => new RegExp(k, 'i').test(n)); return `/img/notes/${hit ? hit[1] : 'musk'}.webp` }
-// scattered around and over the bottle, in the order the mist reaches them
-const SPOTS = [[18, 17], [40, 9], [68, 20], [86, 10], [24, 41], [82, 49], [11, 65], [34, 57], [67, 71], [36, 81], [87, 84], [55, 37], [13, 87], [90, 29], [63, 89]]
-export default function Sprayer({ p, size }) {
-  const [shots, setShots] = useState(0), open = shots > 0
+const PLACES = [[13, 16], [87, 14], [14, 36], [86, 34], [13, 56], [87, 54], [13, 76], [87, 74], [30, 90], [70, 90]]
+const box = ([x, y, w, h]) => ({ left: x / 10 + '%', top: y / 12.5 + '%', width: w / 10 + '%', height: h / 12.5 + '%' })
+export default function Sprayer({ p }) {
+  const [shots, setShots] = useState(0), open = shots > 0, s = SPOTS[p.id]
   useEffect(() => setShots(0), [p.id])
-  const src = p.img.replace('.webp', size === 50 ? '-cut.webp' : `-${size}ml-cut.webp`)
-  const notes = [...new Set([...p.top, ...p.heart, ...p.base])].slice(0, SPOTS.length)
-  const spray = () => { spraySound(); setShots(s => s + 1) }
-  const metal = size < 30 ? 'black' : PUMPS[p.id] || 'silver'
-  return (
-    <div className={'spr' + (open ? ' on' : '')}>
-      <div className={'flask s' + size}>
-        <img className="body" src={src} alt={`${p.name} impression perfume, ${size} ml bottle`} fetchPriority="high"/>
-        <span className="pump">
-          <img className="pbase" src={`/img/pump/${metal}-base.webp`} alt="" aria-hidden="true" width="400" height="520"/>
-          <img className="phead" key={'h' + shots} src={`/img/pump/${metal}-head.webp`} alt="" aria-hidden="true" width="400" height="520"/>
-          {open && <Spray key={shots}/>}
-        </span>
-        <button className="press" onClick={spray} aria-label={'Press the sprayer to see the notes of ' + p.name}/>
-      </div>
-      {!open && <button className="hint" onClick={spray}>Press the sprayer<i aria-hidden="true">↙</i></button>}
-      {open && <ul className="bubbles" aria-label="Fragrance notes">{notes.map((n, i) => <li key={n} style={{ left: SPOTS[i][0] + '%', top: `max(${SPOTS[i][1]}%, 56px)`, '--t': 200 + i * 260 + 'ms' }}><i aria-hidden="true"><img src={photo(n)} alt="" width="180" height="180"/></i><span>{n}</span></li>)}</ul>}
-      {open && <button className="shut" onClick={() => setShots(0)}>✕ Close notes</button>}
-    </div>)
+  if (!s) return null
+  const spray = () => { spraySound(); setShots(n => n + 1) }
+  const [x, y, w, h] = s.cap, pw = w * .94, ph = pw * 496 / 426, px = x + (w - pw) / 2, py = y + h - ph
+  const notes = [...new Set([...p.top, ...p.heart, ...p.base])].slice(0, PLACES.length)
+  return (<div className={'rs' + (open ? ' on' : '')}>
+    <img className="rs-wall" src={`/img/spray/${p.id}-wall.webp?v=2`} alt="" style={box(s.wall)}/>
+    <img className="rs-base" src={`/img/spray/pump-${s.metal}-base.webp`} alt="" style={box([px, py + ph * .4, pw, ph * .6])}/>
+    <img className="rs-head" key={'h' + shots} src={`/img/spray/pump-${s.metal}-head.webp`} alt="" style={box([px, py, pw, ph * .44])}/>
+    <img className="rs-cap" src={`/img/spray/${p.id}-cap.webp`} alt="" style={box(s.cap)}/>
+    {open && <span className="rs-mist" key={shots} style={{ left: (px + pw * .75) / 10 + '%', top: (py + ph * .15) / 12.5 + '%' }}><Spray/></span>}
+    <button className="rs-press" onClick={spray} aria-label={'Press the sprayer to see the notes of ' + p.name} style={box([x - 30, y - 20, w + 60, h + 40])}/>
+    {!open && <button className="rs-hint" onClick={spray}>Press to spray</button>}
+    {open && <ul className="bubbles" aria-label="Fragrance notes">{notes.map((n, i) => <li key={n} style={{ left: PLACES[i][0] + '%', top: PLACES[i][1] + '%', '--t': 200 + i * 200 + 'ms' }}><i aria-hidden="true"><img src={photo(n)} alt="" width="180" height="180"/></i><span>{n}</span></li>)}</ul>}
+    {open && <button className="rs-shut" onClick={() => setShots(0)}>Put the cap back</button>}
+  </div>)
 }

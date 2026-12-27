@@ -6,7 +6,7 @@ import { Card } from '../components.jsx'
 import Banner from '../Banner.jsx'
 import CollectionTiles from '../CollectionTiles.jsx'
 import { useSEO, useReveal } from '../seo.js'
-const FAM = ['All', 'Fresh', 'Woody', 'Oriental', 'Musk'], GEN = ['All', 'Men', 'Women', 'Unisex'], TIER = ['All', 'Luxury', 'Premium', 'Classic']
+const FAM = ['All', 'Fresh', 'Woody', 'Oriental', 'Musk'], GEN = ['All', 'Men', 'Women', 'Unisex'], TIER = ['All', 'Premium', 'Luxury', 'Classic']
 export default function Shop() {
   const [q] = useSearchParams(), [ps, setPs] = useState([]), [fam, setFam] = useState(q.get('f') || 'All'), [gen, setGen] = useState('All'), [sort, setSort] = useState(''), [tier, setTier] = useState('All')
   useEffect(() => { getProducts().then(setPs) }, []); useEffect(() => { setFam(q.get('f') || 'All') }, [q])

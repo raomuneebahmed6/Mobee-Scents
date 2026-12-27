@@ -5,10 +5,10 @@ import { inr, getProducts, waLink } from './api.js'
 import { useCart } from './cart.jsx'
 export const Price = ({ list, cls = '' }) => {
   const { sale, px } = useCart()
-  return <span className={'price ' + cls}><b>{inr(px(list))}</b>{sale.active && <><s>{inr(list)}</s><em className="off">−{sale.percent}%</em></>}</span>
+  return <span className={'price ' + cls}><b>{inr(px(list))}</b>{sale.active && <><s>{inr(list)}</s></>}</span>
 }
 export const Card = ({ p, i = 0 }) => {
-  const { add, sale } = useCart()
+  const { add, sale, px } = useCart()
   return (
     <article className="card" style={{ '--c': p.color }}>
       <div className="ph">
@@ -18,7 +18,7 @@ export const Card = ({ p, i = 0 }) => {
       </div>
       <Link to={`/product/${p.id}`} className="info">
         <h3>{p.name}</h3><small>{p.family} · {p.gender}</small>
-        <div className="pr"><Price list={p.price30}/><span>30 ml, or 50 ml for {inr(p.price)}</span></div>
+        <div className="pr"><Price list={p.price30}/><span><i>30 ml</i> 50 ml for <b>{inr(px(p.price))}</b></span></div>
       </Link>
     </article>)
 }
@@ -27,7 +27,6 @@ export function Drawer() {
   const { items, open, setOpen, setQty, total, saved, add } = useCart(), nav = useNavigate(), [ps, setPs] = useState([])
   useEffect(() => { getProducts().then(setPs) }, [])
   useEffect(() => { document.body.style.overflow = open ? 'hidden' : '' }, [open])
-  const free = S.general.freeShip, left = free - total, pct = Math.min(100, Math.round(total / free * 100))
   const more = ps.filter(p => !items.some(i => i.id === p.id)).slice(0, 2)
   const waText = 'Hi Mobee Scents, I want to order:\n' + items.map(i => `${i.qty} x ${i.name} (${i.label || i.size + ' ml'}) = ${inr(i.price * i.qty)}`).join('\n') + `\nSubtotal: ${inr(total)}`
   const body = useRef(null)
@@ -36,7 +35,6 @@ export function Drawer() {
     <div className={'scrim' + (open ? ' on' : '')} onClick={() => setOpen(false)}/>
     <aside className={'drawer' + (open ? ' on' : '')} aria-hidden={!open} aria-label="Shopping cart">
       <header><h3>Your cart</h3><button onClick={() => setOpen(false)} aria-label="Close">×</button></header>
-      <div className="ship"><p>{items.length === 0 ? `Free shipping on orders above ${inr(free)}` : left > 0 ? <>Add <b>{inr(left)}</b> more for <b>free shipping</b></> : <>🎉 You unlocked <b>free shipping</b></>}</p><i><u style={{ width: pct + '%' }}/></i></div>
       <div className="dbody" ref={body}>
         {!items.length && <p className="empty">Your cart is empty.<br/><Link to="/shop" onClick={() => setOpen(false)}>Browse perfumes →</Link></p>}
         {items.map(i => <div className="dline" key={i.key}><img src={i.img} alt=""/><div><b>{i.name}</b><span>{i.label || i.size + ' ml'}</span>

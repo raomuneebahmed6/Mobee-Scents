@@ -1,12 +1,12 @@
 // SEO collection pages. `test` filters the catalogue; copy is written to be useful, not stuffed.
 export const COLLECTIONS = [
-  { slug: 'mobee-luxury', name: 'Mobee Luxury', h1: 'Mobee Luxury Perfumes in Pakistan', test: p => p.tier === 'luxury',
-    desc: 'Mobee Luxury perfumes: 50 ml Rs. 3,500 and 30 ml Rs. 2,000, with 25 ml pure perfume oil in every 50 ml bottle. Delivery all over Pakistan.',
+  { slug: 'mobee-premium', name: 'Mobee Premium', h1: 'Mobee Premium Perfumes in Pakistan', test: p => p.tier === 'premium',
+    desc: 'Mobee Premium perfumes: 50 ml Rs. 3,500 and 30 ml Rs. 2,000, with 25 ml pure perfume oil in every 50 ml bottle. Delivery all over Pakistan.',
     intro: 'Our richest mix: ouds, leathers and niche-style scents with the most perfume oil.',
     body: ['What is in the bottle', 'Every 50 ml bottle holds 25 ml of pure perfume oil and 25 ml of solution. Half of it is oil, for the strongest trail we make.'],
     faq: [['What does it cost?', 'Rs. 3,500 for 50 ml and Rs. 2,000 for 30 ml, before any sale.'], ['Can I try one first?', 'Yes. Every fragrance has 5 ml and 10 ml tester sizes.']] },
-  { slug: 'mobee-premium', name: 'Mobee Premium', h1: 'Mobee Premium Perfumes in Pakistan', test: p => p.tier === 'premium',
-    desc: 'Mobee Premium perfumes: 50 ml Rs. 3,000 and 30 ml Rs. 1,500, with 20 ml pure perfume oil in every 50 ml bottle. Delivery all over Pakistan.',
+  { slug: 'mobee-luxury', name: 'Mobee Luxury', h1: 'Mobee Luxury Perfumes in Pakistan', test: p => p.tier === 'luxury',
+    desc: 'Mobee Luxury perfumes: 50 ml Rs. 3,000 and 30 ml Rs. 1,500, with 20 ml pure perfume oil in every 50 ml bottle. Delivery all over Pakistan.',
     intro: 'Designer-style favourites for men and women, in a strong everyday mix.',
     body: ['What is in the bottle', 'Every 50 ml bottle holds 20 ml of pure perfume oil and 30 ml of solution. A rich mix at a middle price.'],
     faq: [['What does it cost?', 'Rs. 3,000 for 50 ml and Rs. 1,500 for 30 ml, before any sale.'], ['Can I try one first?', 'Yes. Every fragrance has 5 ml and 10 ml tester sizes.']] },
@@ -59,7 +59,7 @@ export const COLLECTIONS = [
     desc: 'Perfumes under Rs. 3,000 in Pakistan. Our 30 ml bottles start from Rs. 1,200, delivered nationwide.',
     intro: 'Good perfume does not need a big budget. Every Mobee Scents fragrance is available in a 30 ml bottle under Rs. 3,000, and testers start much lower.',
     body: ['Getting the most for your budget', 'Start with a 30 ml bottle or a tester box, find the one you reach for most, then move to 50 ml for better value per millilitre.'],
-    faq: [['What is the cheapest way to try a perfume?', 'A 5 ml tester. A tester pack holds six 5 ml or five 10 ml sprays that you choose yourself.'], ['Is shipping free?', 'Orders above Rs. 3,500 get free shipping. A flat fee applies below that.']] },
+    faq: [['What is the cheapest way to try a perfume?', 'A 5 ml tester. A tester pack holds six 5 ml or five 10 ml sprays that you choose yourself.'], ['Is shipping free?', 'A flat shipping fee applies at checkout.']] },
 ]
 export const bySlug = s => COLLECTIONS.find(c => c.slug === s)
 // Hidden ones keep their page but are left out of the menu, tiles and footer. Remove `hidden` to bring one back.

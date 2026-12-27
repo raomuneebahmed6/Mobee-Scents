@@ -16,7 +16,7 @@ export const S = {
     footer: 'Mobee Scents is a perfume brand from Lahore. We make impression Eau de Parfum inspired by the scents you already love, in 5 ml, 10 ml, 30 ml and 50 ml, delivered all over Pakistan.',
   },
   payment: { numbers: ['0300 6622266', '0326 7427474'], accountName: '', methods: ['Easypaisa', 'JazzCash'] },
-  ticker: ['Pay in advance by Easypaisa or JazzCash', 'Free shipping above Rs. 3,500', 'Testers from Rs. 350', 'Lahore, Karachi and Islamabad in 1–3 days'],
+  ticker: ['Pay in advance by Easypaisa or JazzCash', 'Testers from Rs. 350', 'Lahore, Karachi and Islamabad in 1–3 days'],
   slides: [
     { id: 'winter-sale', name: 'Winter Sale', line: '10% off everything', text: 'Warm scents for cold evenings', to: '/shop', cta: 'Shop the sale', left: true },
     { id: 'christmas-sale', name: 'Christmas Gifts', line: '10% off gift boxes too', text: 'Fill a box with the scents they love', to: '/gifts', cta: 'Make a gift box', left: true },
@@ -41,7 +41,7 @@ export const S = {
   trust: {
     oil: '25 ml', oilLabel: 'pure perfume oil', solution: '25 ml', solutionLabel: 'solution', caption: 'in every 50 ml bottle',
     points: [
-      ['You know what is inside', 'A 50 ml bottle holds 25 ml pure perfume oil in Luxury, 20 ml in Premium and 15 ml in Classic. The rest is solution.'],
+      ['You know what is inside', 'A 50 ml bottle holds 25 ml pure perfume oil in Premium, 20 ml in Luxury and 15 ml in Classic. The rest is solution.'],
       ['Every order has a number', 'Order here, pay by Easypaisa or JazzCash, then send us the screenshot with your order number. Track the parcel any time.'],
       ['Test before the big bottle', '5 ml testers from Rs. 350. Wear it for a day, then decide.'],
       ['Quick dispatch, 7 day returns', 'Packed in 24 to 48 hours after payment. Unopened bottles can come back within 7 days.'],
@@ -54,7 +54,7 @@ export const S = {
   custom: { bannerTitle: 'Make your own perfume', bannerText: 'Choose what goes in it. We will confirm the price and time on WhatsApp before we make it.', note: 'Custom perfumes are made after advance payment.' },
   contact: { seo: CONTACT_SEO, bannerTitle: 'Contact us', bannerText: 'Questions about a scent, an order or a return? Write to us and a person will answer.', formTitle: 'Send a message', followTitle: 'Follow us', visitNote: 'Delivery all over Pakistan' },
   product: {
-    assure: ['50 ml holds 25 ml perfume oil', 'Dispatched in 24–48 hours', 'Free shipping above Rs. 3,500', '7 day returns, unopened'],
+    assure: ['50 ml holds 25 ml perfume oil', 'Dispatched in 24–48 hours', '7 day returns, unopened'],
     delivery: 'Dispatched in 24–48 hours. 1–3 business days to Lahore, Karachi, Islamabad and Rawalpindi, 3–5 days elsewhere. Payment is in advance. Unopened bottles can be returned within 7 days.',
   },
   collections: COLLECTIONS,

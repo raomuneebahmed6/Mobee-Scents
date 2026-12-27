@@ -105,8 +105,8 @@ function deliveryEach($bills) {
 
 // how much oil a bottle gets when the order does not say: it changes with the customer
 function usualOil($product, $ml) {
-  $by = [50 => ['luxury' => 25, 'premium' => 20, 'classic' => 15], 30 => ['luxury' => 15, 'premium' => 12, 'classic' => 9]];
-  if (isset($by[$ml])) return $by[$ml][$product['tier'] ?? 'premium'] ?? $by[$ml]['premium'];
+  $by = [50 => [3500 => 25, 3000 => 20, 2500 => 15], 30 => [3500 => 15, 3000 => 12, 2500 => 9]]; // by the 50 ml price
+  if (isset($by[$ml])) return $by[$ml][(int)($product['price'] ?? 3000)] ?? $by[$ml][3000];
   return $ml / 2; // a 10 ml tester takes 5 ml
 }
 

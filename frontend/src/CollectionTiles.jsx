@@ -18,7 +18,7 @@ const ICON = {
   value: <><path d="M3 12V3h9l9 9-9 9z"/><circle cx="7.500" cy="7.500" r="1.500"/></>,
 }
 export default function CollectionTiles({ skip }) {
-  return (<div className="ctiles">{SHOWN.filter(c => c.slug !== skip).map(c => { const k = COLLECTION_BANNER[c.slug], icon = c.slug.startsWith('mobee-') ? c.slug.slice(6) : k; return (
+  return (<div className="ctiles">{SHOWN.filter(c => c.slug !== skip).map(c => { const k = COLLECTION_BANNER[c.slug], icon = c.slug === 'mobee-premium' ? 'luxury' : c.slug === 'mobee-luxury' ? 'premium' : c.slug === 'mobee-classic' ? 'classic' : k; return (
     <Link key={c.slug} to={'/collection/' + c.slug}>
       <img src={`/img/banners/${k}-m.webp?v=7`} alt="" width="976" height="700" loading="lazy"/>
       <i><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{ICON[icon]}</svg></i>
