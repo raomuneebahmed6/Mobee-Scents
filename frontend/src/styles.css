@@ -365,7 +365,7 @@ footer{background:#000;color:#fff;display:grid;grid-template-columns:2fr 1fr 1.3
 .revnone{color:var(--mut);margin:0}
 @media(max-width:900px){.pduo{grid-template-columns:1fr;gap:34px}}
 /* home banner slider */
-.hslide{position:relative;aspect-ratio:12/5;max-height:calc(100vh - 110px);width:100%;overflow:hidden;background:#140306;container-type:inline-size}
+.hslide{position:relative;aspect-ratio:12/5;max-height:max(calc(100vh - 110px),33.4vw);width:100%;overflow:hidden;background:#140306;container-type:inline-size}
 .hs{position:absolute;inset:0;opacity:0;visibility:hidden;transition:opacity .9s,visibility .9s;color:#fff}.hs.on{opacity:1;visibility:visible}.hs:hover{text-decoration:none}
 .hs picture,.hs img{display:block;width:100%;height:100%}.hs img{object-fit:cover;object-position:left center;transform:scale(1.07);transition:transform 6s ease-out}.hs.on img{transform:scale(1)}
 .hstext{position:absolute;right:8%;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;align-items:flex-end;text-align:right;max-width:56%}
