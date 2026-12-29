@@ -774,3 +774,10 @@ body.winter footer:has(.fbig){background-image:linear-gradient(#0d2547,#08101f 6
 @keyframes flyout{0%{left:var(--sx);top:var(--sy);opacity:0;scale:.12;filter:blur(6px)}30%{opacity:1}100%{opacity:1;scale:1;filter:blur(0)}}
 /* No slanted writing anywhere (owner's rule) */
 em,i,address,cite,dfn,var{font-style:normal}
+/* blog article */
+.article .by{color:var(--mut);font-size:14px;margin:-18px 0 18px}
+.article .answer{background:#f7f3ea;border-left:4px solid #b8954f;border-radius:14px;padding:18px 20px;font-size:17px;line-height:1.65}
+.article section p+p{margin-top:10px}.article ul{padding-left:20px;margin:10px 0}.article li{margin:4px 0}
+.article li a{text-decoration:underline;font-weight:500}
+.article h3{font-size:18px;margin:16px 0 4px}.qa1 p{margin:0}
+.cmpw{overflow-x:auto;margin:20px 0}.cmpt{width:100%;border-collapse:collapse;font-size:14px}.cmpt th,.cmpt td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}.cmpt thead th{background:#000;color:#fff}

@@ -42,6 +42,7 @@ $root = realpath(__DIR__ . '/..');
 $statuses = ['new', 'paid', 'packed', 'shipped', 'delivered', 'cancelled'];
 $orders = fn() => array_reverse(array_map(function ($o) { if ($o['status'] === 'placed') $o['status'] = 'new'; return $o; }, read('orders')));
 if (str_starts_with($act, 'cost')) { require __DIR__ . '/costing.php'; costing($act, $in, $post); }
+if (str_starts_with($act, 'gsc')) { require __DIR__ . '/search.php'; search($act, $in, $post); }
 $reviews = fn() => array_reverse(array_map(function ($r) { unset($r['ip']); return $r; }, read('reviews')));
 
 // every picture on the site, and which ones the owner has replaced

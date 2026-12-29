@@ -27,8 +27,11 @@ export function productSEO(p) {
   return { title, desc, ld, url, img }
 }
 
-export const postLd = p => ({ '@context': 'https://schema.org', '@type': 'BlogPosting', headline: p.title, description: p.desc, datePublished: p.date,
-  image: `${SITE}/img/${p.img}.webp`, mainEntityOfPage: `${SITE}/blog/${p.slug}`, author: { '@type': 'Organization', name: 'Mobee Scents' }, publisher: { '@type': 'Organization', name: 'Mobee Scents' } })
+export const postLd = p => ({ '@context': 'https://schema.org', '@graph': [
+  { '@type': 'BlogPosting', headline: p.title, description: p.desc, datePublished: p.date, dateModified: p.updated,
+    image: `${SITE}/img/${p.img}.webp`, mainEntityOfPage: `${SITE}/blog/${p.slug}`, author: { '@type': 'Organization', name: 'Mobee Scents', url: SITE + '/about' }, publisher: { '@type': 'Organization', name: 'Mobee Scents' } },
+  { '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Blog', '/blog'], [p.title, '/blog/' + p.slug]].map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + u })) },
+  { '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] })
 
 export const homeLd = faq => ({ '@context': 'https://schema.org', '@graph': [
   { '@type': 'Organization', name: 'Mobee Scents', foundingDate: '2026-04', url: SITE + '/', sameAs: ['https://www.instagram.com/mobeescents/', 'https://www.facebook.com/profile.php?id=61593584866396'], logo: SITE + '/img/logo-black.png', telephone: '+923006622266', email: 'mobeescents@gmail.com', address: { '@type': 'PostalAddress', streetAddress: 'Gulberg III', addressLocality: 'Lahore', addressCountry: 'PK' } },

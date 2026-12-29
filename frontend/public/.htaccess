@@ -16,15 +16,15 @@ RewriteRule ^(img/.+\.(webp|png))$ uploads/override/$1 [L]
 # serve the prerendered page for /shop, /product/x, /collection/x
 RewriteCond %{DOCUMENT_ROOT}/$1.html -f
 RewriteRule ^(.+)$ $1.html [L]
-RewriteCond %{REQUEST_URI} !^/assets/
-RewriteCond %{REQUEST_URI} !^/api/
-RewriteCond %{REQUEST_URI} !^/data/
+# the cart and order tracking exist only in the app; any other unknown address is a real "not found"
+RewriteRule ^(cart|track)$ index.html [L]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
-RewriteRule ^ index.html [L]
+RewriteRule ^ - [R=404,L]
+ErrorDocument 404 /404.html
 # pages are always re-checked, so an update never leaves a visitor with an old page that asks for files that are gone
 <IfModule mod_headers.c>
-<FilesMatch "(\.html|^admin(-hisab|-parse)?\.(js|css)|site-defaults\.json)$">
+<FilesMatch "(\.html|^admin(-hisab|-parse|-search)?\.(js|css)|site-defaults\.json)$">
 Header set Cache-Control "no-cache"
 </FilesMatch>
 </IfModule>
