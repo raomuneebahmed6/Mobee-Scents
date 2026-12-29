@@ -208,16 +208,18 @@ function buildStats($m) {
       $vals = $r['data'][0]['values'] ?? []; if (!$vals) continue;
       $fb['totals'][$key] = $how === 'sum' ? (int)array_sum(array_column($vals, 'value')) : (int)(end($vals)['value'] ?? 0);
     }
-    $r = graph('GET', "{$m['pageId']}/video_reels", ['fields' => 'id,description,created_time,permalink_url,views,likes.summary(true).limit(0),comments.summary(true).limit(0)', 'limit' => 12], $pt, $v);
+    $r = graph('GET', "{$m['pageId']}/video_reels", ['fields' => 'id,description,created_time,permalink_url,picture,views,likes.summary(true).limit(0),comments.summary(true).limit(0)', 'limit' => 12], $pt, $v);
     if (isset($r['error'])) $out['errors'][] = 'Facebook reels: ' . $r['error'];
-    foreach ($r['data'] ?? [] as $x) { $u = $x['permalink_url'] ?? ''; $fb['items'][] = ['kind' => 'Reel', 'text' => mb_substr($x['description'] ?? '', 0, 70), 'at' => $x['created_time'] ?? '', 'url' => str_starts_with($u, '/') ? 'https://www.facebook.com' . $u : $u, 'views' => $x['views'] ?? null, 'likes' => $x['likes']['summary']['total_count'] ?? 0, 'comments' => $x['comments']['summary']['total_count'] ?? 0]; }
-    $r = graph('GET', "{$m['pageId']}/published_posts", ['fields' => 'message,created_time,permalink_url,attachments{media_type},reactions.summary(true).limit(0),comments.summary(true).limit(0)', 'limit' => 20], $pt, $v);
-    if (isset($r['error'])) $out['errors'][] = 'Facebook posts: ' . $r['error'];
-    $n = 0;
-    foreach ($r['data'] ?? [] as $x) {
-      if (($x['attachments']['data'][0]['media_type'] ?? '') === 'video' || $n >= 10) continue; // videos are already in the reels list
-      $i = graph('GET', "{$x['id']}/insights", ['metric' => 'post_media_view'], $pt, $v); $n++;
-      $fb['items'][] = ['kind' => 'Post', 'text' => mb_substr($x['message'] ?? '', 0, 70), 'at' => $x['created_time'] ?? '', 'url' => $x['permalink_url'] ?? '', 'views' => isset($i['error']) ? null : metric($i, 'post_media_view'), 'likes' => $x['reactions']['summary']['total_count'] ?? 0, 'comments' => $x['comments']['summary']['total_count'] ?? 0];
+    foreach ($r['data'] ?? [] as $x) { $u = $x['permalink_url'] ?? ''; $fb['items'][] = ['kind' => 'Reel', 'img' => $x['picture'] ?? '', 'text' => mb_substr($x['description'] ?? '', 0, 70), 'at' => $x['created_time'] ?? '', 'url' => str_starts_with($u, '/') ? 'https://www.facebook.com' . $u : $u, 'views' => $x['views'] ?? null, 'likes' => $x['likes']['summary']['total_count'] ?? 0, 'comments' => $x['comments']['summary']['total_count'] ?? 0]; }
+    // Listing the Page's posts needs a permission this token does not have, so the posts the portal itself sent are looked up one by one.
+    $mine = array_filter(team()['items'], fn($it) => ($it['type'] ?? '') !== 'story' && is_string($it['posted']['facebook'] ?? null) && !isVideo($it['media'][0] ?? ''));
+    usort($mine, fn($a, $b) => strcmp($b['publishedAt'] ?? '', $a['publishedAt'] ?? ''));
+    foreach (array_slice($mine, 0, 10) as $it) {
+      $id = $it['posted']['facebook'];
+      $i = graph('GET', "$id/insights", ['metric' => 'post_media_view,post_reactions_by_type_total'], $pt, $v);
+      $likes = null;
+      foreach ($i['data'] ?? [] as $d) if (($d['name'] ?? '') === 'post_reactions_by_type_total') $likes = (int)array_sum((array)($d['values'][0]['value'] ?? []));
+      $fb['items'][] = ['kind' => 'Post', 'img' => $it['media'][0] ?? '', 'text' => mb_substr($it['caption'] ?? '', 0, 70), 'at' => $it['publishedAt'] ?? '', 'url' => 'https://www.facebook.com/' . $id, 'views' => isset($i['error']) ? null : metric($i, 'post_media_view'), 'likes' => $likes, 'comments' => null];
     }
     $out['fb'] = $fb;
   }
@@ -230,11 +232,11 @@ function buildStats($m) {
       if (isset($r['error'])) { $out['errors'][] = "Instagram $key: " . $r['error']; continue; }
       $n = metric($r, $name); if ($n !== null) $ig['totals'][$key] = $n;
     }
-    $r = graph('GET', "{$m['igId']}/media", ['fields' => 'id,caption,media_product_type,permalink,timestamp,like_count,comments_count', 'limit' => 20], $m['token'], $v);
+    $r = graph('GET', "{$m['igId']}/media", ['fields' => 'id,caption,media_type,media_url,thumbnail_url,media_product_type,permalink,timestamp,like_count,comments_count', 'limit' => 20], $m['token'], $v);
     if (isset($r['error'])) $out['errors'][] = 'Instagram posts: ' . $r['error'];
     foreach ($r['data'] ?? [] as $x) {
       $i = graph('GET', "{$x['id']}/insights", ['metric' => 'views'], $m['token'], $v);
-      $ig['items'][] = ['kind' => ($x['media_product_type'] ?? '') === 'REELS' ? 'Reel' : 'Post', 'text' => mb_substr($x['caption'] ?? '', 0, 70), 'at' => $x['timestamp'] ?? '', 'url' => $x['permalink'] ?? '', 'views' => isset($i['error']) ? null : metric($i, 'views'), 'likes' => $x['like_count'] ?? 0, 'comments' => $x['comments_count'] ?? 0];
+      $ig['items'][] = ['img' => ($x['media_type'] ?? '') === 'VIDEO' ? ($x['thumbnail_url'] ?? '') : ($x['media_url'] ?? $x['thumbnail_url'] ?? ''), 'kind' => ($x['media_product_type'] ?? '') === 'REELS' ? 'Reel' : 'Post', 'text' => mb_substr($x['caption'] ?? '', 0, 70), 'at' => $x['timestamp'] ?? '', 'url' => $x['permalink'] ?? '', 'views' => isset($i['error']) ? null : metric($i, 'views'), 'likes' => $x['like_count'] ?? 0, 'comments' => $x['comments_count'] ?? 0];
     }
     $out['ig'] = $ig;
   }
