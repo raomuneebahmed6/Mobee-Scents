@@ -142,6 +142,32 @@ function results() {
     h('small', 'Updated ' + ago(c.at))]
 }
 
+// Views and followers from Facebook and Instagram, side by side.
+let STATS = null, statsBusy = false
+async function stats(m) {
+  const n = v => v === null || v === undefined ? '-' : Number(v).toLocaleString('en-IN')
+  const card = (name, d) => d ? h('div.panel', panelTitle(name === 'Facebook' ? 'chat' : 'pictures', name + ' · last 28 days'),
+    [['Followers', d.followers], ['Views', d.totals.views], ['People who saw', d.totals.viewers], ['Likes, comments, shares', d.totals.interactions], ['Profile visits', d.totals.visits]].map(([l, v]) => h('div.tr', h('span', l), h('b', n(v))))) : h('div.panel', empty(name + ' is not connected.', 'connect'))
+  const list = (title, d, kind) => { const L = (d?.items || []).filter(x => x.kind === kind); return h('div.panel', h('h3', title), L.length ? L.map(x => h('div.tr', h('span', h('a', { href: x.url, target: '_blank', rel: 'noreferrer' }, x.text || '(no text)'), h('br'), h('small', when(x.at))), h('small', h('b', n(x.views) + ' views'), ' · ' + n(x.likes) + ' likes · ' + n(x.comments) + ' comments'))) : h('small', 'Nothing to show yet.')) }
+  const paint = () => {
+    const s = STATS
+    m.replaceChildren(
+      title('Stats', 'Views on Facebook and Instagram. Meta can be a day behind.', h('button', { disabled: statsBusy, onclick: () => load(true) }, statsBusy ? 'Getting numbers…' : 'Refresh')),
+      ...(!s ? [h('div.panel', empty(statsBusy ? 'Asking Meta for the numbers. This can take a minute.' : 'No numbers yet. Press Refresh.', 'chat'))] : [
+        h('div.cols', card('Facebook', s.fb), card('Instagram', s.ig)),
+        h('div.cols', list('Facebook reels', s.fb, 'Reel'), list('Instagram reels', s.ig, 'Reel')),
+        h('div.cols', list('Facebook posts', s.fb, 'Post'), list('Instagram posts', s.ig, 'Post')),
+        s.errors?.length ? h('details', h('summary', 'Meta did not give some numbers (' + s.errors.length + ')'), s.errors.map(e => h('p.bad', e))) : '',
+        h('small', 'Updated ' + ago(s.at))].filter(Boolean)))
+  }
+  const load = async refresh => {
+    statsBusy = true; paint()
+    try { STATS = await tapi('stats', { refresh }) } catch (e) { toast(e.message, true) }
+    statsBusy = false; if (location.hash.startsWith('#stats')) paint()
+  }
+  if (statsBusy) paint(); else load(false)
+}
+
 // Simple review page: what is ready to post, what the team made, what is done.
 const READY_TABS = [['ready', 'Ready to post'], ['scheduled', 'Scheduled'], ['done', 'Posted'], ['made', 'Made by the team']]
 const tagsOf = t => [...new Set((t || '').match(/#[\p{L}\p{N}_]+/gu) || [])]

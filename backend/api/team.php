@@ -90,9 +90,9 @@ function absUrl($u) { return str_starts_with($u, 'http') ? $u : 'https://mobeesc
 function isVideo($u) { return (bool)preg_match('/\.(mp4|mov)(\?|$)/i', $u); }
 
 // ---- Meta Graph API ----
-function graph($method, $path, $params, $token) {
+function graph($method, $path, $params, $token, $ver = 'v21.0') {
   if (!function_exists('curl_init')) return ['error' => 'The server has no cURL'];
-  $url = 'https://graph.facebook.com/v21.0/' . ltrim($path, '/'); $params['access_token'] = $token;
+  $url = 'https://graph.facebook.com/' . $ver . '/' . ltrim($path, '/'); $params['access_token'] = $token;
   $c = curl_init($method === 'GET' ? $url . '?' . http_build_query($params) : $url);
   curl_setopt_array($c, [CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 60]);
   if ($method === 'POST') { curl_setopt($c, CURLOPT_POST, true); curl_setopt($c, CURLOPT_POSTFIELDS, http_build_query($params)); }
@@ -184,6 +184,62 @@ function runDue() {
     tchange(function (&$t) use ($id, $res) { applyResult($t, $id, $res); }); $n++;
   }
   return $n;
+}
+
+// ---- Facebook and Instagram numbers for the Stats page. Read only: nothing here posts or changes anything. ----
+function metric($d, $name) { // one number out of an insights answer, whichever shape Meta used
+  foreach ($d['data'] ?? [] as $x) if (($x['name'] ?? '') === $name) {
+    if (isset($x['total_value']['value'])) return (int)$x['total_value']['value'];
+    $v = $x['values'] ?? []; $last = end($v); return (int)($last['value'] ?? 0);
+  }
+  return null;
+}
+function buildStats($m) {
+  $v = 'v23.0'; $out = ['at' => date('c'), 'errors' => [], 'fb' => null, 'ig' => null];
+  $since = time() - 28 * 86400; $until = time();
+  if (!empty($m['pageId'])) {
+    $g = graph('GET', $m['pageId'], ['fields' => 'access_token'], $m['token']); $pt = $g['access_token'] ?? $m['token'];
+    $p = graph('GET', $m['pageId'], ['fields' => 'name,followers_count'], $pt, $v);
+    $fb = ['name' => $p['name'] ?? '', 'followers' => $p['followers_count'] ?? null, 'totals' => [], 'items' => []];
+    if (isset($p['error'])) $out['errors'][] = 'Facebook page: ' . $p['error'];
+    foreach (['views' => ['page_media_view', 'sum'], 'viewers' => ['page_total_media_view_unique', 'days_28'], 'interactions' => ['page_post_engagements', 'sum'], 'visits' => ['page_views_total', 'sum']] as $key => [$name, $how]) {
+      $r = graph('GET', "{$m['pageId']}/insights", $how === 'sum' ? ['metric' => $name, 'period' => 'day', 'since' => $since, 'until' => $until] : ['metric' => $name, 'period' => $how], $pt, $v);
+      if (isset($r['error'])) { $out['errors'][] = "Facebook $key: " . $r['error']; continue; }
+      $vals = $r['data'][0]['values'] ?? []; if (!$vals) continue;
+      $fb['totals'][$key] = $how === 'sum' ? (int)array_sum(array_column($vals, 'value')) : (int)(end($vals)['value'] ?? 0);
+    }
+    $r = graph('GET', "{$m['pageId']}/video_reels", ['fields' => 'id,description,created_time,permalink_url,views,likes.summary(true).limit(0),comments.summary(true).limit(0)', 'limit' => 12], $pt, $v);
+    if (isset($r['error'])) $out['errors'][] = 'Facebook reels: ' . $r['error'];
+    foreach ($r['data'] ?? [] as $x) { $u = $x['permalink_url'] ?? ''; $fb['items'][] = ['kind' => 'Reel', 'text' => mb_substr($x['description'] ?? '', 0, 70), 'at' => $x['created_time'] ?? '', 'url' => str_starts_with($u, '/') ? 'https://www.facebook.com' . $u : $u, 'views' => $x['views'] ?? null, 'likes' => $x['likes']['summary']['total_count'] ?? 0, 'comments' => $x['comments']['summary']['total_count'] ?? 0]; }
+    $r = graph('GET', "{$m['pageId']}/published_posts", ['fields' => 'message,created_time,permalink_url,attachments{media_type},reactions.summary(true).limit(0),comments.summary(true).limit(0)', 'limit' => 20], $pt, $v);
+    if (isset($r['error'])) $out['errors'][] = 'Facebook posts: ' . $r['error'];
+    $n = 0;
+    foreach ($r['data'] ?? [] as $x) {
+      if (($x['attachments']['data'][0]['media_type'] ?? '') === 'video' || $n >= 10) continue; // videos are already in the reels list
+      $i = graph('GET', "{$x['id']}/insights", ['metric' => 'post_media_view'], $pt, $v); $n++;
+      $fb['items'][] = ['kind' => 'Post', 'text' => mb_substr($x['message'] ?? '', 0, 70), 'at' => $x['created_time'] ?? '', 'url' => $x['permalink_url'] ?? '', 'views' => isset($i['error']) ? null : metric($i, 'post_media_view'), 'likes' => $x['reactions']['summary']['total_count'] ?? 0, 'comments' => $x['comments']['summary']['total_count'] ?? 0];
+    }
+    $out['fb'] = $fb;
+  }
+  if (!empty($m['igId'])) {
+    $p = graph('GET', $m['igId'], ['fields' => 'username,followers_count,media_count'], $m['token'], $v);
+    $ig = ['name' => $p['username'] ?? '', 'followers' => $p['followers_count'] ?? null, 'totals' => [], 'items' => []];
+    if (isset($p['error'])) $out['errors'][] = 'Instagram: ' . $p['error'];
+    foreach (['views' => 'views', 'viewers' => 'reach', 'interactions' => 'total_interactions', 'visits' => 'profile_views'] as $key => $name) {
+      $r = graph('GET', "{$m['igId']}/insights", ['metric' => $name, 'metric_type' => 'total_value', 'period' => 'day', 'since' => $since, 'until' => $until], $m['token'], $v);
+      if (isset($r['error'])) { $out['errors'][] = "Instagram $key: " . $r['error']; continue; }
+      $n = metric($r, $name); if ($n !== null) $ig['totals'][$key] = $n;
+    }
+    $r = graph('GET', "{$m['igId']}/media", ['fields' => 'id,caption,media_product_type,permalink,timestamp,like_count,comments_count', 'limit' => 20], $m['token'], $v);
+    if (isset($r['error'])) $out['errors'][] = 'Instagram posts: ' . $r['error'];
+    foreach ($r['data'] ?? [] as $x) {
+      $i = graph('GET', "{$x['id']}/insights", ['metric' => 'views'], $m['token'], $v);
+      $ig['items'][] = ['kind' => ($x['media_product_type'] ?? '') === 'REELS' ? 'Reel' : 'Post', 'text' => mb_substr($x['caption'] ?? '', 0, 70), 'at' => $x['timestamp'] ?? '', 'url' => $x['permalink'] ?? '', 'views' => isset($i['error']) ? null : metric($i, 'views'), 'likes' => $x['like_count'] ?? 0, 'comments' => $x['comments_count'] ?? 0];
+    }
+    $out['ig'] = $ig;
+  }
+  $out['errors'] = array_slice(array_values(array_unique($out['errors'])), 0, 12);
+  return $out;
 }
 
 // ---- requests ----
@@ -332,6 +388,17 @@ switch ($act) {
     });
     if (!empty($in['token'])) refreshTokenInfo();
     out(publicState(team(), true));
+  }
+
+  case 'stats': { // Meta is asked at most once an hour unless the owner presses Refresh
+    if (!$owner) fail('Only the owner', 403);
+    $m = metaCfg(); if (empty($m['token'])) fail('Connect Meta first');
+    $old = team()['stats'] ?? null;
+    if ($old && empty($in['refresh']) && time() - strtotime($old['at']) < 3600) out($old);
+    @set_time_limit(180);
+    $new = buildStats($m);
+    tchange(function (&$t) use ($new) { $t['stats'] = $new; });
+    out($new);
   }
 
   case 'meta_check': {
