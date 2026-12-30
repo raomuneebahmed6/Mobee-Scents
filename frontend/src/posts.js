@@ -2,6 +2,24 @@
 // `sec` = [heading, [paragraphs], list?], `picks` = [product id, name, why]. Facts here must match the shop.
 const UPDATED = '2026-12-29'
 export const POSTS = [
+  { slug: 'office-perfumes-in-pakistan', date: '2026-12-31', updated: '2026-12-31', img: 'bleu-de-chanel', thumb: 'office',
+    title: 'Office perfumes: what to wear to work in Pakistan',
+    seoTitle: 'Best Office Perfumes in Pakistan | Mobee Scents',
+    desc: 'How to choose an office perfume in Pakistan: calm scents for men and women, how many sprays to use and what to keep for the evening.',
+    answer: 'At the office, choose a scent people notice only when they are close. Fresh citrus, clean musk and soft woods work well. Bleu de Chanel and Terre d\u2019Hermes suit men, Gucci Bloom and Romance by Rasasi suit women, and Silk Musk suits either. One or two sprays are enough.',
+    table: { head: ['Perfume', 'Style', 'For'], rows: [['Bleu de Chanel', 'Citrus, ginger, cedar', 'Men'], ['Terre d\u2019Hermes', 'Orange, pepper, vetiver', 'Men'], ['Gucci Bloom', 'Jasmine and tuberose', 'Women'], ['Romance by Rasasi', 'Peach, rose, musk', 'Women'], ['Silk Musk', 'White musk and iris', 'Men and women'], ['Royal Musk', 'Rose and white musk', 'Men and women']] },
+    sec: [
+      ['What makes a perfume right for work?', ['You sit close to other people for hours, often with the windows shut or the AC running. A scent that fills the room can give a colleague a headache. Pick something clean that stays near you.']],
+      ['How many sprays should you use?', ['Less than you think. You stop noticing your own perfume after a while, but the person next to you still does.'], ['One or two sprays on the neck or chest', 'No extra spraying at your desk', 'For a refresh, step out and add one spray', 'Before a meeting in a small room, skip the top up']],
+      ['Which scents suit summer and winter at work?', ['In summer, stay with citrus and light musk, such as Bleu de Chanel or Silk Musk. In winter you can go a little warmer. Dunhill Desire, with vanilla and musk, is one choice for cold mornings. Use a single spray.']],
+      ['What should you save for after work?', ['Heavy oud, strong tobacco and very sweet scents are better for dinners and weddings. If you go straight from the office to a function, carry a small spray of the richer scent and use it on the way out.']],
+      ['How can you choose without wasting money?', ['Wear a 5 ml or 10 ml tester for a full working day. Check it again after lunch. If you still like it by evening and nobody has complained, you have found your office scent.']],
+    ],
+    picks: [['bleu-de-chanel', 'Bleu de Chanel', 'fresh and tidy'], ['terre-d-hermes', 'Terre d\u2019Hermes', 'orange and vetiver'], ['silk-musk', 'Silk Musk', 'soft clean musk'], ['gucci-bloom', 'Gucci Bloom', 'white flowers'], ['rasasi-romance', 'Romance by Rasasi', 'fruity and gentle']],
+    faq: [['Is oud suitable for the office?', 'A light oud can work in winter with one spray. Strong oud is better for the evening.'],
+      ['Which is better for work, EDP or EDT?', 'Either can work. Our perfumes are Eau de Parfum, so start with one spray and add another only if it fades too early.'],
+      ['Are these the original brand perfumes?', 'No. They are impressions, inspired by the style of well known perfumes. We are not affiliated with the original brands.']] },
+
   { slug: 'long-lasting-perfumes-in-pakistan', date: '2026-12-30', updated: '2026-12-30', img: 'marj', thumb: 'long-lasting',
     title: 'Long lasting perfumes in Pakistan: what to look for',
     seoTitle: 'Long Lasting Perfumes in Pakistan | Mobee Scents',
