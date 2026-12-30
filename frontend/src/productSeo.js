@@ -16,8 +16,10 @@ export function productFaq(p) {
 
 export function productSEO(p) {
   const url = `${SITE}/product/${p.id}`, img = `${SITE}/img/${p.id}.webp`
-  const title = `${p.name} Impression Perfume, ${rs(p.price30)} in Pakistan | Mobee Scents`
-  const desc = `${p.name} impression Eau de Parfum for ${who(p)}. ${p.top.length ? `Notes of ${p.top.slice(0, 3).join(', ')}. ` : ''}30 ml ${rs(p.price30)}, 50 ml ${rs(p.price)}, testers from ${rs(p.t5)}. Delivery all over Pakistan.`
+  // the longest form that still fits in a search result
+  const title = [`${p.name} Impression Perfume in Pakistan | Mobee Scents`, `${p.name} Impression Perfume in Pakistan | Mobee`].find(t => t.length <= 60) || `${p.name} Impression Perfume | Mobee`
+  const short = n => `${p.name} impression perfume for ${who(p)}. ${n && p.top.length ? `Notes of ${p.top.slice(0, n).join(', ')}. ` : ''}30 ml ${rs(p.price30)}, testers from ${rs(p.t5)}. Delivery all over Pakistan.`
+  const desc = [3, 2, 1].map(short).find(d => d.length <= 160) || short(0)
   const ld = { '@context': 'https://schema.org', '@graph': [
     { '@type': 'Product', name: `${p.name} Impression Eau de Parfum`, sku: p.id, category: `${p.family} perfume`, image: [img, `${SITE}/img/${p.id}-30ml.webp`], description: p.story || desc, brand: { '@type': 'Brand', name: 'Mobee Scents' },
       offers: [[5, p.t5], [10, p.t10], [30, p.price30], [50, p.price]].map(([ml, price]) => ({ '@type': 'Offer', name: `${ml} ml`, sku: `${p.id}-${ml}`, url, priceCurrency: 'PKR', price, availability: 'https://schema.org/InStock', itemCondition: 'https://schema.org/NewCondition' })) },

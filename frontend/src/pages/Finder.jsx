@@ -44,7 +44,7 @@ function pick(products, a) {
 export default function Finder() {
   const [ps, setPs] = useState([]), [answers, setAnswers] = useState({}), [step, setStep] = useState(0), { add, px } = useCart()
   useEffect(() => { getProducts().then(setPs) }, [])
-  useSEO('Perfume Finder Quiz: Find Your Scent in Pakistan | Mobee Scents', 'Answer five quick questions and get three Mobee perfumes that suit you, with testers from Rs. 350.')
+  useSEO('Perfume Finder Quiz: Find Your Scent | Mobee Scents', 'Answer five quick questions and get three Mobee perfumes that suit you, with testers from Rs. 350.')
   const done = step >= QUESTIONS.length, results = done ? pick(ps, answers) : []
   const [key, question, options] = QUESTIONS[Math.min(step, QUESTIONS.length - 1)]
   const choose = v => { setAnswers({ ...answers, [key]: v }); setStep(step + 1) }

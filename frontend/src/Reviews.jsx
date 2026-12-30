@@ -27,7 +27,7 @@ export default function Reviews({ p }) {
       {list.length ? <Stars r={avg} n={list.length}/> : <p className="revnone">No reviews yet. Worn it? Be the first to tell others.</p>}
       <ul>{list.map((r, i) => <li key={i}>
         <span className="ava" aria-hidden="true">{r.name.charAt(0).toUpperCase()}</span>
-        <div><Stars r={r.rating} n={1}/><p className="who"><b>{r.name}</b>{r.city && ', ' + r.city} – {new Date(r.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p><p className="said">{r.text}</p></div></li>)}</ul>
+        <div><Stars r={r.rating} n={1}/><p className="who"><b>{r.name}</b>{r.city && ', ' + r.city}, {new Date(r.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</p><p className="said">{r.text}</p></div></li>)}</ul>
     </div>
     <div className="revbox">
       <h3>Add a review</h3>

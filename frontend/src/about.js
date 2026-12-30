@@ -1,6 +1,6 @@
 // The About page text, shared by the page and the prerendered HTML.
 export const ABOUT_SEO = {
-  title: 'About Mobee Scents | Long Lasting Impression Perfumes in Pakistan',
+  title: 'About Us: Impression Perfumes in Lahore | Mobee Scents',
   desc: 'The story of Mobee Scents: impression perfumes for men and women in Pakistan, started by a bhanja and his mamo. Testers from Rs. 350, delivery all over Pakistan.',
 }
 export const STORY_TITLE = 'Why I started Mobee Scents'
