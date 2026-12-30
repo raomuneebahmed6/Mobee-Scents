@@ -2,6 +2,7 @@
 // Google Search Console figures for the portal. The owner uploads the key file of a Google "service account"
 // that has been added as a user of the property; it stays in data/ (never served) and only reads.
 const GSC_SITE = 'https://mobeescents.com/';
+const GA_PROPERTY = '571991514';   // Google Analytics property of mobeescents.com (the same key reads it)
 
 function gscHttp($url, $headers, $body, $method = 'POST') {
   if (!function_exists('curl_init')) fail('The server cannot call Google (curl is missing)', 500);
@@ -54,7 +55,39 @@ function gscVerify($k) {
   if ($code >= 300) fail('Verified, but the property was not added: ' . $say($r, $code), 502);
 }
 
+// Visitor figures from Google Analytics for the last $days days (today included)
+function gaData($k, $days) {
+  $token = gscToken($k, 'https://www.googleapis.com/auth/analytics.readonly');
+  $range = [['startDate' => $days === 1 ? 'today' : ($days - 1) . 'daysAgo', 'endDate' => 'today']];
+  $report = function ($dims, $metrics, $limit, $byDate = false) use ($range) {
+    $r = ['dateRanges' => $range, 'metrics' => array_map(fn($m) => ['name' => $m], $metrics), 'limit' => $limit];
+    if ($dims) $r['dimensions'] = array_map(fn($d) => ['name' => $d], $dims);
+    if ($dims) $r['orderBys'] = $byDate ? [['dimension' => ['dimensionName' => $dims[0]], 'desc' => true]] : [['metric' => ['metricName' => $metrics[0]], 'desc' => true]];
+    return $r;
+  };
+  $all = ['activeUsers', 'sessions', 'screenPageViews'];
+  [$code, $r] = gscHttp('https://analyticsdata.googleapis.com/v1beta/properties/' . GA_PROPERTY . ':batchRunReports',
+    ['Authorization: Bearer ' . $token, 'Content-Type: application/json'],
+    json_encode(['requests' => [$report([], $all, 1), $report(['date'], $all, 100, true), $report(['pagePath'], ['screenPageViews', 'activeUsers'], 15),
+      $report(['sessionDefaultChannelGroup'], ['sessions', 'activeUsers'], 10), $report(['city'], ['activeUsers', 'sessions'], 10)]]));
+  if ($code === 403) fail('Google Analytics says this key has no access yet: ' . clean($r['error']['message'] ?? '', 160), 403);
+  if ($code !== 200) fail('Google Analytics error: ' . clean($r['error']['message'] ?? (string)$code, 160), 502);
+  $rows = fn($i) => array_map(fn($x) => ['key' => $x['dimensionValues'][0]['value'] ?? '', 'v' => array_map(fn($m) => (int)$m['value'], $x['metricValues'])], $r['reports'][$i]['rows'] ?? []);
+  return ['total' => $rows(0)[0]['v'] ?? [0, 0, 0], 'dates' => $rows(1), 'pages' => $rows(2), 'sources' => $rows(3), 'cities' => $rows(4)];
+}
+
 function search($act, $in, $post) {
+  if ($act === 'gsca') {
+    session_write_close();
+    $k = read('gsc');
+    if (empty($k['private_key'])) out(['connected' => false]);
+    $days = (int)($_GET['range'] ?? 7); if (!in_array($days, [1, 7, 14, 30, 90], true)) $days = 7;
+    $hit = read('gsc-cache')['ga' . $days] ?? null;
+    if ($hit && $hit['at'] > time() - 600) out($hit);
+    $data = ['connected' => true, 'email' => $k['client_email'], 'at' => time()] + gaData($k, $days);
+    change('gsc-cache', function (&$c) use ($data, $days) { $c['ga' . $days] = $data; });
+    out($data);
+  }
   if ($act === 'gscverify' && $post) {
     session_write_close();
     $k = read('gsc');

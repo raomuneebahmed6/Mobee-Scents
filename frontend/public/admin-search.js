@@ -57,3 +57,37 @@ function gscSetup() {
     } }, 'Connect')),
     h('p.note', 'Keep that file private. It is saved in the data folder, which visitors cannot open.'))
 }
+
+// "Google Analytics" page: visitors by date range, read with the same key
+let gaRange = 7
+async function ganalytics(m, sub) {
+  if (GSC_RANGES.some(r => r[0] === +sub)) gaRange = +sub
+  const box = h('div', h('p.boot', 'Asking Google...')), range = gaRange
+  m.append(title('Google Analytics', 'Who visits mobeescents.com and where they come from'),
+    h('div.tabs', GSC_RANGES.map(([d, l]) => h('a' + (d === range ? '.on' : ''), { href: '#ganalytics/' + d }, l))), box)
+  const setup = t => h('div.panel', panelTitle('connect', 'Not connected yet'), h('p', t), h('a.btn', { href: '#gsearch' }, 'Open Google Search'))
+  let d
+  try { d = await api('gsca&range=' + range) } catch (e) { box.replaceChildren(h('div.panel', h('p.bad', e.message))); return }
+  if (!box.isConnected) return
+  if (!d.connected) { box.replaceChildren(setup('Connect the Google key file on the Google Search page first.')); return }
+  const day = k => new Date(k.slice(0, 4) + '-' + k.slice(4, 6) + '-' + k.slice(6) + 'T00:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short', weekday: 'short' })
+  const card = (l, v, n) => h('div.stat', badge('eye'), h('small', l), h('b', String(v)), h('small', n))
+  const table = (heads, rows, none) => rows.length
+    ? h('div.scroll', h('table.gsct', h('thead', h('tr', heads.map(t => h('th', t)))), h('tbody', rows.map(([name, v]) => h('tr', h('td', name), v.map(n => h('td', String(n))))))))
+    : empty(none)
+  const days = [...d.dates].reverse(), max = Math.max(1, ...days.map(x => x.v[0]))
+  box.replaceChildren(
+    h('div.stats',
+      card('Visitors', d.total[0], 'people on the website'),
+      card('Visits', d.total[1], 'sessions'),
+      card('Page views', d.total[2], 'pages opened')),
+    h('div.panel', panelTitle('eye', 'Visitors, day by day'), days.length
+      ? [h('div.chart', days.map(x => h('i', { style: `height:${x.v[0] / max * 100}%`, title: `${day(x.key)}: ${x.v[0]} visitors` }))), h('div.axis', h('span', day(days[0].key)), h('span', day(days.at(-1).key)))]
+      : empty('Google has no visitors for these days yet. A new setup can take 24 to 48 hours.')),
+    h('div.panel', panelTitle('orders', 'Date wise'), table(['Date', 'Visitors', 'Visits', 'Page views'], d.dates.map(x => [day(x.key), x.v]), 'Nothing yet.')),
+    h('div.cols',
+      h('div.panel', panelTitle('connect', 'Where they came from'), table(['Source', 'Visits', 'Visitors'], d.sources.map(x => [x.key, x.v]), 'Nothing yet.')),
+      h('div.panel', panelTitle('eye', 'Cities'), table(['City', 'Visitors', 'Visits'], d.cities.map(x => [x.key, x.v]), 'Nothing yet.'))),
+    h('div.panel', panelTitle('eye', 'Most opened pages'), table(['Page', 'Views', 'Visitors'], d.pages.map(x => [x.key, x.v]), 'Nothing yet.')),
+    h('p.note', 'From Google Analytics, checked ' + when(d.at * 1000) + '.'))
+}
