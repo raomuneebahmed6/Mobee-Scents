@@ -3,20 +3,20 @@
 // that has been added as a user of the property; it stays in data/ (never served) and only reads.
 const GSC_SITE = 'https://mobeescents.com/';
 
-function gscHttp($url, $headers, $body) {
+function gscHttp($url, $headers, $body, $method = 'POST') {
   if (!function_exists('curl_init')) fail('The server cannot call Google (curl is missing)', 500);
   $c = curl_init($url);
-  curl_setopt_array($c, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => $headers, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20]);
+  curl_setopt_array($c, [CURLOPT_CUSTOMREQUEST => $method, CURLOPT_POSTFIELDS => $body, CURLOPT_HTTPHEADER => $headers, CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 20]);
   $r = curl_exec($c); $code = curl_getinfo($c, CURLINFO_HTTP_CODE); curl_close($c);
   if ($r === false) fail('Could not reach Google, try again', 502);
   return [$code, json_decode($r, true) ?: []];
 }
 
-function gscToken($k) {
+function gscToken($k, $scope = 'https://www.googleapis.com/auth/webmasters.readonly') {
   $b64 = fn($s) => rtrim(strtr(base64_encode($s), '+/', '-_'), '=');
   $now = time();
   $jwt = $b64(json_encode(['alg' => 'RS256', 'typ' => 'JWT'])) . '.' . $b64(json_encode([
-    'iss' => $k['client_email'], 'scope' => 'https://www.googleapis.com/auth/webmasters.readonly',
+    'iss' => $k['client_email'], 'scope' => $scope,
     'aud' => 'https://oauth2.googleapis.com/token', 'iat' => $now, 'exp' => $now + 3600]));
   if (!@openssl_sign($jwt, $sig, $k['private_key'], 'sha256WithRSAEncryption')) fail('The key file is not a valid Google key');
   [$code, $r] = gscHttp('https://oauth2.googleapis.com/token', ['Content-Type: application/x-www-form-urlencoded'],
@@ -35,7 +35,34 @@ function gscQuery($token, $from, $to, $dim, $limit) {
   return array_map(fn($x) => ['key' => $x['keys'][0] ?? '', 'clicks' => $x['clicks'], 'impressions' => $x['impressions'], 'ctr' => $x['ctr'], 'position' => $x['position']], $r['rows'] ?? []);
 }
 
+// Search Console often refuses to add a new service account as a user ("email not found"), so the account
+// proves ownership of the website itself: Google names a file, we put it on the site, Google reads it.
+function gscVerify($k) {
+  $token = gscToken($k, 'https://www.googleapis.com/auth/siteverification https://www.googleapis.com/auth/webmasters');
+  $head = ['Authorization: Bearer ' . $token, 'Content-Type: application/json'];
+  $site = ['type' => 'SITE', 'identifier' => GSC_SITE];
+  $api = 'https://www.googleapis.com/siteVerification/v1/';
+  $say = fn($r, $code) => clean($r['error']['message'] ?? (string)$code, 200);
+  [$code, $r] = gscHttp($api . 'token', $head, json_encode(['site' => $site, 'verificationMethod' => 'FILE']));
+  if ($code !== 200) fail('Google did not give a verification file: ' . $say($r, $code), 502);
+  $name = (string)($r['token'] ?? '');
+  if (!preg_match('/^google[a-z0-9]+\.html$/', $name)) fail('Google sent an unexpected file name', 502);
+  if (file_put_contents(__DIR__ . '/../' . $name, 'google-site-verification: ' . $name) === false) fail('Could not save the verification file on the website', 500);
+  [$code, $r] = gscHttp($api . 'webResource?verificationMethod=FILE', $head, json_encode(['site' => $site]));
+  if ($code !== 200) fail('Google could not verify the website: ' . $say($r, $code), 502);
+  [$code, $r] = gscHttp('https://www.googleapis.com/webmasters/v3/sites/' . rawurlencode(GSC_SITE), [$head[0], 'Content-Length: 0'], '', 'PUT');
+  if ($code >= 300) fail('Verified, but the property was not added: ' . $say($r, $code), 502);
+}
+
 function search($act, $in, $post) {
+  if ($act === 'gscverify' && $post) {
+    session_write_close();
+    $k = read('gsc');
+    if (empty($k['private_key'])) fail('Connect the key file first');
+    gscVerify($k);
+    change('gsc-cache', function (&$c) { $c = []; });
+    out(['ok' => true]);
+  }
   if ($act === 'gsckey' && $post) {
     if (!empty($in['remove'])) { change('gsc', function (&$g) { $g = []; }); change('gsc-cache', function (&$c) { $c = []; }); out(['ok' => true]); }
     $k = json_decode((string)($in['key'] ?? ''), true);

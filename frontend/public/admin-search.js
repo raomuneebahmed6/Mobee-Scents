@@ -8,7 +8,15 @@ async function gsearch(m, sub) {
     h('div.tabs', GSC_RANGES.map(([d, l]) => h('a' + (d === gscRange ? '.on' : ''), { href: '#gsearch/' + d }, l))), box)
   const range = gscRange
   let d
-  try { d = await api('gsc&range=' + range) } catch (e) { box.replaceChildren(h('div.panel', h('p.bad', e.message)), gscSetup()); return }
+  try { d = await api('gsc&range=' + range) } catch (e) {
+    const verify = /no access/.test(e.message) && h('div.panel', panelTitle('connect', 'Give the key access'),
+      h('p', 'Search Console often refuses to add a new key email. This button puts a Google verification file on the website, so the key account proves ownership itself. It becomes an owner of mobeescents.com in Search Console.'),
+      h('button.primary', { onclick: async ev => {
+        ev.target.disabled = true
+        try { await api('gscverify', {}); toast('Access given'); draw() } catch (x) { toast(x.message, true); ev.target.disabled = false }
+      } }, 'Verify and give access'))
+    box.replaceChildren(h('div.panel', h('p.bad', e.message)), ...(verify ? [verify] : []), gscSetup()); return
+  }
   if (!box.isConnected) return
   if (!d.connected) { box.replaceChildren(gscSetup()); return }
   const pct = v => (v * 100).toFixed(1) + '%', pos = v => v ? v.toFixed(1) : '-'
