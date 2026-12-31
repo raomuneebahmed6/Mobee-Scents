@@ -115,6 +115,11 @@ function fbThumb($videoId, $cover, $token) {
   return ['error' => ($d['error']['message'] ?? 'Facebook did not accept the cover') . (isset($d['error']['code']) ? ' (code ' . $d['error']['code'] . ')' : '')];
 }
 
+// Facebook allows only a few link posts a month, so its captions go out without website links
+function fbCaption($c) {
+  $c = preg_replace('/^.*(?:https?:\/\/|www\.|mobeescents\.com|Link bio mein).*(?:\r?\n|$)/mi', '', (string)$c);
+  return trim(preg_replace('/(\r?\n){3,}/', "\n\n", $c));
+}
 function publishItem(&$it) {
   $m = metaCfg(); if (empty($m['token'])) return ['_all' => 'Meta is not connected yet.'];
   $res = []; $media = array_map('absUrl', $it['media'] ?? []); $cap = $it['caption'] ?? '';
@@ -127,13 +132,14 @@ function publishItem(&$it) {
     if ($pf === 'facebook') {
       if ($story) { $res[$pf] = ['error' => 'Facebook stories cannot be posted from here; use Instagram only']; continue; }
       if (empty($m['pageId'])) { $res[$pf] = ['error' => 'Page ID missing']; continue; }
-      if (!$media) $r = graph('POST', "{$m['pageId']}/feed", ['message' => $cap], $pt);
-      elseif ($video) $r = graph('POST', "{$m['pageId']}/videos", ['file_url' => $media[0], 'description' => $cap], $pt);
-      elseif (count($media) === 1) $r = graph('POST', "{$m['pageId']}/photos", ['url' => $media[0], 'message' => $cap], $pt);
+      $fbCap = fbCaption($cap);
+      if (!$media) $r = graph('POST', "{$m['pageId']}/feed", ['message' => $fbCap], $pt);
+      elseif ($video) $r = graph('POST', "{$m['pageId']}/videos", ['file_url' => $media[0], 'description' => $fbCap], $pt);
+      elseif (count($media) === 1) $r = graph('POST', "{$m['pageId']}/photos", ['url' => $media[0], 'message' => $fbCap], $pt);
       else {
         $ids = []; $r = [];
         foreach ($media as $u) { $p = graph('POST', "{$m['pageId']}/photos", ['url' => $u, 'published' => 'false'], $pt); if (isset($p['error'])) { $r = $p; break; } $ids[] = $p['id']; }
-        if (!$r) { $params = ['message' => $cap]; foreach ($ids as $i => $id) $params["attached_media[$i]"] = json_encode(['media_fbid' => $id]); $r = graph('POST', "{$m['pageId']}/feed", $params, $pt); }
+        if (!$r) { $params = ['message' => $fbCap]; foreach ($ids as $i => $id) $params["attached_media[$i]"] = json_encode(['media_fbid' => $id]); $r = graph('POST', "{$m['pageId']}/feed", $params, $pt); }
       }
       $res[$pf] = isset($r['error']) ? $r : ['id' => $r['post_id'] ?? $r['id'] ?? ''];
       if ($video && !empty($it['cover']) && !empty($r['id'])) // the video is already out, so a refused cover is not a failed post
