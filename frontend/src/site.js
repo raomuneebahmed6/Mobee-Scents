@@ -48,7 +48,7 @@ export const S = {
     ],
   },
   making: MAKING, steps: STEPS, faq: FAQ,
-  shop: { bannerTitle: 'All perfumes', bannerText: 'Long lasting Eau de Parfum from Lahore. Delivery all over Pakistan.', heading: 'Pick your scent', seoHeading: 'Buy impression perfumes online in Pakistan', seoText: 'Mobee Scents is a Lahore-based fragrance brand making impressions: affordable perfumes inspired by popular designer and niche scents. Choose fresh, woody, oriental or musk in 5 ml, 10 ml, 30 ml and 50 ml. Orders are paid in advance, and orders above Rs. 3,500 get free shipping.' },
+  shop: { bannerTitle: 'All perfumes', bannerText: 'Long lasting Eau de Parfum from Lahore. Delivery all over Pakistan.', heading: 'Pick your scent', seoHeading: 'Buy impression perfumes online in Pakistan', seoText: 'Mobee Scents is a Lahore-based fragrance brand making impressions: affordable perfumes inspired by popular designer and niche scents. Choose fresh, woody, oriental or musk in 5 ml, 10 ml, 30 ml and 50 ml. Orders are paid in advance, and a flat shipping fee applies.' },
   reserve: { bannerTitle: 'Mobee Scents premium perfumes', bannerText: 'Mobee Reserve: six perfumes we put our name behind first.', perfumes: RESERVE },
   testers: { bannerTitle: 'Testers and tester packs', bannerText: 'Try it on your own skin before you buy the full bottle.', intro: 'Live with a scent for a few days before you commit to a full bottle. Fill a pack with six 5 ml testers or five 10 ml testers, and choose every perfume yourself.', singleTitle: 'Single testers' },
   custom: { bannerTitle: 'Make your own perfume', bannerText: 'Choose what goes in it. We will confirm the price and time on WhatsApp before we make it.', note: 'Custom perfumes are made after advance payment.' },

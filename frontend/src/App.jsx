@@ -4,7 +4,7 @@ import { useCart } from './cart.jsx'
 import { waLink } from './api.js'
 import { SHOWN } from './collections.js'
 import MenuIcon from './MenuIcon.jsx'
-import Social from './Social.jsx'
+import Footer from './Footer.jsx'
 import { Drawer } from './components.jsx'
 import Home from './pages/Home.jsx'
 import Shop from './pages/Shop.jsx'
@@ -20,6 +20,8 @@ import Contact from './pages/Contact.jsx'
 import Blog from './pages/Blog.jsx'
 import Track from './pages/Track.jsx'
 import { S } from './site.js'
+import Policy from './pages/Policy.jsx'
+import { POLICIES } from './policies.js'
 import { pageView } from './tags.js'
 export const Logo = ({ white }) => <Link to="/" className="logo" aria-label="Mobee Scents home"><img src={import.meta.env.BASE_URL + (white ? 'img/logo-white.png' : 'img/logo-black.png')} alt="Mobee Scents"/></Link>
 function ToTop() {
@@ -52,12 +54,8 @@ export default function App() {
         <h4>Collections</h4>
         <div className="mcols">{SHOWN.map(c => <Link key={c.slug} className={'m-' + c.slug} to={'/collection/' + c.slug}><MenuIcon slug={c.slug}/>{c.name}</Link>)}</div>
         <a className="btn mwa" href={waLink('Hi Mobee Scents, I need help choosing a perfume.')} target="_blank" rel="noreferrer">WhatsApp us</a></div>}</header>
-    <main><Routes><Route path="/" element={<Home/>}/><Route path="/shop" element={<Shop/>}/><Route path="/reserve" element={<Reserve/>}/><Route path="/custom" element={<Custom/>}/><Route path="/gifts" element={<Gifts/>}/><Route path="/finder" element={<Finder/>}/><Route path="/about" element={<About/>}/><Route path="/contact" element={<Contact/>}/><Route path="/product/:id" element={<Product/>}/><Route path="/collection/:slug" element={<Collection/>}/><Route path="/testers" element={<Testers/>}/><Route path="/blog" element={<Blog/>}/><Route path="/blog/:slug" element={<Blog/>}/><Route path="/cart" element={<Cart/>}/><Route path="*" element={<section className="wrap" style={{ textAlign: 'center', padding: '80px 20px' }}><h1>Page not found</h1><p>This page does not exist.</p><Link className="btn" to="/shop">See all perfumes</Link></section>}/><Route path="/track" element={<Track/>}/></Routes></main>
-    <footer><div className="fbig"><Logo white/><p>{g.footer}</p></div>
-      <div className="fquick"><h4>Quick links</h4><div>{LINKS.map(([to, label]) => <Link key={to} to={to}>{label}</Link>)}</div></div>
-      <div><h4>Collections</h4>{SHOWN.map(c => <Link key={c.slug} to={'/collection/' + c.slug}>{c.name}</Link>)}</div>
-      <div><h4>Contact us</h4><span>{g.address}</span>{[g.phone, g.phone2].filter(Boolean).map(n => <a key={n} href={'tel:' + n.replace(/[^+0-9]/g, '')}>{n}</a>)}<a href={'mailto:' + g.email}>{g.email}</a><Social/></div>
-      <div className="fine"><p>{g.disclaimer}</p>© 2026 Mobee Scents, Lahore</div></footer>
+    <main><Routes>{POLICIES.map(p => <Route key={p.slug} path={'/' + p.slug} element={<Policy slug={p.slug}/>}/>)}<Route path="/" element={<Home/>}/><Route path="/shop" element={<Shop/>}/><Route path="/reserve" element={<Reserve/>}/><Route path="/custom" element={<Custom/>}/><Route path="/gifts" element={<Gifts/>}/><Route path="/finder" element={<Finder/>}/><Route path="/about" element={<About/>}/><Route path="/contact" element={<Contact/>}/><Route path="/product/:id" element={<Product/>}/><Route path="/collection/:slug" element={<Collection/>}/><Route path="/testers" element={<Testers/>}/><Route path="/blog" element={<Blog/>}/><Route path="/blog/:slug" element={<Blog/>}/><Route path="/cart" element={<Cart/>}/><Route path="*" element={<section className="wrap" style={{ textAlign: 'center', padding: '80px 20px' }}><h1>Page not found</h1><p>This page does not exist.</p><Link className="btn" to="/shop">See all perfumes</Link></section>}/><Route path="/track" element={<Track/>}/></Routes></main>
+    <Footer g={g} collections={SHOWN} logo={<Logo white/>}/>
     <ToTop/>
     <a className="wafab" href={waLink('Hi Mobee Scents, I have a question.')} target="_blank" rel="noreferrer" aria-label="Chat on WhatsApp"><svg viewBox="0 0 24 24" width="26" height="26" fill="currentColor"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2zm5.2 14.2c-.2.6-1.300 1.200-1.800 1.200-.5.100-1 .2-3.300-.7-2.800-1.100-4.600-4-4.700-4.200-.1-.2-1.100-1.500-1.100-2.800s.7-2 1-2.300c.2-.3.500-.3.700-.3h.5c.2 0 .4 0 .6.500l.8 2c.1.200.100.4 0 .6l-.4.600c-.2.200-.3.300-.1.600.2.300.9 1.400 1.900 2.200 1.300 1.100 2.300 1.400 2.700 1.600.3.100.5.100.7-.1l.9-1.100c.2-.3.4-.2.700-.1l1.900.9c.3.100.5.200.5.300.1.200.1.800-.1 1.400z"/></svg></a>
     <Drawer/>

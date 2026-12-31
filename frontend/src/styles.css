@@ -816,3 +816,28 @@ em,i,address,cite,dfn,var{font-style:normal}
 .bside section{transition:box-shadow .3s,border-color .3s}.bside section:hover{border-color:#d9c59b;box-shadow:0 18px 30px -24px #0007}
 }
 @media(prefers-reduced-motion:reduce){.btn:after{display:none}.bag:hover,.bfol a:hover,.bchips a:hover,.bpicks a:hover img,.brel a:hover img{transform:none}}
+
+/* policy pages */
+.wrap.policy{max-width:800px}.policy h1{font-size:clamp(28px,3.4vw,42px);margin-bottom:6px}.policy h2{font-size:21px;margin:26px 0 8px}.policy p{margin:0 0 10px;line-height:1.7}.policy li{margin:6px 0;line-height:1.6}.policy .by{color:var(--mut);font-size:14px}
+.pmorel{display:flex;flex-wrap:wrap;gap:16px;margin-top:34px!important;padding-top:18px;border-top:1px solid #e9e4da}.pmorel a,.fine nav a{text-decoration:underline}.fine nav{display:flex;flex-wrap:wrap;justify-content:center;gap:6px 18px;margin:0 0 10px}
+
+/* footer: perks, columns with icons, bottom line */
+#root>footer.sfoot{display:block;padding:0 4vw 96px}
+.sfoot div,.sfoot nav{display:block;font-size:inherit}
+.sfoot .fperks{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;padding:34px 0;border-bottom:1px solid #ffffff1f}
+.fperks a{display:flex;align-items:center;gap:14px;padding:16px;border:1px solid #ffffff1f;border-radius:18px;transition:transform .25s,border-color .25s,background .25s}
+.fperks a:hover{transform:translateY(-4px);border-color:#c9a45c;background:#ffffff0a;text-decoration:none;background-size:auto}
+.fperks i{flex:none;width:46px;height:46px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(140deg,#e2c27a,#b8954f);color:#14100a}
+.fperks span{display:flex;flex-direction:column;gap:2px;font-size:13px;color:#b9b9b9;line-height:1.4}.fperks b{color:#fff;font-size:15px;font-weight:600}
+.sfoot .fmain{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr 1.4fr;gap:32px;padding:48px 0 36px}
+.sfoot .fbig p{margin:16px 0 18px;line-height:1.7}.sfoot .social{display:flex;flex-direction:row;margin:0}
+.sfoot .fcol{display:flex;flex-direction:column;align-items:flex-start;gap:10px;font-size:14px}
+.sfoot .fcol h4{font-size:15px;margin:0 0 8px;padding-bottom:8px;position:relative}.sfoot .fcol h4:after{content:"";position:absolute;left:0;bottom:0;width:28px;height:2px;background:#c9a45c}
+.sfoot .fcol a{color:#c4c4c4}.sfoot .fcol a:hover{color:#e2c27a}
+.fcontact span,.fcontact a{display:flex;align-items:center;gap:10px;color:#c4c4c4;overflow-wrap:anywhere}.fcontact svg{flex:none;width:18px;height:18px;color:#c9a45c}
+.sfoot .fcontact .fwa{margin-top:6px;border:1px solid #c9a45c;border-radius:40px;padding:10px 18px;color:#fff;background-image:none}.sfoot .fcontact .fwa:hover{background:#c9a45c;color:#14100a;text-decoration:none}.fwa:hover svg{color:#14100a}
+.sfoot .fbottom{border-top:1px solid #ffffff1f;padding-top:22px;display:flex;flex-direction:column;align-items:center;gap:10px;text-align:center;font-size:13px;color:#9a9a9a}.sfoot .fbottom p{max-width:900px;margin:0}
+@media(max-width:1100px){.sfoot .fperks{grid-template-columns:1fr 1fr}.sfoot .fmain{grid-template-columns:1fr 1fr 1fr}.sfoot .fmain>.fbig{grid-column:1/-1}}
+@media(max-width:700px){#root>footer.sfoot{padding:0 5vw 150px}.sfoot .fperks{gap:10px;padding:24px 0}.fperks a{flex-direction:column;text-align:center;gap:8px;padding:14px 8px}.fperks span{font-size:12px;align-items:center}.fperks b{font-size:13.5px}
+.sfoot .fmain{grid-template-columns:1fr 1fr;gap:28px 18px;padding:32px 0 26px}.sfoot .fmain>.fbig,.sfoot .fmain>.fcontact{grid-column:1/-1}}
+.sfoot .fperks a{width:100%;justify-self:stretch;box-sizing:border-box}

@@ -5,6 +5,7 @@ import { COLLECTIONS } from '../src/collections.js'
 import { RESERVE } from '../src/reserve.js'
 import { CONTACT_SEO, ABOUT_SEO, STORY_TITLE, STORY, ABOUT_PARTS } from '../src/about.js'
 import { productSEO, productFaq, homeLd, postLd, aboutLd, SITE } from '../src/productSeo.js'
+import { POLICIES } from '../src/policies.js'
 import { POSTS, relatedTo } from '../src/posts.js'
 import { ABOUT, MAKING, STEPS } from '../src/content.js'
 import { FAQ } from '../src/seo.js'
@@ -37,6 +38,7 @@ const block = rows => rows.map(([h, t]) => `<h3>${esc(h)}</h3><p>${esc(t)}</p>`)
 const postList = `<ul>${POSTS.map(p => `<li><a href="/blog/${p.slug}">${esc(p.title)}</a></li>`).join('')}</ul>`
 page('index', { ...home, ld: homeLd(FAQ), body: `<h1>Wear it like your own: impression perfumes in Pakistan</h1><p>${home.desc}</p><h2>${esc(ABOUT.title)}</h2>${ABOUT.text.map(t => `<p>${esc(t)}</p>`).join('')}<h2>Our perfumes</h2><ul>${P.map(link).join('')}</ul><h2>How your perfume is made</h2>${block(MAKING)}<h2>Buy in four steps</h2>${block(STEPS)}<h2>From the blog</h2>${postList}<h2>Questions, answered</h2>${block(FAQ)}` })
 page('blog', { title: 'Perfume Guides and Tips | Mobee Scents Blog', desc: 'Simple perfume guides from Mobee Scents: longevity, EDP and EDT, and what to wear for each occasion.', body: `<h1>Perfume guides</h1>${postList}` })
+const policyNav = POLICIES.map(p => `<a href="/${p.slug}">${p.name}</a>`).join(' ')
 const li = a => `<ul>${a.map(t => `<li>${t}</li>`).join('')}</ul>`
 for (const p of POSTS) page('blog/' + p.slug, { title: p.seoTitle, desc: p.desc, img: `${SITE}/img/${p.img}.webp`, ld: postLd(p),
   body: `<h1>${esc(p.title)}</h1><p>By the Mobee Scents team, updated ${p.updated}, in ${p.cat}</p><p>${esc(p.answer)}</p>`
@@ -44,6 +46,7 @@ for (const p of POSTS) page('blog/' + p.slug, { title: p.seoTitle, desc: p.desc,
     + p.sec.map(([h, t, l]) => `<h2>${esc(h)}</h2>${t.map(x => `<p>${esc(x)}</p>`).join('')}${l ? li(l.map(esc)) : ''}`).join('')
     + `<h2>Perfumes to try</h2>${li(p.picks.map(([id, n, why]) => `<a href="/product/${id}">${esc(n)}</a>: ${esc(why)}`))}`
     + `<h2>Common questions</h2>${p.faq.map(([q, a]) => `<h3>${esc(q)}</h3><p>${esc(a)}</p>`).join('')}<h2>Related articles</h2>${li(relatedTo(p).map(x => `<a href="/blog/${x.slug}">${esc(x.title)}</a>`))}<h2>Follow us</h2><p><a href="https://www.instagram.com/mobeescents/">Instagram</a> <a href="https://www.facebook.com/profile.php?id=61593584866396">Facebook</a></p>` })
+for (const p of POLICIES) page(p.slug, { title: p.title, desc: p.desc, body: `<h1>${esc(p.name)}</h1><p>${esc(p.intro)}</p>${p.sec.map(([h, t, l]) => `<h2>${esc(h)}</h2>${t.map(x => `<p>${esc(x)}</p>`).join('')}${l ? li(l.map(esc)) : ''}`).join('')}<p>${policyNav}</p>` })
 page('404', { title: 'Page not found | Mobee Scents', desc: 'This page does not exist. Browse Mobee Scents perfumes.', body: '<h1>Page not found</h1><p><a href="/shop">See all perfumes</a></p>' })
 page('shop', { title: 'Buy Perfumes Online in Pakistan | Mobee Scents', desc: `Shop ${P.length} impression perfumes for men and women. 30 ml and 50 ml Eau de Parfum, testers from Rs. 350, delivery all over Pakistan.`, body: `<h1>All perfumes</h1><ul>${P.map(link).join('')}</ul>` })
 page('reserve', { title: 'Mobee Reserve: Our Signature Perfume Collection', desc: 'Six hand-picked Mobee Scents perfumes: our finest impressions for men and women, with their notes. 30 ml and 50 ml Eau de Parfum, delivered across Pakistan.', img: SITE + '/img/reserve/creed-aventus.webp', body: `<h1>Mobee Reserve</h1><ul>${P.filter(p => RESERVE.some(([id]) => id === p.id)).map(link).join('')}</ul>` })
