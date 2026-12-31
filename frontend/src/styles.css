@@ -781,3 +781,7 @@ em,i,address,cite,dfn,var{font-style:normal}
 .article li a{text-decoration:underline;font-weight:500}
 .article h3{font-size:18px;margin:16px 0 4px}.qa1 p{margin:0}
 .cmpw{overflow-x:auto;margin:20px 0}.cmpt{width:100%;border-collapse:collapse;font-size:14px}.cmpt th,.cmpt td{border:1px solid var(--line);padding:10px 12px;text-align:left;vertical-align:top}.cmpt thead th{background:#000;color:#fff}
+
+/* blog article banner: the title sits on the picture */
+.posthero{margin-top:18px}.posthero .bant h1{font-size:clamp(24px,3vw,40px);line-height:1.2}
+.wrap.posthero{padding-bottom:0;margin-bottom:0}.posthero .ban{margin-bottom:0}.wrap.posthero+.wrap.article{padding-top:22px;margin-top:0}
