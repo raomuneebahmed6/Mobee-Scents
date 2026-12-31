@@ -178,7 +178,11 @@ function applyResult(&$t, $id, $res) {
     return;
   }
 }
+// The owner posts from Meta Business Suite now. The portal never publishes on its own or on a button.
+const PORTAL_POSTING = false;
+
 function runDue() {
+  if (!PORTAL_POSTING) return 0;
   $t = team(); $due = [];
   foreach ($t['items'] as $it) if ($it['status'] === 'scheduled' && !empty($it['scheduledAt']) && strtotime($it['scheduledAt']) <= time()) $due[] = $it['id'];
   $n = 0;
@@ -308,6 +312,7 @@ switch ($act) {
   case 'decide': {
     if (!$owner) fail('Only the owner can approve', 403);
     $id = clean($in['id'] ?? '', 20); $do = $in['do'] ?? ''; $now = false; $resMsg = null;
+    if (!PORTAL_POSTING && ($do === 'approve' || $do === 'now')) fail('Posting from the portal is switched off. Schedule it in Meta Business Suite.');
     $t = team(); $it = null; foreach ($t['items'] as $x) if ($x['id'] === $id) $it = $x;
     if (!$it) fail('Item not found', 404);
     if ($do === 'approve' || $do === 'now') {
