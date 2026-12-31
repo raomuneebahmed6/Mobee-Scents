@@ -2,7 +2,7 @@
 // `sec` = [heading, [paragraphs], list?], `picks` = [product id, name, why]. Facts here must match the shop.
 const UPDATED = '2026-12-29'
 export const POSTS = [
-  { slug: 'office-perfumes-in-pakistan', date: '2026-12-31', updated: '2026-12-31', img: 'bleu-de-chanel', thumb: 'office',
+  { slug: 'office-perfumes-in-pakistan', cat: 'Occasions', date: '2026-12-31', updated: '2026-12-31', img: 'bleu-de-chanel', thumb: 'office',
     title: 'Office perfumes: what to wear to work in Pakistan',
     seoTitle: 'Best Office Perfumes in Pakistan | Mobee Scents',
     desc: 'How to choose an office perfume in Pakistan: calm scents for men and women, how many sprays to use and what to keep for the evening.',
@@ -20,7 +20,7 @@ export const POSTS = [
       ['Which is better for work, EDP or EDT?', 'Either can work. Our perfumes are Eau de Parfum, so start with one spray and add another only if it fades too early.'],
       ['Are these the original brand perfumes?', 'No. They are impressions, inspired by the style of well known perfumes. We are not affiliated with the original brands.']] },
 
-  { slug: 'long-lasting-perfumes-in-pakistan', date: '2026-12-30', updated: '2026-12-30', img: 'marj', thumb: 'long-lasting',
+  { slug: 'long-lasting-perfumes-in-pakistan', cat: 'Guides', date: '2026-12-30', updated: '2026-12-30', img: 'marj', thumb: 'long-lasting',
     title: 'Long lasting perfumes in Pakistan: what to look for',
     seoTitle: 'Long Lasting Perfumes in Pakistan | Mobee Scents',
     desc: 'How to choose a long lasting perfume in Pakistan: which notes stay, how much oil matters and which Mobee scents rate highest for longevity.',
@@ -38,7 +38,7 @@ export const POSTS = [
       ['Does a bigger bottle last longer on skin?', 'No. Bottle size only changes how many days the bottle lasts. Wear depends on the oil, the notes, your skin and the weather.'],
       ['Can I try before buying a full bottle?', 'Yes. Every scent comes as a 5 ml and 10 ml tester.']] },
 
-  { slug: 'winter-perfumes-for-men', date: '2026-12-30', updated: '2026-12-30', img: 'janan-gold', thumb: 'winter-men',
+  { slug: 'winter-perfumes-for-men', cat: 'Seasons', date: '2026-12-30', updated: '2026-12-30', img: 'janan-gold', thumb: 'winter-men',
     title: 'Winter perfumes for men: warm scents for cold days',
     seoTitle: 'Best Winter Perfumes for Men in Pakistan | Mobee',
     desc: 'Warm winter perfumes for men in Pakistan: leather, oud, amber and tobacco picks for office, evenings and weddings.',
@@ -49,13 +49,14 @@ export const POSTS = [
       ['What should you wear to the office?', ['Keep it calm indoors, where windows stay closed.'], ['Two sprays are usually enough', 'Choose soft woods, amber or vanilla', 'Save the strongest oud for the evening']],
       ['What works for weddings and dinners?', ['This is where leather, oud and tobacco belong. They sit well with a waistcoat, sherwani or coat. Spray the neck and chest, and test on fabric before spraying good clothes.']],
       ['How do you pick the right one?', ['Choose by the notes you already enjoy. If you like the smell of leather and smoke, start with Tuscan Leather or Red Tobacco. If you like sweet warmth, start with Janan Gold or Dunhill Desire. A tester worn for one full day tells you more than any description.']],
+      ['How do you make a winter scent last?', ['Winter skin is often dry, so a little plain lotion before spraying helps. Spray the neck and chest before you put on a sweater or coat, and add one light spray on the outer layer after testing the fabric. Keep the bottle away from heaters.']],
     ],
     picks: [['tuscan-leather', 'Tuscan Leather', 'bold leather and woods'], ['janan-gold', 'Janan Gold', 'warm amber and leather'], ['kouros', 'Kouros', 'leather, honey and musk'], ['oud-intense', 'Oud Intense', 'deep oud for evenings'], ['red-tobacco', 'Red Tobacco', 'tobacco, amber and vanilla']],
     faq: [['How many sprays should I use in winter?', 'Two or three indoors. Outdoors you can add one more.'],
       ['Is oud only for older men?', 'No. Age does not matter. If oud is new to you, try a tester first because it is strong.'],
       ['Are these the original brand perfumes?', 'No. They are impressions, inspired by the style of well-known perfumes. We are not affiliated with the original brands.']] },
 
-  { slug: 'what-is-an-impression-perfume', date: '2026-12-30', updated: '2026-12-30', img: 'creed-aventus', thumb: 'impression',
+  { slug: 'what-is-an-impression-perfume', cat: 'Guides', date: '2026-12-30', updated: '2026-12-30', img: 'creed-aventus', thumb: 'impression',
     title: 'What is an impression perfume?',
     seoTitle: 'What Is an Impression Perfume? | Mobee Scents',
     desc: 'Impression perfume explained simply: what it is, how it differs from an original and a fake, and how to judge one before buying.',
@@ -72,11 +73,12 @@ export const POSTS = [
       ['Are Mobee Scents perfumes affiliated with the brands?', 'No. The names only describe the style that inspired each fragrance. We are not affiliated with or endorsed by the original brands.'],
       ['What is the safest way to start?', 'Order testers of two or three styles, wear each for a day, then buy the one you keep reaching for.']] },
 
-  { slug: 'how-to-make-perfume-last-longer', date: '2026-12-13', updated: UPDATED, img: 'dior-sauvage', thumb: 'summer',
+  { slug: 'how-to-make-perfume-last-longer', cat: 'Guides', date: '2026-12-13', updated: UPDATED, img: 'dior-sauvage', thumb: 'summer',
     title: 'How to make your perfume last longer',
     seoTitle: 'How to Make Perfume Last Longer in Pakistan | Mobee',
     desc: 'Where to spray, how many sprays and how to store the bottle so your perfume lasts longer, in summer heat and in winter.',
     answer: 'Spray on moisturised skin, on warm spots such as the neck, chest and behind the ears, and do not rub. A light spray on clothes holds the scent longer than skin alone. Store the bottle away from sun and heat.',
+    table: { head: ['Habit', 'Why it helps'], rows: [['Moisturise first', 'Perfume holds better than on dry skin'], ['Spray warm spots', 'Neck, chest and behind the ears'], ['Do not rub', 'The opening lasts longer'], ['One spray on clothes', 'Fabric holds scent longer than skin'], ['Store away from heat', 'Sun and heat can change a perfume']] },
     sec: [
       ['Why does perfume fade quickly?', ['A perfume opens with light top notes, such as citrus and pepper, which leave first. The heart follows, and the base notes, such as oud, amber, musk and leather, stay the longest. So a scent that seems to disappear has often just moved from its opening to its quieter base.', 'Dry skin, heat, sweat and a strong wind all shorten how long you notice it. Your nose also gets used to a smell you wear every day, so other people may still notice it when you do not.']],
       ['What should you do before spraying?', ['Spray after a shower, on clean and dry skin. Put a plain, unscented lotion or a little petroleum jelly on the spots you will spray and give it a minute. Perfume holds better on moisturised skin than on dry skin.']],
@@ -91,7 +93,7 @@ export const POSTS = [
       ['Is it safe to spray perfume on clothes?', 'Usually yes, but test on a hidden spot first. Darker perfume oils can mark pale or delicate fabric.'],
       ['Why can I not smell my own perfume after a while?', 'Your nose adjusts to a constant smell. Ask someone near you before adding more sprays.']] },
 
-  { slug: 'edp-vs-edt', date: '2026-12-13', updated: UPDATED, img: 'tuscan-leather', thumb: 'leather',
+  { slug: 'edp-vs-edt', cat: 'Guides', date: '2026-12-13', updated: UPDATED, img: 'tuscan-leather', thumb: 'leather',
     title: 'Eau de Parfum or Eau de Toilette: what is the difference?',
     seoTitle: 'EDP vs EDT: What Is the Difference? | Mobee Scents',
     desc: 'EDP and EDT in simple words: how much fragrance oil each holds, how long they usually wear and which one to buy.',
@@ -109,11 +111,12 @@ export const POSTS = [
       ['Do I need fewer sprays with EDP?', 'Usually yes. Start with two or three and add only if the people near you cannot notice it.'],
       ['Are Mobee Scents perfumes originals?', 'No. They are impressions: fragrances inspired by the style of well-known perfumes. We are not affiliated with the original brands.']] },
 
-  { slug: 'winter-wedding-perfumes', date: '2026-12-13', updated: UPDATED, img: 'janan-gold', thumb: 'winter',
+  { slug: 'winter-wedding-perfumes', cat: 'Occasions', date: '2026-12-13', updated: UPDATED, img: 'janan-gold', thumb: 'winter',
     title: 'Perfumes for winter weddings in Pakistan',
     seoTitle: 'Winter Wedding Perfumes in Pakistan | Mobee Scents',
     desc: 'Which perfume to wear to a mehndi, barat or walima in winter: warm notes, picks for men and women, and how much to spray.',
     answer: 'For winter weddings choose warm notes such as oud, amber, vanilla and leather. They suit cool evenings and formal clothes. For a mehndi, something sweet or fruity and lively works; for barat and walima, a deeper scent. Two or three sprays are enough indoors.',
+    table: { head: ['Function', 'Choose', 'Example'], rows: [['Mehndi', 'Sweet or fruity, lively', 'Black Opium'], ['Barat', 'Your richest scent', 'Janan Gold'], ['Walima', 'Smooth and clean', 'Miss Dior or Oud Wood']] },
     sec: [
       ['Why do warm notes work in winter?', ['Cool air keeps a scent close to the skin, so heavy notes that feel too much in June become comfortable in December. Oud, amber, vanilla and leather stay noticeable through a long dinner.']],
       ['What should you wear to each function?', ['Match the scent to the mood of the evening.'], ['Mehndi: bright and sweet, easy to wear while moving and dancing', 'Barat: the richest scent you own, to sit with formal clothes', 'Walima: something smooth and clean that is elegant without being loud']],
@@ -127,4 +130,8 @@ export const POSTS = [
       ['Can the groom and bride wear oud?', 'Yes. Oud is worn by men and women. If you are new to it, try a tester first because it is strong.'],
       ['Are there gift options for a wedding?', 'Yes. You can fill a gift box with one 30 ml bottle and one or two 10 ml sprays on our Gifts page.']] },
 ]
+export const CATEGORIES = ['Guides', 'Occasions', 'Seasons']
+export const slugId = t => t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')
+export const readMins = p => Math.max(2, Math.round(JSON.stringify([p.answer, p.table, p.sec, p.faq]).split(/\s+/).length / 180))
+export const relatedTo = p => [...POSTS].filter(x => x.slug !== p.slug).sort((a, b) => (b.cat === p.cat) - (a.cat === p.cat)).slice(0, 4)
 export const postBy = slug => POSTS.find(p => p.slug === slug)

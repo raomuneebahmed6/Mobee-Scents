@@ -31,7 +31,7 @@ export function productSEO(p) {
 
 export const postLd = p => ({ '@context': 'https://schema.org', '@graph': [
   { '@type': 'BlogPosting', headline: p.title, description: p.desc, datePublished: p.date, dateModified: p.updated,
-    image: `${SITE}/img/${p.img}.webp`, mainEntityOfPage: `${SITE}/blog/${p.slug}`, author: { '@type': 'Organization', name: 'Mobee Scents', url: SITE + '/about' }, publisher: { '@type': 'Organization', name: 'Mobee Scents' } },
+    image: `${SITE}/img/blog/${p.thumb}.webp`, articleSection: p.cat, inLanguage: 'en-PK', mainEntityOfPage: `${SITE}/blog/${p.slug}`, author: { '@type': 'Organization', name: 'Mobee Scents', url: SITE + '/about' }, publisher: { '@type': 'Organization', name: 'Mobee Scents' } },
   { '@type': 'BreadcrumbList', itemListElement: [['Home', '/'], ['Blog', '/blog'], [p.title, '/blog/' + p.slug]].map(([name, u], i) => ({ '@type': 'ListItem', position: i + 1, name, item: SITE + u })) },
   { '@type': 'FAQPage', mainEntity: p.faq.map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) }] })
 

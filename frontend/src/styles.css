@@ -785,3 +785,17 @@ em,i,address,cite,dfn,var{font-style:normal}
 /* blog article banner: the title sits on the picture */
 .posthero{margin-top:18px}.posthero .bant h1{font-size:clamp(24px,3vw,40px);line-height:1.2}
 .wrap.posthero{padding-bottom:0;margin-bottom:0}.posthero .ban{margin-bottom:0}.wrap.posthero+.wrap.article{padding-top:22px;margin-top:0}
+
+/* blog article: reading column on the left, more on the right */
+.wrap.bgrid{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:48px;align-items:start;padding-top:22px}
+.bgrid .article{max-width:none;margin:0;padding:0;width:auto}.article section[id]{scroll-margin-top:110px}
+.bside{position:sticky;top:104px;display:flex;flex-direction:column;gap:18px}
+.bside section{border:1px solid #e9e4da;border-radius:16px;padding:18px;background:#fff}.bside h2{font-size:18px;margin:0 0 10px}
+.bside ul{list-style:none;margin:0;padding:0}.bcats li{display:flex;justify-content:space-between;padding:7px 0;border-bottom:1px solid #f0ece4}.bcats li:last-child{border:0}.bcats span{color:var(--mut)}
+.brel li+li{margin-top:12px}.brel a{display:flex;gap:10px;align-items:center;font-size:14px;line-height:1.35}.brel img{width:84px;height:63px;object-fit:cover;border-radius:10px;flex:none}
+.bfol{display:flex;gap:8px;flex-wrap:wrap;margin:0}.bfol a,.bchips a{border:1px solid #000;border-radius:999px;padding:7px 14px;font-size:13px}.bfol a:hover,.bchips a.on{background:#000;color:#fff}
+.bside .bcta{background:#f7f3ea;display:flex;flex-direction:column;gap:10px;align-items:flex-start}.bcta p{margin:0;font-size:14px}.bcta>a:last-child{font-size:14px;text-decoration:underline}
+.bchips{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin:0 0 24px}
+.toc{border:1px solid #e9e4da;border-radius:14px;padding:14px 18px;margin:18px 0}.toc ol{margin:8px 0 0;padding-left:20px}.toc li{margin:4px 0}.toc a:hover{text-decoration:underline}
+.article .bpicks{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.bpicks a{display:flex;flex-direction:column;gap:3px;text-decoration:none!important}.bpicks img{width:100%;height:auto;border-radius:12px}.bpicks span{font-size:13px;color:var(--mut)}
+@media(max-width:900px){.wrap.bgrid{grid-template-columns:minmax(0,1fr);gap:30px}.bside{position:static}}
