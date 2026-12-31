@@ -799,3 +799,20 @@ em,i,address,cite,dfn,var{font-style:normal}
 .toc{border:1px solid #e9e4da;border-radius:14px;padding:14px 18px;margin:18px 0}.toc ol{margin:8px 0 0;padding-left:20px}.toc li{margin:4px 0}.toc a:hover{text-decoration:underline}
 .article .bpicks{list-style:none;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}.bpicks a{display:flex;flex-direction:column;gap:3px;text-decoration:none!important}.bpicks img{width:100%;height:auto;border-radius:12px}.bpicks span{font-size:13px;color:var(--mut)}
 @media(max-width:900px){.wrap.bgrid{grid-template-columns:minmax(0,1fr);gap:30px}.bside{position:static}}
+
+/* hover effects: a gold line under links, a light sweep across buttons, a small lift on tiles (mouse only) */
+@media(hover:hover){
+.nav nav>a:not(.wa),.nav .ddb,.toc a,.brel span,footer a,.crumb a,.article p a,.bside .bcta>a:last-child{background-image:linear-gradient(90deg,#b8954f,#e2c27a);background-repeat:no-repeat;background-position:0 100%;background-size:0 2px;transition:background-size .3s ease,color .25s}
+.nav nav>a:not(.wa):hover,.nav .ddb:hover,.toc a:hover,.brel a:hover span,footer a:hover,.crumb a:hover,.article p a:hover,.bside .bcta>a:last-child:hover{background-size:100% 2px;text-decoration:none}
+.toc a:hover{color:#8a6a2f}
+.btn{overflow:hidden}.btn:after{content:"";position:absolute;top:0;bottom:0;left:-60%;width:40%;background:linear-gradient(100deg,transparent,#e2c27a66,transparent);transform:skewX(-20deg);pointer-events:none}
+.btn:hover:after{left:130%;transition:left .6s ease}
+.bag,.bfol a,.bchips a{transition:transform .25s,box-shadow .25s,background .25s,color .25s}
+.bag:hover,.bfol a:hover,.bchips a:hover{transform:translateY(-3px);box-shadow:0 12px 20px -12px #000a}
+.bchips a:hover{border-color:#b8954f}
+.bcats li{transition:padding .25s}.bcats li:hover{padding-left:8px;padding-right:0}.bcats a:hover{color:#8a6a2f}
+.brel img,.bpicks img{transition:transform .35s,box-shadow .35s}.brel a:hover img{transform:scale(1.08)}
+.bpicks a:hover img{transform:translateY(-6px);box-shadow:0 18px 28px -18px #000b}
+.bside section{transition:box-shadow .3s,border-color .3s}.bside section:hover{border-color:#d9c59b;box-shadow:0 18px 30px -24px #0007}
+}
+@media(prefers-reduced-motion:reduce){.btn:after{display:none}.bag:hover,.bfol a:hover,.bchips a:hover,.bpicks a:hover img,.brel a:hover img{transform:none}}

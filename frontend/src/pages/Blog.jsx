@@ -11,7 +11,7 @@ const HERO = { 'office-perfumes-in-pakistan': 'classic', 'long-lasting-perfumes-
   'what-is-an-impression-perfume': 'premium', 'how-to-make-perfume-last-longer': 'summer', 'edp-vs-edt': 'blendart', 'winter-wedding-perfumes': 'winter' }
 
 export const PostCards = ({ list = POSTS }) => <div className="posts">{list.map(p => <Link key={p.slug} to={'/blog/' + p.slug} className="post">
-  <span className="pthumb"><img src={`/img/blog/${p.thumb}.webp`} alt={p.title} width="1000" height="750" loading="lazy"/></span>
+  <span className="pthumb"><img src={`/img/blog/${p.thumb}.webp?v=2`} alt={p.title} width="1000" height="750" loading="lazy"/></span>
   <span className="pbody"><time dateTime={p.date}>{new Date(p.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}</time><h3>{p.title}</h3><p>{p.desc}</p><span className="pmore">Read the article</span></span></Link>)}</div>
 
 const nice = d => new Date(d).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })
@@ -22,7 +22,7 @@ function Side({ post }) {
   return (<aside className="bside">
     <section><h2>Categories</h2><ul className="bcats">{CATEGORIES.map(c => <li key={c}><Link to={'/blog?cat=' + c}>{c}</Link><span>{POSTS.filter(p => p.cat === c).length}</span></li>)}</ul></section>
     <section><h2>Related articles</h2><ul className="brel">{relatedTo(post).map(p => <li key={p.slug}><Link to={'/blog/' + p.slug}>
-      <img src={`/img/blog/${p.thumb}.webp`} alt="" width="96" height="72" loading="lazy"/><span>{p.title}</span></Link></li>)}</ul></section>
+      <img src={`/img/blog/${p.thumb}.webp?v=2`} alt="" width="96" height="72" loading="lazy"/><span>{p.title}</span></Link></li>)}</ul></section>
     <section><h2>Follow us</h2><p className="bfol"><a href={g.instagram} target="_blank" rel="noreferrer">Instagram</a><a href={g.facebook} target="_blank" rel="noreferrer">Facebook</a><a href={waLink('Hi Mobee Scents, I have a question.')} target="_blank" rel="noreferrer">WhatsApp</a></p></section>
     <section className="bcta"><h2>Not sure which scent?</h2><p>Answer a few questions, or try a tester first.</p><Link className="btn" to="/finder">Find your scent</Link><Link to="/testers">See testers</Link></section>
   </aside>)
