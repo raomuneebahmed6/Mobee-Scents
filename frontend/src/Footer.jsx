@@ -36,6 +36,6 @@ export default function Footer({ g, collections, logo }) {
         <a className="fwa" href={waLink('Hi Mobee Scents, I have a question.')} target="_blank" rel="noreferrer"><I d={D.chat}/>Chat on WhatsApp</a>
       </div>
     </div>
-    <div className="fbottom"><p>{g.disclaimer}</p><span>© 2026 Mobee Scents, Lahore</span></div>
+    <div className="fbottom"><p>{g.disclaimer}</p><span>© {new Date().getFullYear()} Mobee Scents, Lahore</span></div>
   </footer>)
 }

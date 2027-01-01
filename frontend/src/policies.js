@@ -1,14 +1,27 @@
 // Policy pages. Every statement here matches what the shop already tells customers (FAQ, cart, product pages).
-export const UPDATED = '2026-12-31'
+export const UPDATED = '2027-01-01'
 export const POLICIES = [
+  { slug: 'perfume-delivery-lahore', name: 'Perfume delivery in Lahore', title: 'Perfume Delivery in Lahore | Mobee Scents',
+    desc: 'Order perfume online in Lahore. Delivery to Gulberg, Johar Town, Bahria Town, Wapda Town and other areas in 2 to 3 days. Delivery fee Rs. 350.',
+    intro: 'Mobee Scents is a Lahore perfume brand. We deliver across the city ourselves and by courier, and your order reaches you in 2 to 3 days for a delivery fee of Rs. 350.',
+    sec: [
+      ['Which areas of Lahore do we deliver to?', ['We deliver all over Lahore, including these areas:'], ['Gulberg', 'Johar Town', 'Bahria Town', 'Wapda Town']],
+      ['How long does delivery take?', ['Orders in Lahore arrive in 2 to 3 days.']],
+      ['What does delivery cost?', ['The delivery fee in Lahore is Rs. 350.']],
+      ['How do you order?', [], ['Choose your perfume on the website or message us on WhatsApp 0300 6622266.', 'Pay in advance by Easypaisa or JazzCash.', 'Send us the payment screenshot with your order number.', 'We pack your order and deliver it.']],
+      ['Not sure which scent to pick?', ['Order a 5 ml or 10 ml tester first, wear it for a day, then choose your bottle. You can also use Find your scent on our website.']],
+    ],
+    faq: [['Do you have cash on delivery in Lahore?', 'No. Orders are paid in advance by Easypaisa or JazzCash.'],
+      ['Do you deliver to DHA and other areas not listed?', 'Yes. We deliver all over Lahore. The areas listed are only examples.'],
+      ['Can I return a bottle?', 'Unopened bottles can be returned within 7 days of delivery. Damaged or wrong orders should be reported within 48 hours with photos.']] },
   { slug: 'shipping', name: 'Shipping and payment', title: 'Shipping and Payment Policy | Mobee Scents',
     desc: 'How Mobee Scents dispatches and delivers orders in Pakistan, how long it takes, what shipping costs and how to pay.',
     intro: 'We deliver all over Pakistan from Lahore. Orders are paid in advance.',
     sec: [
       ['How to pay', ['Pay by Easypaisa or JazzCash to 0300 6622266 or 0326 7427474. Place your order, send the money, then WhatsApp us the screenshot with your order number. We do not offer cash on delivery.']],
       ['When we dispatch', ['Orders are packed and dispatched within 24 to 48 hours after payment is received.']],
-      ['How long delivery takes', [], ['Lahore, Karachi, Islamabad and Rawalpindi: 1 to 3 business days', 'Other cities: 3 to 5 business days']],
-      ['Shipping fee', ['A flat shipping fee applies. Our team contacts you to confirm your order.']],
+      ['How long delivery takes', [], ['Lahore: 2 to 3 days', 'Karachi, Islamabad and Rawalpindi: 1 to 3 business days', 'Other cities: 3 to 5 business days']],
+      ['Shipping fee', ['The delivery fee in Lahore is Rs. 350. For other cities a flat shipping fee applies. Our team contacts you to confirm your order.']],
       ['Tracking your order', ['Use the Track order page with your order number and the phone number you ordered with.']],
     ] },
   { slug: 'returns', name: 'Returns and refunds', title: 'Returns and Refund Policy | Mobee Scents',

@@ -16,7 +16,7 @@ export const S = {
     footer: 'Mobee Scents is a perfume brand from Lahore. We make impression Eau de Parfum inspired by the scents you already love, in 5 ml, 10 ml, 30 ml and 50 ml, delivered all over Pakistan.',
   },
   payment: { numbers: ['0300 6622266', '0326 7427474'], accountName: '', methods: ['Easypaisa', 'JazzCash'] },
-  ticker: ['Pay in advance by Easypaisa or JazzCash', 'Testers from Rs. 350', 'Lahore, Karachi and Islamabad in 1–3 days'],
+  ticker: ['Pay in advance by Easypaisa or JazzCash', 'Testers from Rs. 350', 'Lahore delivery in 2–3 days, Rs. 350'],
   slides: [
     { id: 'winter-sale', name: 'Winter Sale', line: '10% off everything', text: 'Warm scents for cold evenings', to: '/shop', cta: 'Shop the sale', left: true },
     { id: 'christmas-sale', name: 'Christmas Gifts', line: '10% off gift boxes too', text: 'Fill a box with the scents they love', to: '/gifts', cta: 'Make a gift box', left: true },
@@ -55,7 +55,7 @@ export const S = {
   contact: { seo: CONTACT_SEO, bannerTitle: 'Contact us', bannerText: 'Questions about a scent, an order or a return? Write to us and a person will answer.', formTitle: 'Send a message', followTitle: 'Follow us', visitNote: 'Delivery all over Pakistan' },
   product: {
     assure: ['50 ml holds 25 ml perfume oil', 'Dispatched in 24–48 hours', '7 day returns, unopened'],
-    delivery: 'Dispatched in 24–48 hours. 1–3 business days to Lahore, Karachi, Islamabad and Rawalpindi, 3–5 days elsewhere. Payment is in advance. Unopened bottles can be returned within 7 days.',
+    delivery: 'Dispatched in 24–48 hours. Lahore in 2–3 days (delivery fee Rs. 350), Karachi, Islamabad and Rawalpindi in 1–3 business days, 3–5 days elsewhere. Payment is in advance. Unopened bottles can be returned within 7 days.',
   },
   collections: COLLECTIONS,
   blog: POSTS,
