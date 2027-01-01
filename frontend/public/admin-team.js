@@ -265,6 +265,28 @@ async function ready(m, sub) {
   }
   paint()
 }
+// What has already gone out, to download for WhatsApp status: the reels and the middle (bottle) picture of each grid.
+// Items posted from Meta Business Suite carry "Business Suite" in their note and count once their time has passed.
+const wentOut = i => i.status === 'published' || (/Business Suite/.test(i.note || '') && i.scheduledAt && new Date(i.scheduledAt) <= new Date())
+const outAt = i => new Date(i.publishedAt || i.scheduledAt || i.updated)
+const forStatus = i => i.media?.length && (i.type === 'reel' || i.type === 'post' && /perfume photo|· bottle|^VS ·/.test(i.title))
+let waShown = 24
+async function wastatus(m, sub) {
+  if (!T) { try { T = await tapi('state') } catch (e) { toast(e.message, true); return } } else tapi('state').then(d => { T = d; if (location.hash.startsWith('#wastatus')) paint() }).catch(() => 0)
+  const paint = () => {
+    const all = T.items.filter(i => forStatus(i) && wentOut(i)).sort((a, b) => outAt(b) - outAt(a))
+    const tab = sub === 'reels' ? 'reels' : 'posts', L = all.filter(i => (i.type === 'reel') === (tab === 'reels'))
+    const count = k => all.filter(i => (i.type === 'reel') === (k === 'reels')).length
+    const card = i => { const u = i.media[0], name = 'mobee-' + i.title.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.' + u.split('.').pop().split('?')[0]
+      return h('div.panel.wacard', mediaEl(u, '', i.cover), h('b', i.title.replace(/ · .*/, '').replace(/ \((saaf|naya|nayi)\)/, '')), h('small', pday(outAt(i))),
+        h('div.row', h('a.btn.primary', { href: u, download: name }, 'Download'), shareBtn(i))) }
+    m.replaceChildren(title('WhatsApp status', 'Perfume pictures and reels that are already posted. Download them and put them on your status.'),
+      h('div.tabs', [['posts', 'Pictures'], ['reels', 'Reels']].map(([k, l]) => h('a' + (k === tab ? '.on' : ''), { href: '#wastatus/' + k }, l, h('b', String(count(k)))))),
+      L.length ? h('div.wagrid', L.slice(0, waShown).map(card)) : h('div.panel', empty('Nothing posted yet.', 'pictures')),
+      L.length > waShown ? h('button.more', { onclick: () => { waShown += 24; paint() } }, 'Show more (' + (L.length - waShown) + ' left)') : '')
+  }
+  paint()
+}
 let ADS = null, adsRange = 'last_7d', adsOpen = {}
 const RANGES = [['today', 'Today'], ['yesterday', 'Yesterday'], ['last_7d', '7 days'], ['last_30d', '30 days'], ['maximum', 'All time']]
 function ads() {

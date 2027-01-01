@@ -238,3 +238,5 @@ button.share{background:#1fa855;border-color:#1fa855;color:#fff}
 /* No slanted writing anywhere (owner's rule) */
 em,i,address,cite,dfn,var{font-style:normal}
 .gsct td:first-child{max-width:340px;overflow-wrap:anywhere}.gsct th:not(:first-child),.gsct td:not(:first-child){text-align:right;white-space:nowrap}
+.wagrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;align-items:start}.wacard{display:flex;flex-direction:column;gap:6px;margin:0}.wacard img,.wacard video{width:100%;height:auto;border-radius:10px;display:block;background:#eee}.wacard .row{flex-wrap:wrap}
+@media(max-width:720px){.wagrid{grid-template-columns:repeat(2,1fr);gap:8px}.wacard{padding:8px}.wacard .row>*{width:100%;justify-content:center;text-align:center}}
