@@ -841,3 +841,5 @@ em,i,address,cite,dfn,var{font-style:normal}
 @media(max-width:700px){#root>footer.sfoot{padding:0 5vw 150px}.sfoot .fperks{gap:10px;padding:24px 0}.fperks a{flex-direction:column;text-align:center;gap:8px;padding:14px 8px}.fperks span{font-size:12px;align-items:center}.fperks b{font-size:13.5px}
 .sfoot .fmain{grid-template-columns:1fr 1fr;gap:28px 18px;padding:32px 0 26px}.sfoot .fmain>.fbig,.sfoot .fmain>.fcontact{grid-column:1/-1}}
 .sfoot .fperks a{width:100%;justify-self:stretch;box-sizing:border-box}
+
+.sumline{display:flex;justify-content:space-between;margin:10px 0 0;color:var(--mut)}.sumline b{color:#000}

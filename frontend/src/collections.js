@@ -59,7 +59,7 @@ export const COLLECTIONS = [
     desc: 'Perfumes under Rs. 3,000 in Pakistan. Our 30 ml bottles start from Rs. 1,200, delivered nationwide.',
     intro: 'Good perfume does not need a big budget. Every Mobee Scents fragrance is available in a 30 ml bottle under Rs. 3,000, and testers start much lower.',
     body: ['Getting the most for your budget', 'Start with a 30 ml bottle or a tester box, find the one you reach for most, then move to 50 ml for better value per millilitre.'],
-    faq: [['What is the cheapest way to try a perfume?', 'A 5 ml tester. A tester pack holds six 5 ml or five 10 ml sprays that you choose yourself.'], ['Is shipping free?', 'A flat shipping fee applies at checkout.']] },
+    faq: [['What is the cheapest way to try a perfume?', 'A 5 ml tester. A tester pack holds six 5 ml or five 10 ml sprays that you choose yourself.'], ['Is shipping free?', 'No. The delivery fee is Rs. 350 all over Pakistan.']] },
 ]
 export const bySlug = s => COLLECTIONS.find(c => c.slug === s)
 // Hidden ones keep their page but are left out of the menu, tiles and footer. Remove `hidden` to bring one back.

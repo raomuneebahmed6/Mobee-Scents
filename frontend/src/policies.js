@@ -21,7 +21,7 @@ export const POLICIES = [
       ['How to pay', ['Pay by Easypaisa or JazzCash to 0300 6622266 or 0326 7427474. Place your order, send the money, then WhatsApp us the screenshot with your order number. We do not offer cash on delivery.']],
       ['When we dispatch', ['Orders are packed and dispatched within 24 to 48 hours after payment is received.']],
       ['How long delivery takes', [], ['Lahore: 2 to 3 days', 'Karachi, Islamabad and Rawalpindi: 1 to 3 business days', 'Other cities: 3 to 5 business days']],
-      ['Shipping fee', ['The delivery fee in Lahore is Rs. 350. For other cities a flat shipping fee applies. Our team contacts you to confirm your order.']],
+      ['Shipping fee', ['The delivery fee is Rs. 350 all over Pakistan. It is added to your total in the cart.']],
       ['Tracking your order', ['Use the Track order page with your order number and the phone number you ordered with.']],
     ] },
   { slug: 'returns', name: 'Returns and refunds', title: 'Returns and Refund Policy | Mobee Scents',
